@@ -111,7 +111,7 @@ export const About: React.FC = () => {
             0% calc(100% - 26px),
             0% 26px
           );
-          box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(56, 189, 248, 0.25);
+          box-shadow: 0 22px 56px rgba(15, 23, 42, 0.18), 0 0 36px rgba(2, 132, 199, 0.22);
           position: relative;
         }
         .stark-slant-grid {
@@ -169,13 +169,15 @@ export const About: React.FC = () => {
           <p
             style={{
               display: 'inline-block',
-              padding: '0.35rem 1rem',
-              background: '#080C17',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
+              padding: '0.38rem 1.05rem',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.88)',
+              border: '1px solid rgba(2, 132, 199, 0.28)',
+              boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)',
               fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               fontSize: '0.92rem',
-              fontWeight: 600,
-              color: '#E2E8F0',
+              fontWeight: 700,
+              color: '#0F172A',
             }}
           >
             {EVENT_CONFIG.institutionTitle} • {EVENT_CONFIG.department}

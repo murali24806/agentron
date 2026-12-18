@@ -372,13 +372,15 @@ export const Sponsors: React.FC = () => {
               gap: '0.45rem',
               padding: '0.42rem 0.9rem',
               borderRadius: '999px',
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.42)',
-              color: '#FCA5A5',
+              background: 'rgba(15, 33, 68, 0.78)',
+              border: '1px solid rgba(251, 146, 60, 0.5)',
+              color: '#FED7AA',
               fontSize: '0.7rem',
+              fontWeight: 700,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               cursor: 'pointer',
+              boxShadow: '0 6px 16px rgba(6, 12, 28, 0.35)',
             }}
           >
             <RotateCcw size={13} />
@@ -700,7 +702,7 @@ export const Sponsors: React.FC = () => {
                   <div
                     style={{
                       fontSize: '0.62rem',
-                      color: 'var(--text-secondary)',
+                      color: '#CBD5E1',
                       marginTop: '0.08rem',
                       lineHeight: 1.15,
                     }}

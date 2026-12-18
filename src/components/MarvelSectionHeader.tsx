@@ -28,7 +28,7 @@ export const ChromeTitleText: React.FC<ChromeTitleTextProps> = ({
           fontWeight: 400,
           transform: skew ? 'skewX(-6deg)' : 'skewX(-4deg)',
           letterSpacing: '0.07em',
-          textShadow: '0 4px 0 #05070B, 0 8px 24px rgba(56, 189, 248, 0.38)',
+          textShadow: '0 4px 0 #09152E, 0 8px 24px rgba(56, 189, 248, 0.45)',
           ...style,
         }}
       >
@@ -36,7 +36,7 @@ export const ChromeTitleText: React.FC<ChromeTitleTextProps> = ({
         {accent && (
           <>
             {' '}
-            <span style={{ color: '#38BDF8' }}>{accent}</span>
+            <span style={{ color: '#7DD3FC' }}>{accent}</span>
           </>
         )}
       </HeadingTag>
@@ -76,7 +76,7 @@ export const MarvelSectionHeader: React.FC<MarvelSectionHeaderProps> = ({
           height: '2px',
           margin: '0.1rem auto 0.95rem',
           background:
-            'linear-gradient(90deg, transparent 0%, #38BDF8 25%, #FFFFFF 50%, #38BDF8 75%, transparent 100%)',
+            'linear-gradient(90deg, transparent 0%, #38BDF8 25%, #FFFFFF 50%, #FACC15 75%, transparent 100%)',
           boxShadow: '0 0 14px rgba(56, 189, 248, 0.5)',
         }}
       />

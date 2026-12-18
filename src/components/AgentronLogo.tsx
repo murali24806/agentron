@@ -84,8 +84,8 @@ export const AgentronLogo: React.FC<AgentronLogoProps> = ({
           <span style={{ color: '#F8FAFC' }}>AGEN</span>
           <span
             style={{
-              color: '#EF4444',
-              textShadow: '0 0 18px rgba(239, 68, 68, 0.55)',
+              color: '#F87171',
+              textShadow: '0 0 14px rgba(248, 113, 113, 0.45)',
             }}
           >
             TRON

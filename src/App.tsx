@@ -7,7 +7,6 @@ import { Hero } from './components/Hero';
 import { About } from './sections/About';
 import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
-import { Contact } from './sections/Contact';
 import { CoordinatorsPage } from './pages/CoordinatorsPage';
 import { Footer } from './components/Footer';
 
@@ -22,7 +21,6 @@ const SECTION_ORDER = [
   'about',
   'sponsors',
   'organizing-clubs',
-  'contact',
 ];
 
 export const App: React.FC = () => {
@@ -139,9 +137,9 @@ export const App: React.FC = () => {
             alignItems: 'center',
             gap: '0.55rem',
             padding: '0.7rem 0.45rem',
-            background: 'rgba(12, 8, 12, 0.9)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.72)',
+            background: 'rgba(13, 27, 56, 0.86)',
+            border: '1px solid rgba(125, 211, 252, 0.32)',
+            boxShadow: '0 8px 24px rgba(6, 12, 28, 0.45)',
             backdropFilter: 'blur(10px)',
           }}
         >
@@ -159,8 +157,8 @@ export const App: React.FC = () => {
                   height: active ? '10px' : '6px',
                   borderRadius: '50%',
                   border: 'none',
-                  background: active ? '#EF4444' : 'rgba(203, 213, 225, 0.42)',
-                  boxShadow: active ? '0 0 12px #EF4444' : 'none',
+                  background: active ? '#7DD3FC' : 'rgba(226, 232, 240, 0.35)',
+                  boxShadow: active ? '0 0 10px rgba(125, 211, 252, 0.85)' : 'none',
                   transition: 'all 0.2s ease',
                 }}
               />
@@ -172,7 +170,7 @@ export const App: React.FC = () => {
               marginTop: '0.35rem',
               fontSize: '0.62rem',
               fontWeight: 700,
-              color: '#E2E8F0',
+              color: '#F8FAFC',
               writingMode: 'vertical-rl',
               letterSpacing: '0.12em',
             }}
@@ -201,8 +199,6 @@ export const App: React.FC = () => {
             <Sponsors />
             <div className="section-divider" />
             <OrganizingClubs />
-            <div className="section-divider" />
-            <Contact />
           </>
         )}
       </main>

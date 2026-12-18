@@ -145,7 +145,7 @@ export const ThorAnnouncements: React.FC = () => {
                 fontSize: '0.66rem',
                 letterSpacing: '0.16em',
                 color: '#FACC15',
-                fontWeight: 700,
+                fontWeight: 800,
               }}
             >
               ASGARDIAN DISPATCH // LIVE ANNOUNCEMENTS
@@ -162,7 +162,7 @@ export const ThorAnnouncements: React.FC = () => {
               }}
             >
               <span style={{ color: '#FFFFFF' }}>THOR </span>
-              <span style={{ color: '#38BDF8' }}>ANNOUNCEMENTS</span>
+              <span style={{ color: '#7DD3FC' }}>ANNOUNCEMENTS</span>
             </h2>
           </div>
         </div>

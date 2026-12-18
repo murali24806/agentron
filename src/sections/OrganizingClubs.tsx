@@ -145,7 +145,7 @@ export const OrganizingClubs: React.FC = () => {
 
   return (
     <section
-      id="clubs"
+      id="organizing-clubs"
       aria-label="The Avengers Alliance - Organizing Clubs"
       style={{
         padding: '4.5rem 0 5.5rem',
@@ -247,23 +247,23 @@ export const OrganizingClubs: React.FC = () => {
                 alignItems: 'center',
                 fontFamily: "'Orbitron', sans-serif",
                 fontSize: '0.68rem',
-                fontWeight: 700,
+                fontWeight: 800,
                 letterSpacing: '0.14em',
                 color: '#4ADE80',
                 marginBottom: '0.35rem',
               }}
             >
               <span>INFINITY STONES ALIGNED</span>
-              <span style={{ color: '#E2E8F0' }}>7 / 7</span>
+              <span style={{ color: '#F8FAFC' }}>7 / 7</span>
             </div>
             <div
               style={{
                 height: '8px',
                 borderRadius: '999px',
-                background: 'rgba(15, 23, 42, 0.9)',
-                border: '1px solid rgba(74, 222, 128, 0.45)',
+                background: 'rgba(12, 24, 52, 0.88)',
+                border: '1px solid rgba(74, 222, 128, 0.48)',
                 padding: '1px',
-                boxShadow: '0 0 12px rgba(74, 222, 128, 0.28)',
+                boxShadow: '0 0 14px rgba(74, 222, 128, 0.25)',
               }}
             >
               <div
@@ -283,16 +283,17 @@ export const OrganizingClubs: React.FC = () => {
               display: 'inline-block',
               padding: '0.45rem 1.05rem',
               borderRadius: '999px',
-              background: 'rgba(8, 12, 24, 0.78)',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(12, 24, 52, 0.84)',
+              border: '1px solid rgba(125, 211, 252, 0.26)',
+              boxShadow: '0 6px 18px rgba(6, 12, 28, 0.32)',
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: 'clamp(0.68rem, 2vw, 0.8rem)',
               fontWeight: 700,
               letterSpacing: '0.07em',
-              color: '#E2E8F0',
+              color: '#F8FAFC',
             }}
           >
-            THERE ARE <span style={{ color: '#EF4444' }}>0 ULTRON BOTS</span> AMONG THESE 7 STONES.
+            THERE ARE <span style={{ color: '#F87171' }}>0 ULTRON BOTS</span> AMONG THESE 7 STONES.
           </div>
         </motion.div>
 

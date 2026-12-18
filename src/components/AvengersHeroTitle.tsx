@@ -82,7 +82,7 @@ export const AvengersHeroTitle: React.FC = () => {
         }}
       >
         <defs>
-          {/* Brushed Chrome / Ice-Silver & Steel-Blue Letter Fill (matching reference logo) */}
+          {/* Brushed Chrome / Ice-Silver & Steel-Blue Letter Fill */}
           <linearGradient id="aouChromeFill" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="22%" stopColor="#E6F2FF" />
@@ -122,6 +122,13 @@ export const AvengersHeroTitle: React.FC = () => {
             <stop offset="45%" stopColor="#E2E8F0" />
             <stop offset="55%" stopColor="#94A3B8" />
             <stop offset="100%" stopColor="#FFFFFF" />
+          </linearGradient>
+
+          {/* Deep Navy Subtitle Fill for Bright Sky Contrast */}
+          <linearGradient id="aouSubtitleNavy" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1E3A8A" />
+            <stop offset="50%" stopColor="#0F172A" />
+            <stop offset="100%" stopColor="#0369A1" />
           </linearGradient>
 
           {/* Captain America Shield Blue Core */}
@@ -307,8 +314,8 @@ export const AvengersHeroTitle: React.FC = () => {
             fontFamily="'Orbitron', system-ui, sans-serif"
             fontWeight="700"
             fontSize="21"
-            fill="#020817"
-            stroke="#020817"
+            fill="#071124"
+            stroke="#071124"
             strokeWidth="3"
             strokeLinejoin="round"
           >
@@ -325,7 +332,7 @@ export const AvengersHeroTitle: React.FC = () => {
             fontWeight="700"
             fontSize="21"
             fill="url(#aouSilverText)"
-            stroke="rgba(186, 230, 253, 0.45)"
+            stroke="rgba(186, 230, 253, 0.5)"
             strokeWidth="0.5"
           >
             HACKATHON 2K26
