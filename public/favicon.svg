@@ -1,15 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="8" fill="#020817"/>
-  <circle cx="32" cy="32" r="24" stroke="#00BFFF" stroke-width="2.5" stroke-dasharray="90 14"/>
-  <circle cx="32" cy="32" r="18" stroke="#00E5FF" stroke-width="1" opacity="0.6"/>
-  <path d="M32 10L47 48H39.5L36 39H23.5L20 48H14L32 10Z" fill="url(#metal)" stroke="#00E5FF" stroke-width="1.4"/>
-  <path d="M25.5 34H34.5L32 23.5L25.5 34Z" fill="#020817"/>
-  <path d="M18 39L48 25" stroke="#FF1744" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" fill="none">
   <defs>
-    <linearGradient id="metal" x1="14" y1="10" x2="47" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#E2E8F0"/>
-      <stop offset="0.5" stop-color="#94A3B8"/>
-      <stop offset="1" stop-color="#38BDF8"/>
+    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2544" />
+      <stop offset="100%" stop-color="#070E21" />
+    </linearGradient>
+    <linearGradient id="favChromeFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="25%" stop-color="#E6F2FF" />
+      <stop offset="50%" stop-color="#8BB4E6" />
+      <stop offset="56%" stop-color="#3B6AA3" />
+      <stop offset="76%" stop-color="#C8DDF5" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+    <linearGradient id="favChromeStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="45%" stop-color="#BAE6FD" />
+      <stop offset="100%" stop-color="#38BDF8" />
     </linearGradient>
   </defs>
+
+  <rect x="6" y="6" width="208" height="208" rx="46" fill="url(#favBg)" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="5" />
+
+  <g transform="translate(8, 12)">
+    <path
+      d="M 164 46 A 74 74 0 1 0 176 154 L 160 142 A 56 56 0 1 1 152 62 Z"
+      fill="url(#favChromeFill)"
+      stroke="url(#favChromeStroke)"
+      stroke-width="4.5"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 148 14 H 178 L 166 112 H 176 L 204 126 L 173 142 H 163 L 161 158 H 135 L 138 134 H 95 L 62 186 H 30 L 148 14 Z M 148 52 L 108 114 H 141 L 148 52 Z"
+      fill="url(#favChromeFill)"
+      stroke="url(#favChromeStroke)"
+      stroke-width="4.5"
+      stroke-linejoin="round"
+      fill-rule="evenodd"
+    />
+  </g>
 </svg>

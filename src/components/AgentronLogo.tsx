@@ -79,7 +79,7 @@ export const AgentronLogo: React.FC<AgentronLogoProps> = ({
 
   const widthCss =
     size === 'sm'
-      ? 'clamp(145px, 29vw, 198px)'
+      ? 'clamp(124px, 31vw, 198px)'
       : size === 'lg'
         ? 'clamp(220px, 38vw, 310px)'
         : 'clamp(175px, 32vw, 240px)';

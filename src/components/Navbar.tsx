@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, UserPlus, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, UserPlus, X } from 'lucide-react';
 import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -28,15 +28,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [muted, setMuted] = useState(soundEngine.isMuted());
 
   useEffect(() => {
-    const unsub = soundEngine.subscribe(setMuted);
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      unsub();
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
@@ -129,48 +126,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={handleRegisterClick}
             onMouseEnter={() => soundEngine.playUiHover()}
-            className="desktop-coord-btn"
+            className="nav-register-btn"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.4rem',
+              gap: '0.38rem',
               fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              fontSize: '0.84rem',
               fontWeight: 700,
-              padding: '0.48rem 1rem',
               borderRadius: '9999px',
               color: '#FFFFFF',
-              background: activeView === 'register' ? '#0284C7' : 'rgba(239, 68, 68, 0.9)',
+              background: activeView === 'register' ? '#0284C7' : 'rgba(239, 68, 68, 0.92)',
               border: '1px solid rgba(255, 255, 255, 0.22)',
               boxShadow: '0 4px 14px rgba(8, 15, 36, 0.35)',
               cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
               transition: 'background 0.2s ease, transform 0.2s ease',
             }}
           >
             <UserPlus size={14} />
             <span>Register</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => soundEngine.toggleMute()}
-            title={muted ? 'Enable Audio Effects' : 'Mute Audio Effects'}
-            aria-label={muted ? 'Enable Audio Effects' : 'Mute Audio Effects'}
-            style={{
-              background: 'rgba(15, 33, 68, 0.78)',
-              border: '1px solid rgba(125, 211, 252, 0.28)',
-              borderRadius: '9999px',
-              color: muted ? '#94A3B8' : '#7DD3FC',
-              width: '36px',
-              height: '36px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'border-color 0.2s ease, color 0.2s ease',
-            }}
-          >
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
 
           <button
@@ -191,6 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
+              flexShrink: 0,
             }}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -202,9 +178,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         .desktop-nav-corner,
         .desktop-nav-sep {
           display: none;
-        }
-        .desktop-coord-btn {
-          display: none !important;
         }
         .nav-corner-link {
           font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -225,6 +198,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           font-weight: 700;
           box-shadow: 0 2px 12px rgba(2, 132, 199, 0.24);
         }
+        .nav-register-btn {
+          font-size: 0.82rem;
+          padding: 0.45rem 0.92rem;
+        }
+        @media (max-width: 440px) {
+          .nav-register-btn {
+            font-size: 0.76rem;
+            padding: 0.4rem 0.74rem;
+          }
+        }
         @media (min-width: 960px) {
           .desktop-nav-corner {
             display: flex !important;
@@ -238,8 +221,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             background: rgba(255, 255, 255, 0.2);
             margin-inline: 0.35rem;
           }
-          .desktop-coord-btn {
-            display: inline-flex !important;
+          .nav-register-btn {
+            font-size: 0.84rem;
+            padding: 0.48rem 1rem;
           }
           .mobile-menu-toggle {
             display: none !important;
@@ -269,8 +253,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             backdropFilter: 'blur(16px)',
           }}
         >
-          {HOME_NAV_ITEMS.map((item) => {
+          {HOME_NAV_ITEMS.map((item, idx) => {
             const isActive = activeView === 'home' && activeSection === item.id;
+            const isLastOdd = idx === HOME_NAV_ITEMS.length - 1 && HOME_NAV_ITEMS.length % 2 === 1;
             return (
               <a
                 key={item.id}
@@ -280,6 +265,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   handleHomeNavClick(item.id);
                 }}
                 style={{
+                  gridColumn: isLastOdd ? '1 / -1' : undefined,
+                  textAlign: isLastOdd ? 'center' : undefined,
                   fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   padding: '0.72rem 0.9rem',
                   borderRadius: '12px',
@@ -296,29 +283,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </a>
             );
           })}
-          <button
-            type="button"
-            onClick={handleRegisterClick}
-            style={{
-              gridColumn: '1 / -1',
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.45rem',
-              padding: '0.74rem 0.9rem',
-              borderRadius: '12px',
-              fontSize: '0.88rem',
-              fontWeight: 700,
-              border: 'none',
-              background: activeView === 'register' ? '#0284C7' : '#EF4444',
-              color: '#FFFFFF',
-              cursor: 'pointer',
-            }}
-          >
-            <UserPlus size={15} />
-            <span>Register</span>
-          </button>
         </div>
       )}
     </header>
