@@ -30,17 +30,37 @@ export const SpideyWebNotice: React.FC = () => {
           position: relative;
           flex: 1 1 auto;
           min-width: 0;
-          max-width: clamp(210px, 34vw, 375px);
-          padding: clamp(1.1rem, 2.3vw, 1.65rem) clamp(1.4rem, 3.2vw, 2.5rem);
+          max-width: clamp(235px, 34vw, 375px);
+          padding: clamp(1.4rem, 2.5vw, 1.75rem) clamp(1.85rem, 3.4vw, 2.6rem);
           text-align: left;
         }
         .spidey-hero-img {
-          width: clamp(66px, 8.4vw, 110px);
+          width: clamp(64px, 8.4vw, 110px);
           height: auto;
           display: block;
           position: relative;
-          zIndex: 2;
+          z-index: 2;
           transform: scaleX(-1);
+        }
+        .spidey-cloud-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-family: 'Orbitron', sans-serif;
+          font-size: 0.58rem;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: #DC2626;
+          margin-bottom: 0.22rem;
+        }
+        .spidey-cloud-text {
+          margin: 0;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          font-size: clamp(0.7rem, 1.3vw, 0.85rem);
+          font-weight: 700;
+          line-height: 1.36;
+          color: #0B1936;
+          text-shadow: none;
         }
         @media (max-width: 520px) {
           .spidey-notice-root {
@@ -48,11 +68,19 @@ export const SpideyWebNotice: React.FC = () => {
             gap: 0.25rem !important;
           }
           .spidey-hero-img {
-            width: 60px;
+            width: 54px;
           }
           .spidey-cloud-box {
-            max-width: 245px;
-            padding: 0.95rem 1.25rem;
+            max-width: 265px;
+            padding: 1.35rem 1.8rem;
+          }
+          .spidey-cloud-eyebrow {
+            font-size: 0.5rem;
+            margin-bottom: 0.16rem;
+          }
+          .spidey-cloud-text {
+            font-size: 0.65rem;
+            line-height: 1.32;
           }
         }
         @keyframes spideyDrop {
@@ -245,12 +273,12 @@ export const SpideyWebNotice: React.FC = () => {
               </linearGradient>
             </defs>
             <path
-              d="M 56 36 C 54 12, 96 6, 114 26 C 132 4, 184 4, 198 26 C 218 4, 270 8, 278 30 C 314 16, 344 42, 330 68 C 356 80, 354 122, 326 128 C 332 156, 290 166, 266 146 C 246 168, 196 168, 180 146 C 160 168, 108 166, 94 144 C 62 162, 26 144, 34 118 C 8 106, 8 64, 34 56 C 22 36, 42 24, 56 36 Z"
+              d="M 54 32 C 52 10, 96 6, 114 24 C 132 4, 184 4, 198 24 C 218 4, 270 8, 278 28 C 316 14, 346 40, 334 66 C 358 78, 356 124, 330 132 C 336 158, 290 166, 266 148 C 246 168, 196 168, 180 148 C 160 168, 108 166, 94 146 C 58 164, 20 146, 28 120 C 6 106, 6 62, 28 52 C 18 32, 38 20, 54 32 Z"
               fill="rgba(6, 14, 34, 0.28)"
               transform="translate(3, 6)"
             />
             <path
-              d="M 56 36 C 54 12, 96 6, 114 26 C 132 4, 184 4, 198 26 C 218 4, 270 8, 278 30 C 314 16, 344 42, 330 68 C 356 80, 354 122, 326 128 C 332 156, 290 166, 266 146 C 246 168, 196 168, 180 146 C 160 168, 108 166, 94 144 C 62 162, 26 144, 34 118 C 8 106, 8 64, 34 56 C 22 36, 42 24, 56 36 Z"
+              d="M 54 32 C 52 10, 96 6, 114 24 C 132 4, 184 4, 198 24 C 218 4, 270 8, 278 28 C 316 14, 346 40, 334 66 C 358 78, 356 124, 330 132 C 336 158, 290 166, 266 148 C 246 168, 196 168, 180 148 C 160 168, 108 166, 94 146 C 58 164, 20 146, 28 120 C 6 106, 6 62, 28 52 C 18 32, 38 20, 54 32 Z"
               fill="url(#spideyCloudFill)"
               stroke="#38BDF8"
               strokeWidth="2.8"
@@ -259,42 +287,21 @@ export const SpideyWebNotice: React.FC = () => {
           </svg>
 
           <div style={{ position: 'relative', zIndex: 1 }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                fontFamily: "'Orbitron', sans-serif",
-                fontSize: '0.58rem',
-                fontWeight: 800,
-                letterSpacing: '0.1em',
-                color: '#DC2626',
-                marginBottom: '0.2rem',
-              }}
-            >
+            <div className="spidey-cloud-eyebrow">
               <span
                 aria-hidden="true"
                 style={{
-                  width: '6px',
-                  height: '6px',
+                  width: '5px',
+                  height: '5px',
                   borderRadius: '9999px',
                   backgroundColor: '#EF4444',
+                  flexShrink: 0,
                 }}
               />
               <span>SPIDEY NOTICE</span>
             </div>
 
-            <p
-              style={{
-                margin: 0,
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: 'clamp(0.73rem, 1.3vw, 0.85rem)',
-                fontWeight: 700,
-                lineHeight: 1.36,
-                color: '#0B1936',
-                textShadow: 'none',
-              }}
-            >
+            <p className="spidey-cloud-text">
               Problem statements will be announced soon! Keep visiting this site for the problem statements.
             </p>
           </div>
