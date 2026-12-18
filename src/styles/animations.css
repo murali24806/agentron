@@ -1,0 +1,212 @@
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.68;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 18px currentColor);
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(1100%);
+    opacity: 0;
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes energyLineMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes glitchSkew {
+  0%,
+  92%,
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+  }
+  94% {
+    transform: translate(-2px, 0) skewX(-3deg);
+  }
+  96% {
+    transform: translate(2px, -1px) skewX(3deg);
+  }
+  98% {
+    transform: translate(-1px, 1px) skewX(0deg);
+  }
+}
+
+@keyframes cloudDriftSlow {
+  0%,
+  100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(48px) translateY(-10px);
+  }
+}
+
+@keyframes cloudDriftReverse {
+  0%,
+  100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(-44px) translateY(8px);
+  }
+}
+
+@keyframes circuitDashMove {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes cyberGridScroll {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 46px, 0 0;
+  }
+}
+
+@keyframes telemetryScroll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-cyber-grid {
+  animation: cyberGridScroll 3.8s linear infinite;
+}
+
+.animate-telemetry-stream {
+  animation: telemetryScroll 28s linear infinite;
+}
+
+@keyframes platformPulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translateX(-50%) scaleX(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.03);
+  }
+}
+
+.animate-platform-pulse {
+  animation: platformPulse 4.5s ease-in-out infinite;
+}
+
+.hud-edge-telemetry {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  .hud-edge-telemetry {
+    display: flex;
+  }
+}
+
+.animate-cloud-slow {
+  animation: cloudDriftSlow 16s ease-in-out infinite;
+}
+
+.animate-cloud-reverse {
+  animation: cloudDriftReverse 19s ease-in-out infinite;
+}
+
+.animate-circuit-dash {
+  stroke-dasharray: 18 14;
+  animation: circuitDashMove 7s linear infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSlow 22s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitReverse 15s linear infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.2s ease-in-out infinite;
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 4.8s linear infinite;
+}
+
+.animate-glitch-subtle {
+  animation: glitchSkew 6.5s ease-in-out infinite;
+}
+
+.energy-border-flow {
+  background-size: 200% 200%;
+  animation: energyLineMove 4s linear infinite;
+}
