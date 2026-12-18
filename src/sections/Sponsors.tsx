@@ -6,12 +6,12 @@ import { MarvelSectionHeader } from '../components/MarvelSectionHeader';
 import { soundEngine } from '../utils/soundEngine';
 
 const NANITE_SPARKS = [
-  { id: 'l1', side: 'left', x: '14%', delay: '1.9s', dur: '2.8s', size: 4 },
-  { id: 'l2', side: 'left', x: '22%', delay: '2.5s', dur: '3.1s', size: 5 },
-  { id: 'l3', side: 'left', x: '18.5%', delay: '3.1s', dur: '2.5s', size: 3.5 },
-  { id: 'r1', side: 'right', x: '78%', delay: '2.1s', dur: '2.9s', size: 4 },
-  { id: 'r2', side: 'right', x: '85%', delay: '2.7s', dur: '3.2s', size: 5 },
-  { id: 'r3', side: 'right', x: '81.5%', delay: '3.3s', dur: '2.6s', size: 3.5 },
+  { id: 'l1', side: 'left', x: '14%', delay: '0.45s', dur: '2.4s', size: 4 },
+  { id: 'l2', side: 'left', x: '22%', delay: '0.85s', dur: '2.7s', size: 5 },
+  { id: 'l3', side: 'left', x: '18.5%', delay: '1.25s', dur: '2.3s', size: 3.5 },
+  { id: 'r1', side: 'right', x: '78%', delay: '0.55s', dur: '2.5s', size: 4 },
+  { id: 'r2', side: 'right', x: '85%', delay: '0.95s', dur: '2.8s', size: 5 },
+  { id: 'r3', side: 'right', x: '81.5%', delay: '1.35s', dur: '2.4s', size: 3.5 },
 ];
 
 interface HandSponsorOrbProps {
@@ -41,11 +41,11 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
       }}
       onMouseEnter={() => soundEngine.playUiHover()}
       aria-label={`${sponsor.tier}: ${sponsor.name}`}
-      initial={{ opacity: 0, scale: 0.4 }}
-      animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.4 }}
+      initial={{ opacity: 0, scale: 0.45 }}
+      animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.45 }}
       transition={{
-        delay: 1.85,
-        duration: 0.55,
+        delay: 1.05,
+        duration: 0.45,
         ease: [0.22, 1, 0.36, 1],
       }}
       whileHover={{ scale: 1.08 }}
@@ -176,11 +176,11 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.72 }}
-            animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.72 }}
+            initial={{ opacity: 0, scale: 0.78 }}
+            animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
             transition={{
-              delay: 2.15,
-              duration: 0.65,
+              delay: 1.2,
+              duration: 0.38,
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{
@@ -255,7 +255,7 @@ export const Sponsors: React.FC = () => {
   const [replayCount, setReplayCount] = useState(0);
   const [isInView, setIsInView] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const enteredView = useInView(stageRef, { amount: 0.45 });
+  const enteredView = useInView(stageRef, { amount: 0.6 });
   const anyPartVisible = useInView(stageRef, { amount: 0.02 });
 
   useEffect(() => {
@@ -392,6 +392,7 @@ export const Sponsors: React.FC = () => {
         <div
           ref={stageRef}
           key={replayCount}
+          data-chibi-clear="true"
           className="ultron-stage-box"
         >
           {/* Ambient Crimson & Blue Cosmic Power Aura (Pure CSS gradient, zero blur filter) */}
@@ -408,7 +409,7 @@ export const Sponsors: React.FC = () => {
               background:
                 'radial-gradient(circle, rgba(239, 68, 68, 0.24) 0%, rgba(56, 189, 248, 0.1) 42%, transparent 72%)',
               opacity: isInView ? 0.9 : 0,
-              transition: 'opacity 0.9s ease',
+              transition: 'opacity 0.35s ease',
               pointerEvents: 'none',
               zIndex: 1,
             }}
@@ -428,7 +429,7 @@ export const Sponsors: React.FC = () => {
               marginLeft: 'calc(min(48%, 420px) / -2)',
               marginTop: 'calc(min(48%, 420px) / -2)',
               opacity: isInView ? 0.36 : 0,
-              transition: 'opacity 0.9s ease 1.3s',
+              transition: 'opacity 0.45s ease 0.25s',
               pointerEvents: 'none',
               zIndex: 2,
               willChange: 'transform',
@@ -487,11 +488,11 @@ export const Sponsors: React.FC = () => {
               />
             ))}
 
-          {/* Articulated Ultron Container: emerges -> raises both arms -> smooth GPU hover */}
+          {/* Articulated Ultron Container: rests ready until reached -> raises both arms -> smooth GPU hover */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0.92, y: 12 }}
+            animate={anyPartVisible || isInView ? { opacity: 1, y: 0 } : { opacity: 0.92, y: 12 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             style={{
               position: 'relative',
               width: '100%',
@@ -517,7 +518,7 @@ export const Sponsors: React.FC = () => {
                 initial={{ rotate: -62 }}
                 animate={isInView ? { rotate: 0 } : { rotate: -62 }}
                 transition={{
-                  delay: 0.3,
+                  delay: 0.12,
                   duration: 1.35,
                   ease: [0.22, 1, 0.36, 1],
                 }}
@@ -543,7 +544,7 @@ export const Sponsors: React.FC = () => {
                 initial={{ rotate: 62 }}
                 animate={isInView ? { rotate: 0 } : { rotate: 62 }}
                 transition={{
-                  delay: 0.3,
+                  delay: 0.12,
                   duration: 1.35,
                   ease: [0.22, 1, 0.36, 1],
                 }}
@@ -614,9 +615,9 @@ export const Sponsors: React.FC = () => {
         {/* Dual Hand Quick-Select Strip & Active Sponsor Readout */}
         <motion.div
           key={`cards-${replayCount}`}
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ delay: 2.25, duration: 0.55, ease: 'easeOut' }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ delay: 1.3, duration: 0.4, ease: 'easeOut' }}
           style={{
             position: 'relative',
             zIndex: 14,

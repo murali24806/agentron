@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { AvengersHeroTitle } from './AvengersHeroTitle';
+import { SpideyWebNotice } from './SpideyWebNotice';
 import { HeroAtmosphere } from './HeroAtmosphere';
 import { Countdown } from './Countdown';
 import { ThorAnnouncements } from './ThorAnnouncements';
@@ -15,7 +16,7 @@ export const Hero: React.FC = () => {
       id="home"
       style={{
         position: 'relative',
-        paddingBlock: '0.65rem 3rem',
+        paddingBlock: '0.35rem 3rem',
         overflow: 'hidden',
       }}
     >
@@ -219,7 +220,7 @@ export const Hero: React.FC = () => {
           </div>
 
           {/* 2-Column Split Hero: Left Avengers Title | Right Iron Man + Repulsor Hand Countdown */}
-          <div className="hero-poster-grid" style={{ marginBlock: 'auto' }}>
+          <div className="hero-poster-grid" style={{ marginTop: 'clamp(0.25rem, 1vh, 0.75rem)' }}>
             {/* LEFT: Clean Avengers: Age of Ultron Hero Lockup */}
             <motion.div
               className="hero-poster-center"
@@ -235,7 +236,10 @@ export const Hero: React.FC = () => {
                 textAlign: 'left',
               }}
             >
-              <AvengersHeroTitle />
+              <div style={{ position: 'relative', zIndex: 4, width: '100%' }}>
+                <AvengersHeroTitle />
+              </div>
+              <SpideyWebNotice />
             </motion.div>
 
             {/* RIGHT: Animated Iron Man Landing + Repulsor Charge -> THEN Countdown Opens Inside Palm */}
@@ -269,6 +273,7 @@ export const Hero: React.FC = () => {
                 }}
               >
                 <img
+                  data-chibi-clear="true"
                   src="/assets/ironman-hero.png"
                   alt="Iron Man projecting the AGENTRON countdown"
                   className="hero-ironman-img"

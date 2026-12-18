@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, UserPlus, Volume2, VolumeX, X } from 'lucide-react';
 import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
-export type AppView = 'home' | 'coordinators';
+export type AppView = 'home' | 'register';
 
 interface NavbarProps {
   activeView: AppView;
   activeSection: string;
   onNavigateHome: (sectionId?: string) => void;
-  onOpenCoordinators: () => void;
+  onOpenRegister: () => void;
 }
 
 const HOME_NAV_ITEMS = [
@@ -17,13 +17,14 @@ const HOME_NAV_ITEMS = [
   { id: 'about', label: 'Details' },
   { id: 'sponsors', label: 'Sponsors' },
   { id: 'organizing-clubs', label: 'Clubs' },
+  { id: 'location', label: 'Location' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeView,
   activeSection,
   onNavigateHome,
-  onOpenCoordinators,
+  onOpenRegister,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,10 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigateHome(id);
   };
 
-  const handleCoordinatorsClick = () => {
+  const handleRegisterClick = () => {
     soundEngine.playUiClick();
     setMobileOpen(false);
-    onOpenCoordinators();
+    onOpenRegister();
   };
 
   return (
@@ -126,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={handleCoordinatorsClick}
+            onClick={handleRegisterClick}
             onMouseEnter={() => soundEngine.playUiHover()}
             className="desktop-coord-btn"
             style={{
@@ -139,15 +140,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               padding: '0.48rem 1rem',
               borderRadius: '9999px',
               color: '#FFFFFF',
-              background: activeView === 'coordinators' ? '#0284C7' : 'rgba(239, 68, 68, 0.9)',
+              background: activeView === 'register' ? '#0284C7' : 'rgba(239, 68, 68, 0.9)',
               border: '1px solid rgba(255, 255, 255, 0.22)',
               boxShadow: '0 4px 14px rgba(8, 15, 36, 0.35)',
               cursor: 'pointer',
               transition: 'background 0.2s ease, transform 0.2s ease',
             }}
           >
-            <Users size={14} />
-            <span>Coordinators</span>
+            <UserPlus size={14} />
+            <span>Register</span>
           </button>
 
           <button
@@ -297,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
           <button
             type="button"
-            onClick={handleCoordinatorsClick}
+            onClick={handleRegisterClick}
             style={{
               gridColumn: '1 / -1',
               fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -310,13 +311,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               fontSize: '0.88rem',
               fontWeight: 700,
               border: 'none',
-              background: activeView === 'coordinators' ? '#0284C7' : '#EF4444',
+              background: activeView === 'register' ? '#0284C7' : '#EF4444',
               color: '#FFFFFF',
               cursor: 'pointer',
             }}
           >
-            <Users size={15} />
-            <span>Coordinators</span>
+            <UserPlus size={15} />
+            <span>Register</span>
           </button>
         </div>
       )}

@@ -48,7 +48,7 @@ html {
   scroll-behavior: smooth;
   background-color: #0f2544;
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: 16px;
 }
 
@@ -57,7 +57,7 @@ body {
   background: #0f2544;
   color: var(--text-primary);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -73,8 +73,14 @@ p,
 
 @media (hover: hover) and (pointer: fine) {
 
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after,
   body.has-custom-cursor,
-  body.has-custom-cursor * {
+  body.has-custom-cursor *,
+  body.has-custom-cursor *::before,
+  body.has-custom-cursor *::after {
     cursor: none !important;
   }
 }
@@ -371,7 +377,6 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.agentron-cursor-ring,
 .mjolnir-cursor {
   position: fixed;
   top: 0;
@@ -379,66 +384,17 @@ textarea:focus-visible {
   pointer-events: none;
   z-index: 9999;
   will-change: transform, opacity;
-}
-
-.agentron-cursor-ring {
-  width: 26px;
-  height: 26px;
-  border: 1.6px solid rgba(125, 211, 252, 0.8);
-  border-radius: 50%;
-  transition:
-    width 0.16s ease,
-    height 0.16s ease,
-    border-color 0.16s ease,
-    background-color 0.16s ease,
-    opacity 0.15s ease;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
-}
-
-.agentron-cursor-ring.is-hovering {
-  width: 38px;
-  height: 38px;
-  border-color: #0284c7;
-  background: rgba(14, 165, 233, 0.16);
-}
-
-.agentron-cursor-ring.is-clicking {
-  width: 44px;
-  height: 44px;
-  border-color: #0f172a;
-  background: rgba(2, 132, 199, 0.25);
-}
-
-.mjolnir-cursor {
   transition: opacity 0.15s ease;
-}
-
-.mjolnir-cursor-tilt {
-  will-change: transform;
-  transform-origin: 6px 6px;
 }
 
 .mjolnir-cursor-inner {
   transform-origin: 6px 6px;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.mjolnir-cursor.is-hovering .mjolnir-cursor-inner {
-  transform: scale(1.16);
-}
-
 .mjolnir-cursor.is-clicking .mjolnir-cursor-inner {
-  transform: scale(0.92) rotate(-26deg);
-}
-
-.mjolnir-hover-sparks {
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-
-.mjolnir-cursor.is-hovering .mjolnir-hover-sparks {
-  opacity: 1;
+  transform: scale(0.92) rotate(-22deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

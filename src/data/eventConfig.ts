@@ -52,6 +52,8 @@ export const EVENT_CONFIG = {
   teamSizeDisplay: '2–4 members',
   registrationFeeDisplay: '₹1,000 per team',
   themeDisplay: 'Agentic AI',
+  registrationFormUrl:
+    'https://docs.google.com/forms/d/e/1FAIpQLSeQkvY0zUaX_IJKWJXhQ-HjOTqyGweuqlWACF74r7px52zpzw/viewform',
 
   showCountdown: true,
   eventStartIso: '2026-12-29T00:00:00+05:30',

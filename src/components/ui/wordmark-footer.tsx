@@ -84,7 +84,7 @@ export function WordmarkFooter({
           display: inline-block;
           font-family: ${wordmarkFont};
           font-weight: 800;
-          font-size: clamp(36px, 12.2vw, 260px);
+          font-size: clamp(24px, 10.2vw, 230px);
           line-height: 0.9;
           color: transparent;
           background-image: linear-gradient(
@@ -221,9 +221,9 @@ export function WordmarkFooter({
         {letters.map((char, idx) => (
           <motion.span
             key={`${char}-${idx}`}
-            initial={{ opacity: 0, y: 36 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{
               duration: 0.5,
               delay: idx * 0.055,

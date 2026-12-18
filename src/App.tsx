@@ -7,7 +7,8 @@ import { Hero } from './components/Hero';
 import { About } from './sections/About';
 import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
-import { CoordinatorsPage } from './pages/CoordinatorsPage';
+import { LocationMap } from './sections/LocationMap';
+import { RegisterPage } from './pages/RegisterPage';
 import { Footer } from './components/Footer';
 
 const SpaceFlightBackground = lazy(() =>
@@ -21,6 +22,7 @@ const SECTION_ORDER = [
   'about',
   'sponsors',
   'organizing-clubs',
+  'location',
 ];
 
 export const App: React.FC = () => {
@@ -45,8 +47,8 @@ export const App: React.FC = () => {
     [activeView]
   );
 
-  const handleOpenCoordinators = useCallback(() => {
-    setActiveView('coordinators');
+  const handleOpenRegister = useCallback(() => {
+    setActiveView('register');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -184,12 +186,12 @@ export const App: React.FC = () => {
         activeView={activeView}
         activeSection={activeSection}
         onNavigateHome={handleNavigateHome}
-        onOpenCoordinators={handleOpenCoordinators}
+        onOpenRegister={handleOpenRegister}
       />
 
       <main style={{ position: 'relative', zIndex: 1 }}>
-        {activeView === 'coordinators' ? (
-          <CoordinatorsPage onBackHome={() => handleNavigateHome('home')} />
+        {activeView === 'register' ? (
+          <RegisterPage onBackHome={() => handleNavigateHome('home')} />
         ) : (
           <>
             <Hero />
@@ -199,13 +201,15 @@ export const App: React.FC = () => {
             <Sponsors />
             <div className="section-divider" />
             <OrganizingClubs />
+            <div className="section-divider" />
+            <LocationMap />
           </>
         )}
       </main>
 
       <Footer
         onNavigateHome={handleNavigateHome}
-        onOpenCoordinators={handleOpenCoordinators}
+        onOpenRegister={handleOpenRegister}
       />
     </>
   );

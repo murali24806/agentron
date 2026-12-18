@@ -47,7 +47,7 @@ export const AvengersHeroTitle: React.FC = () => {
       style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '1240px',
+        maxWidth: '1040px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-start',

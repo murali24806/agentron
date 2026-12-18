@@ -13,7 +13,7 @@ interface TwilightStar {
   speed: number;
 }
 
-interface SunsetCloud {
+interface SunsetMist {
   x: number;
   yFactor: number;
   wFactor: number;
@@ -49,157 +49,38 @@ const CHARACTERS: readonly CharacterSpriteConfig[] = [
   { scale: 1.0, src: '/assets/chibi-14-spiderman.png' },
 ];
 
-const SKYLINE_BUILDINGS = [
-  { x: 0.04, w: 0.045, h: 0.22 },
-  { x: 0.095, w: 0.038, h: 0.16 },
-  { x: 0.145, w: 0.042, h: 0.26 },
-  { x: 0.2, w: 0.032, h: 0.19 },
-  { x: 0.25, w: 0.04, h: 0.29 },
-  { x: 0.305, w: 0.036, h: 0.18 },
-  { x: 0.355, w: 0.044, h: 0.24 },
-  // Avengers Tower centered at ~0.48
-  { x: 0.56, w: 0.04, h: 0.27 },
-  { x: 0.615, w: 0.035, h: 0.19 },
-  { x: 0.665, w: 0.048, h: 0.25 },
-  { x: 0.728, w: 0.036, h: 0.17 },
-  { x: 0.78, w: 0.044, h: 0.23 },
-  { x: 0.84, w: 0.038, h: 0.2 },
-  { x: 0.895, w: 0.045, h: 0.26 },
-] as const;
-
 function createTwilightStars(): TwilightStar[] {
   const stars: TwilightStar[] = [];
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 64; i++) {
     stars.push({
       x: Math.random(),
-      y: Math.random() * 0.58,
-      size: i % 4 === 0 ? 2.1 : 1.3,
+      y: Math.random() * 0.52,
+      size: i % 4 === 0 ? 2.0 : 1.25,
       phase: Math.random() * Math.PI * 2,
-      speed: 0.8 + Math.random() * 1.6,
+      speed: 0.9 + Math.random() * 1.5,
     });
   }
   return stars;
 }
 
-function createSunsetClouds(): SunsetCloud[] {
+function createSunsetMist(): SunsetMist[] {
   return [
-    { x: 0.1, yFactor: 0.67, wFactor: 0.26, hFactor: 0.045, speed: 0.008, alpha: 0.16 },
-    { x: 0.44, yFactor: 0.62, wFactor: 0.32, hFactor: 0.052, speed: 0.011, alpha: 0.14 },
-    { x: 0.78, yFactor: 0.69, wFactor: 0.28, hFactor: 0.044, speed: 0.009, alpha: 0.18 },
-    { x: 0.28, yFactor: 0.76, wFactor: 0.34, hFactor: 0.05, speed: 0.014, alpha: 0.18 },
-    { x: 0.66, yFactor: 0.78, wFactor: 0.3, hFactor: 0.048, speed: 0.012, alpha: 0.2 },
+    { x: 0.14, yFactor: 0.64, wFactor: 0.28, hFactor: 0.04, speed: 0.008, alpha: 0.12 },
+    { x: 0.55, yFactor: 0.6, wFactor: 0.34, hFactor: 0.045, speed: 0.011, alpha: 0.11 },
+    { x: 0.85, yFactor: 0.68, wFactor: 0.26, hFactor: 0.038, speed: 0.009, alpha: 0.13 },
   ];
 }
 
 function createSkyCrafts(): SkyCraft[] {
   return [
-    { x: 0.12, yFactor: 0.74, speed: 0.075, dir: 1, trailLen: 75 },
-    { x: 0.84, yFactor: 0.71, speed: 0.062, dir: -1, trailLen: 68 },
-    { x: 0.35, yFactor: 0.81, speed: 0.088, dir: 1, trailLen: 82 },
+    { x: 0.18, yFactor: 0.72, speed: 0.068, dir: 1, trailLen: 70 },
+    { x: 0.78, yFactor: 0.69, speed: 0.056, dir: -1, trailLen: 64 },
   ];
 }
 
-function drawStaticSunsetSkyline(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  // 1. Deep Royal Steel-Navy -> Violet Twilight -> Warm Crimson-Amber Sunset Horizon
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-  skyGrad.addColorStop(0, '#0C1E3E');
-  skyGrad.addColorStop(0.28, '#172E5C');
-  skyGrad.addColorStop(0.54, '#2B3568');
-  skyGrad.addColorStop(0.74, '#6B3B5E');
-  skyGrad.addColorStop(0.89, '#C05A46');
-  skyGrad.addColorStop(1, '#F3A052');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, w, h);
-
-  // 2. Warm Sunset Horizon Sun-Glow Centered Behind Avengers Tower
-  const sunX = w * 0.485;
-  const sunY = h * 0.92;
-  const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(w, h) * 0.46);
-  sunGlow.addColorStop(0, 'rgba(255, 224, 150, 0.72)');
-  sunGlow.addColorStop(0.28, 'rgba(245, 138, 66, 0.42)');
-  sunGlow.addColorStop(0.62, 'rgba(185, 68, 72, 0.16)');
-  sunGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
-  ctx.fillStyle = sunGlow;
-  ctx.fillRect(0, 0, w, h);
-
-  // 3. Distant City Skyline Silhouettes + Subtle Warm Lit Window Strips
-  const skylineUnitH = Math.max(150, Math.min(310, h * 0.36));
-  for (let i = 0; i < SKYLINE_BUILDINGS.length; i++) {
-    const b = SKYLINE_BUILDINGS[i];
-    const bx = b.x * w;
-    const bw = Math.max(20, b.w * w);
-    const bh = b.h * skylineUnitH * 2.2;
-    const by = h - bh;
-
-    const bGrad = ctx.createLinearGradient(0, by, 0, h);
-    bGrad.addColorStop(0, 'rgba(38, 42, 74, 0.88)');
-    bGrad.addColorStop(1, 'rgba(18, 22, 42, 0.96)');
-    ctx.fillStyle = bGrad;
-    ctx.fillRect(bx, by, bw, bh);
-
-    // Warm sunset rim highlight on building top
-    ctx.fillStyle = 'rgba(253, 186, 116, 0.25)';
-    ctx.fillRect(bx, by, bw, 2);
-
-    // Subtle tiny lit window dots
-    ctx.fillStyle = 'rgba(253, 224, 138, 0.26)';
-    for (let wy = by + 12; wy < h - 18; wy += 14) {
-      for (let wx = bx + 5; wx < bx + bw - 6; wx += 8) {
-        if ((Math.floor(wx + wy) + i) % 3 !== 0) {
-          ctx.fillRect(wx, wy, 2.5, 4);
-        }
-      }
-    }
-  }
-
-  // 4. Slanted Avengers Tower Centerpiece with Upper Landing Deck
-  const towerX = w * 0.485;
-  const towerW = Math.max(46, Math.min(82, w * 0.056));
-  const towerH = Math.max(175, Math.min(320, h * 0.38));
-
-  const towerGrad = ctx.createLinearGradient(towerX, h - towerH, towerX, h);
-  towerGrad.addColorStop(0, '#36446E');
-  towerGrad.addColorStop(0.5, '#252E52');
-  towerGrad.addColorStop(1, '#12182D');
-  ctx.fillStyle = towerGrad;
-
-  ctx.beginPath();
-  ctx.moveTo(towerX - towerW * 0.56, h);
-  ctx.lineTo(towerX - towerW * 0.44, h - towerH * 0.76);
-  ctx.lineTo(towerX + towerW * 0.92, h - towerH * 0.76);
-  ctx.lineTo(towerX + towerW * 0.68, h - towerH * 0.62);
-  ctx.lineTo(towerX + towerW * 0.42, h - towerH * 0.62);
-  ctx.lineTo(towerX + towerW * 0.5, h);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(towerX - towerW * 0.42, h - towerH * 0.76);
-  ctx.lineTo(towerX - towerW * 0.18, h - towerH);
-  ctx.lineTo(towerX + towerW * 0.22, h - towerH * 0.91);
-  ctx.lineTo(towerX + towerW * 0.34, h - towerH * 0.76);
-  ctx.closePath();
-  ctx.fill();
-
-  // Warm rim accent along landing pad overhang
-  ctx.strokeStyle = 'rgba(253, 210, 140, 0.42)';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(towerX - towerW * 0.42, h - towerH * 0.76);
-  ctx.lineTo(towerX + towerW * 0.92, h - towerH * 0.76);
-  ctx.stroke();
-
-  // Soft horizon atmospheric haze blending tower bases
-  const hazeGrad = ctx.createLinearGradient(0, h * 0.78, 0, h);
-  hazeGrad.addColorStop(0, 'rgba(243, 160, 82, 0)');
-  hazeGrad.addColorStop(1, 'rgba(251, 146, 60, 0.22)');
-  ctx.fillStyle = hazeGrad;
-  ctx.fillRect(0, h * 0.78, w, h * 0.22);
-}
-
 /**
- * Full-screen animated Iron Man Horizon twilight sunset skyline backdrop (zero center circles)
- * with 5 banked chibi cartoon characters and flight trails.
+ * Renders the exact illustrated Avengers Tower twilight sunset cityscape backdrop
+ * layered with subtle live atmospheric animations and the 5 orbiting chibi heroes.
  */
 export const SpaceFlightBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -211,6 +92,40 @@ export const SpaceFlightBackground: React.FC = () => {
     if (!ctx) return;
 
     let cancelled = false;
+    let clearRects: DOMRect[] = [];
+
+    const refreshClearRects = () => {
+      const nodes = document.querySelectorAll('[data-chibi-clear="true"]');
+      const next: DOMRect[] = [];
+      nodes.forEach((node) => {
+        next.push(node.getBoundingClientRect());
+      });
+      clearRects = next;
+    };
+
+    const getClearAlpha = (cx: number, cy: number, halfW: number, halfH: number): number => {
+      let minAlpha = 1;
+      const pad = 28;
+      const fadeBand = 42;
+      for (let r = 0; r < clearRects.length; r++) {
+        const rect = clearRects[r];
+        if (rect.width === 0 || rect.height === 0) continue;
+        const left = rect.left - pad - halfW;
+        const right = rect.right + pad + halfW;
+        const top = rect.top - pad - halfH;
+        const bottom = rect.bottom + pad + halfH;
+
+        const dx = cx < left ? left - cx : cx > right ? cx - right : 0;
+        const dy = cy < top ? top - cy : cy > bottom ? cy - bottom : 0;
+        const dist = Math.hypot(dx, dy);
+        if (dist === 0) return 0;
+        if (dist < fadeBand) {
+          const frac = dist / fadeBand;
+          if (frac < minAlpha) minAlpha = frac;
+        }
+      }
+      return minAlpha;
+    };
     const state = {
       time: 0,
       lastTs: 0,
@@ -223,8 +138,19 @@ export const SpaceFlightBackground: React.FC = () => {
     };
 
     const stars = createTwilightStars();
-    const clouds = createSunsetClouds();
+    const mists = createSunsetMist();
     const crafts = createSkyCrafts();
+
+    // Exact illustrated Avengers Tower & twilight city skyline artwork
+    const bgImg = new Image();
+    let bgLoaded = false;
+    bgImg.addEventListener('load', () => {
+      if (!cancelled) bgLoaded = true;
+    });
+    bgImg.src = '/assets/stark-sunset-skyline.jpg';
+    if (bgImg.complete && bgImg.naturalWidth > 0) {
+      bgLoaded = true;
+    }
 
     const flyers: FlyerSprite[] = CHARACTERS.map((c, idx) => {
       const img = new Image();
@@ -248,17 +174,6 @@ export const SpaceFlightBackground: React.FC = () => {
       return flyer;
     });
 
-    const staticCanvas = document.createElement('canvas');
-    const staticCtx = staticCanvas.getContext('2d');
-
-    const rebuildStaticBackdrop = (w: number, h: number, dpr: number) => {
-      staticCanvas.width = Math.floor(w * dpr);
-      staticCanvas.height = Math.floor(h * dpr);
-      if (!staticCtx) return;
-      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawStaticSunsetSkyline(staticCtx, w, h);
-    };
-
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       state.width = window.innerWidth;
@@ -268,7 +183,6 @@ export const SpaceFlightBackground: React.FC = () => {
       canvas.style.width = `${state.width}px`;
       canvas.style.height = `${state.height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      rebuildStaticBackdrop(state.width, state.height, dpr);
     };
 
     const onMouseMove = (e: MouseEvent) => {
@@ -280,10 +194,18 @@ export const SpaceFlightBackground: React.FC = () => {
       if (!document.hidden) state.lastTs = 0;
     };
 
+    const onResize = () => {
+      resize();
+      refreshClearRects();
+    };
+
     resize();
+    refreshClearRects();
+    const initialSettledTimer = window.setTimeout(refreshClearRects, 1450);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('resize', resize);
+    window.addEventListener('scroll', refreshClearRects, { passive: true });
+    window.addEventListener('resize', onResize);
 
     let rafId = 0;
 
@@ -294,20 +216,48 @@ export const SpaceFlightBackground: React.FC = () => {
       state.lastTs = ts;
       state.time += dt;
 
-      state.mouseX += (state.targetMouseX - state.mouseX) * 0.06;
-      state.mouseY += (state.targetMouseY - state.mouseY) * 0.06;
+      state.mouseX += (state.targetMouseX - state.mouseX) * 0.05;
+      state.mouseY += (state.targetMouseY - state.mouseY) * 0.05;
 
       const w = state.width;
       const h = state.height;
       const t = state.time;
 
-      // 1. Stamp cached twilight-sunset skyline (zero circles in the sky)
-      ctx.drawImage(staticCanvas, 0, 0, w, h);
+      // 1. Draw the exact illustrated twilight sunset cityscape scaled to cover viewport
+      if (bgLoaded) {
+        const bleed = 18;
+        const targetW = w + bleed * 2;
+        const targetH = h + bleed * 2;
+        const imgRatio = bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight);
+        const viewRatio = targetW / Math.max(1, targetH);
 
-      // 2. Subtle twinkling upper-twilight stars
+        let drawW = targetW;
+        let drawH = targetH;
+        if (imgRatio > viewRatio) {
+          drawH = targetH;
+          drawW = drawH * imgRatio;
+        } else {
+          drawW = targetW;
+          drawH = drawW / imgRatio;
+        }
+
+        // Anchor bottom horizon cleanly while keeping subtle pointer parallax
+        const drawX = (w - drawW) * 0.5 - state.mouseX * 10;
+        const drawY = h - drawH + bleed * 0.4 - state.mouseY * 6;
+        ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
+      } else {
+        const fallbackGrad = ctx.createLinearGradient(0, 0, 0, h);
+        fallbackGrad.addColorStop(0, '#0C1E3E');
+        fallbackGrad.addColorStop(0.65, '#3E2F5B');
+        fallbackGrad.addColorStop(1, '#D8754A');
+        ctx.fillStyle = fallbackGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. Twinkling upper-sky twilight stars
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        const alpha = 0.22 + 0.55 * ((Math.sin(t * s.speed + s.phase) + 1) * 0.5);
+        const alpha = 0.18 + 0.48 * ((Math.sin(t * s.speed + s.phase) + 1) * 0.5);
         ctx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(3)})`;
         ctx.fillRect(
           s.x * w + state.mouseX * 4,
@@ -317,42 +267,28 @@ export const SpaceFlightBackground: React.FC = () => {
         );
       }
 
-      // 3. Soft sunlit twilight cloud ribbons drifting gently over the skyline
-      for (let i = 0; i < clouds.length; i++) {
-        const c = clouds[i];
-        c.x += c.speed * dt;
-        if (c.x > 1.25) c.x = -0.25;
+      // 3. Soft drifting sunset cloud mist
+      for (let i = 0; i < mists.length; i++) {
+        const m = mists[i];
+        m.x += m.speed * dt;
+        if (m.x > 1.25) m.x = -0.25;
 
-        const cx = c.x * w + state.mouseX * 12;
-        const cy = c.yFactor * h;
-        const rx = c.wFactor * w;
-        const ry = c.hFactor * h;
+        const cx = m.x * w + state.mouseX * 12;
+        const cy = m.yFactor * h;
+        const rx = m.wFactor * w;
+        const ry = m.hFactor * h;
 
-        const cGrad = ctx.createRadialGradient(cx, cy, ry * 0.2, cx, cy, rx * 0.6);
-        cGrad.addColorStop(0, `rgba(254, 215, 170, ${c.alpha})`);
-        cGrad.addColorStop(0.55, `rgba(244, 114, 94, ${(c.alpha * 0.55).toFixed(3)})`);
-        cGrad.addColorStop(1, 'rgba(244, 114, 94, 0)');
-        ctx.fillStyle = cGrad;
+        const mGrad = ctx.createRadialGradient(cx, cy, ry * 0.2, cx, cy, rx * 0.6);
+        mGrad.addColorStop(0, `rgba(254, 215, 170, ${m.alpha})`);
+        mGrad.addColorStop(0.55, `rgba(244, 114, 94, ${(m.alpha * 0.55).toFixed(3)})`);
+        mGrad.addColorStop(1, 'rgba(244, 114, 94, 0)');
+        ctx.fillStyle = mGrad;
         ctx.beginPath();
         ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 4. Distant Avengers Tower glowing beacon pulse (soft pinpoint dot)
-      const towerH = Math.max(175, Math.min(320, h * 0.38));
-      const beaconX = w * 0.485 + 2;
-      const beaconY = h - towerH * 0.86;
-      const pulse = 0.6 + 0.4 * Math.sin(t * 2.8);
-      const beaconGlow = ctx.createRadialGradient(beaconX, beaconY, 1, beaconX, beaconY, 20);
-      beaconGlow.addColorStop(0, `rgba(186, 230, 253, ${(0.95 * pulse).toFixed(3)})`);
-      beaconGlow.addColorStop(0.4, `rgba(56, 189, 248, ${(0.4 * pulse).toFixed(3)})`);
-      beaconGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = beaconGlow;
-      ctx.beginPath();
-      ctx.arc(beaconX, beaconY, 20, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 5. Tiny futuristic city sky-crafts streaking smoothly across the sunset horizon
+      // 4. Tiny distant animated sky-crafts streaking across the horizon
       ctx.lineCap = 'round';
       for (let i = 0; i < crafts.length; i++) {
         const cr = crafts[i];
@@ -366,19 +302,19 @@ export const SpaceFlightBackground: React.FC = () => {
 
         const trailGrad = ctx.createLinearGradient(tailX, cy, cx, cy);
         trailGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        trailGrad.addColorStop(1, 'rgba(254, 215, 170, 0.72)');
+        trailGrad.addColorStop(1, 'rgba(254, 215, 170, 0.7)');
         ctx.strokeStyle = trailGrad;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(tailX, cy);
         ctx.lineTo(cx, cy);
         ctx.stroke();
 
         ctx.fillStyle = '#FFF7ED';
-        ctx.fillRect(cx - 2.5, cy - 1.5, 5, 3);
+        ctx.fillRect(cx - 2, cy - 1.2, 4, 2.4);
       }
 
-      // 6. Smooth flight, dynamic banking tilt & golden-sky contrails for the 5 chibi heroes
+      // 5. Smooth flight, dynamic banking tilt & trails (auto-hides over Spider-Man / Iron Man / Ultron)
       const baseH = Math.min(68, Math.max(46, h * 0.08));
       for (let i = 0; i < flyers.length; i++) {
         const f = flyers[i];
@@ -396,8 +332,15 @@ export const SpaceFlightBackground: React.FC = () => {
         const cx = nx * w + state.mouseX * 10;
         const cy = ny * h + state.mouseY * 8;
 
+        const spriteAlpha = getClearAlpha(cx, cy, charW * 0.5, charH * 0.5);
+
         f.trail.push({ x: cx, y: cy });
         if (f.trail.length > 9) f.trail.shift();
+
+        if (spriteAlpha <= 0.02) continue;
+
+        ctx.save();
+        ctx.globalAlpha = spriteAlpha;
 
         if (f.trail.length > 2) {
           for (let j = 1; j < f.trail.length; j++) {
@@ -413,7 +356,6 @@ export const SpaceFlightBackground: React.FC = () => {
           }
         }
 
-        ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(bankAngle);
         ctx.drawImage(f.img, -charW * 0.5, -charH * 0.5, charW, charH);
@@ -428,9 +370,11 @@ export const SpaceFlightBackground: React.FC = () => {
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
+      window.clearTimeout(initialSettledTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', refreshClearRects);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

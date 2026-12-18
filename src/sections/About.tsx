@@ -138,7 +138,7 @@ export const About: React.FC = () => {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 340px) {
           .stark-slant-grid {
             grid-template-columns: 1fr;
           }
@@ -187,10 +187,10 @@ export const About: React.FC = () => {
         {/* Original Beveled Marvel Armor Plate Card */}
         <motion.div
           ref={plateRef}
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.22 }}
-          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="stark-plate-shell"
         >
           {/* Top Sky-White Chrome Accent Line */}

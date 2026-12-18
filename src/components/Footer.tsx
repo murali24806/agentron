@@ -4,36 +4,34 @@ import { WordmarkFooter } from './ui/wordmark-footer';
 
 interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
-  onOpenCoordinators: () => void;
+  onOpenRegister: () => void;
 }
 
 const FOOTER_THEME_VARS: React.CSSProperties = {
-  ['--background' as string]: 'rgba(13, 27, 56, 0.86)',
+  ['--background' as string]: 'rgba(10, 21, 46, 0.95)',
   ['--foreground' as string]: '#F8FAFC',
   ['--muted-foreground' as string]: '#CBD5E1',
   ['--primary' as string]: '#7DD3FC',
-  ['--color-background' as string]: 'rgba(13, 27, 56, 0.86)',
+  ['--color-background' as string]: 'rgba(10, 21, 46, 0.95)',
   ['--color-foreground' as string]: '#F8FAFC',
   ['--color-muted-foreground' as string]: '#CBD5E1',
   ['--color-primary' as string]: '#7DD3FC',
   ['--font-display' as string]: "'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif",
   borderTop: '1px solid rgba(125, 211, 252, 0.24)',
-  backdropFilter: 'blur(14px)',
-  WebkitBackdropFilter: 'blur(14px)',
   zIndex: 1,
 };
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigateHome,
-  onOpenCoordinators,
+  onOpenRegister,
 }) => {
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (href === '#coordinators') {
+    if (href === '#register') {
       e.preventDefault();
-      onOpenCoordinators();
+      onOpenRegister();
       return;
     }
     if (href.startsWith('#')) {
@@ -57,12 +55,13 @@ export const Footer: React.FC<FooterProps> = ({
             { label: 'Event Details', href: '#about' },
             { label: 'Sponsors', href: '#sponsors' },
             { label: 'Organising Clubs', href: '#organizing-clubs' },
+            { label: 'Venue Map', href: '#location' },
           ],
         },
         {
           title: 'Command & Patrons',
           links: [
-            { label: 'Coordinators', href: '#coordinators' },
+            { label: 'Register Squad', href: '#register' },
             { label: 'SRI TECH Solutions', href: '#sponsors' },
             { label: 'IEEE Student Branch', href: '#sponsors' },
           ],
@@ -75,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({
           })),
         },
       ]}
-      credit={{ label: 'Meet Coordinators →', href: '#coordinators' }}
+      credit={{ label: 'Register Squad →', href: '#register' }}
       onLinkClick={handleLinkClick}
       style={FOOTER_THEME_VARS}
     />

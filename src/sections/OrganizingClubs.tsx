@@ -77,7 +77,7 @@ export const OrganizingClubs: React.FC = () => {
         className="alliance-line-item"
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.12 }}
         transition={{
           duration: 0.38,
           delay: index * 0.06,
@@ -155,8 +155,8 @@ export const OrganizingClubs: React.FC = () => {
     >
       <style>{`
         .alliance-rows-wrap {
-          --logo-size: clamp(66px, 16.5vw, 134px);
-          --row-gap: clamp(10px, 2.8vw, 38px);
+          --logo-size: clamp(58px, 16vw, 134px);
+          --row-gap: clamp(8px, 2.8vw, 38px);
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -180,7 +180,7 @@ export const OrganizingClubs: React.FC = () => {
           border: none;
           padding: 0;
           cursor: pointer;
-          width: calc(var(--logo-size) + 8px);
+          width: clamp(64px, 17vw, 142px);
           flex: 0 0 auto;
         }
         .alliance-circle-frame {
@@ -218,7 +218,7 @@ export const OrganizingClubs: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.12 }}
           transition={{ duration: 0.45 }}
           style={{ textAlign: 'center', marginBottom: '2.5rem' }}
         >
