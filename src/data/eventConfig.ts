@@ -38,14 +38,9 @@ export interface AnnouncementItem {
 
 export const EVENT_CONFIG = {
   eventName: 'AGENTRON',
-  eventType: '24-HOUR HACKATHON',
   eventTypeTitle: '24-Hour Hackathon',
-  institution: "VIGNAN'S INSTITUTE OF INFORMATION TECHNOLOGY",
   institutionTitle: "Vignan's Institute of Information Technology",
   department: 'Department of CSE (Artificial Intelligence)',
-  badgeLabel: 'CONDUCTED BY: DEPARTMENT OF CSE (ARTIFICIAL INTELLIGENCE)',
-  mainTagline: 'Build the Future of Autonomous Intelligence',
-  supportingTagline: 'BUILD. INNOVATE. CREATE.',
 
   // Official Event Details
   eventDatesDisplay: 'December 29th & 30th',
@@ -56,44 +51,12 @@ export const EVENT_CONFIG = {
     'https://docs.google.com/forms/d/e/1FAIpQLSeQkvY0zUaX_IJKWJXhQ-HjOTqyGweuqlWACF74r7px52zpzw/viewform',
 
   showCountdown: true,
-  eventStartIso: '2026-12-29T00:00:00+05:30',
-  eventDateDisplay: 'December 29th & 30th',
+  // The countdown targets this moment; keep it in step with eventStartDisplay.
+  eventStartIso: '2026-12-29T09:00:00+05:30',
+  eventStartDisplay: 'DEC 29, 09:00 IST',
+  eventDatesBadge: 'DEC 29–30, 2026',
 
-  teamSizeMin: 2,
-  teamSizeMax: 4,
-
-  perks: [
-    {
-      id: 'cash-prizes',
-      title: 'Cash Prizes',
-      description: 'Exciting cash rewards for top-performing autonomous intelligence solutions.',
-      accent: '#EAB308',
-    },
-    {
-      id: 'swags',
-      title: 'Exciting Swags',
-      description: 'Exclusive AGENTRON hackathon merchandise and developer collectibles.',
-      accent: '#0077FF',
-    },
-    {
-      id: 'food',
-      title: 'Food & Refreshments',
-      description: 'Meals, snacks, and energizing refreshments provided throughout the 24 hours.',
-      accent: '#00A8CC',
-    },
-    {
-      id: 'certificates',
-      title: 'Certificates for All Participants',
-      description: 'Official participation certificates issued to every competing builder.',
-      accent: '#2563EB',
-    },
-    {
-      id: 'mentorship',
-      title: 'Mentorship',
-      description: 'Direct technical guidance and architecture reviews from mentors.',
-      accent: '#D97706',
-    },
-  ],
+  venueAddress: "Vignan's Institute of Information Technology, beside VSEZ, Duvvada, Visakhapatnam, Andhra Pradesh",
 
   organizingClubs: [
     {

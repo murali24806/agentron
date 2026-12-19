@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { AvengersHeroTitle } from './AvengersHeroTitle';
 import { SpideyWebNotice } from './SpideyWebNotice';
-import { HeroAtmosphere } from './HeroAtmosphere';
 import { Countdown } from './Countdown';
 import { ThorAnnouncements } from './ThorAnnouncements';
 import { soundEngine } from '../utils/soundEngine';
@@ -20,8 +19,6 @@ export const Hero: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      <HeroAtmosphere />
-
       <div className="container">
         {/* Primary Above-the-Fold Command Stage */}
         <div
@@ -99,7 +96,7 @@ export const Hero: React.FC = () => {
                       textShadow: '0 0 14px rgba(56, 189, 248, 0.5)',
                     }}
                   >
-                    DEC 29–30, 2026
+                    {EVENT_CONFIG.eventDatesBadge}
                   </div>
                 </div>
               </motion.button>
@@ -119,7 +116,7 @@ export const Hero: React.FC = () => {
                     letterSpacing: '0.08em',
                   }}
                 >
-                  24-HR AGENTIC AI SPRINT • STARTS DEC 29, 09:00 IST
+                  24-HR AGENTIC AI SPRINT • STARTS {EVENT_CONFIG.eventStartDisplay}
                 </motion.div>
               )}
             </div>
