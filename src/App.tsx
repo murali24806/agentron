@@ -1,6 +1,4 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomCursor } from './components/CustomCursor';
 import { AppView, Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -9,13 +7,12 @@ import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
 import { LocationMap } from './sections/LocationMap';
 import { RegisterPage } from './pages/RegisterPage';
+import { FaqPage } from './pages/FaqPage';
 import { Footer } from './components/Footer';
 
 const SpaceFlightBackground = lazy(() =>
   import('./components/SpaceFlightBackground')
 );
-
-gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_ORDER = [
   'home',
@@ -53,6 +50,12 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenFaq = useCallback(() => {
+    setActiveView('faq');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     if (activeView !== 'home') return;
 
@@ -84,34 +87,7 @@ export const App: React.FC = () => {
       if (el) observer.observe(el);
     });
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ctx: gsap.Context | null = null;
-    if (!prefersReduced) {
-      ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('.section-header').forEach((header) => {
-          gsap.fromTo(
-            header,
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: header,
-                start: 'top 84%',
-                toggleActions: 'play none none reset',
-              },
-            }
-          );
-        });
-      });
-    }
-
-    return () => {
-      observer.disconnect();
-      ctx?.revert();
-    };
+    return () => observer.disconnect();
   }, [activeView, pendingSection]);
 
   const activeIndex = Math.max(0, SECTION_ORDER.indexOf(activeSection)) + 1;
@@ -187,16 +163,19 @@ export const App: React.FC = () => {
         activeSection={activeSection}
         onNavigateHome={handleNavigateHome}
         onOpenRegister={handleOpenRegister}
+        onOpenFaq={handleOpenFaq}
       />
 
       <main style={{ position: 'relative', zIndex: 1 }}>
         {activeView === 'register' ? (
-          <RegisterPage onBackHome={() => handleNavigateHome('home')} />
+          <RegisterPage onBackHome={() => handleNavigateHome('home')} onOpenFaq={handleOpenFaq} />
+        ) : activeView === 'faq' ? (
+          <FaqPage onBackHome={() => handleNavigateHome('home')} onOpenRegister={handleOpenRegister} />
         ) : (
           <>
             <Hero />
             <div className="section-divider" />
-            <About />
+            <About onOpenRegister={handleOpenRegister} />
             <div className="section-divider" />
             <Sponsors />
             <div className="section-divider" />
@@ -210,6 +189,7 @@ export const App: React.FC = () => {
       <Footer
         onNavigateHome={handleNavigateHome}
         onOpenRegister={handleOpenRegister}
+        onOpenFaq={handleOpenFaq}
       />
     </>
   );
