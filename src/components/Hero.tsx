@@ -44,7 +44,8 @@ export const Hero: React.FC = () => {
                 textAlign: 'left',
               }}
             >
-              <div style={{ position: 'relative', zIndex: 4, width: '100%' }}>
+              {/* The floating AGENTRON wordmark stays hidden while this title is on screen. */}
+              <div id="hero-title" style={{ position: 'relative', zIndex: 4, width: '100%' }}>
                 <AvengersHeroTitle />
               </div>
               <SpideyWebNotice />

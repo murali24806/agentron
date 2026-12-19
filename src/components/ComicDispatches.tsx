@@ -146,7 +146,8 @@ export const ComicDispatches: React.FC = () => {
         @media (max-width: 680px) {
           .comic-dispatch-layout { flex-direction: column; align-items: center; }
           .comic-thor-lane { flex: none; width: min(60%, 240px); justify-content: center; margin-bottom: -18px; }
-          .comic-board { width: 100%; box-sizing: border-box; padding: 1.2rem 0.9rem; }
+          /* flex: none, or the column layout squashes the board to zero height */
+          .comic-board { flex: none; width: 100%; box-sizing: border-box; padding: 1.2rem 0.9rem; }
           .comic-dispatch-grid { grid-template-columns: 1fr; }
         }
       `}</style>

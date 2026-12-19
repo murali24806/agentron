@@ -1,6 +1,4 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomCursor } from './components/CustomCursor';
 import { AppView, Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -15,8 +13,6 @@ import { Footer } from './components/Footer';
 const SpaceFlightBackground = lazy(() =>
   import('./components/SpaceFlightBackground')
 );
-
-gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_ORDER = [
   'home',
@@ -91,34 +87,7 @@ export const App: React.FC = () => {
       if (el) observer.observe(el);
     });
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ctx: gsap.Context | null = null;
-    if (!prefersReduced) {
-      ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('.section-header').forEach((header) => {
-          gsap.fromTo(
-            header,
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: header,
-                start: 'top 84%',
-                toggleActions: 'play none none reset',
-              },
-            }
-          );
-        });
-      });
-    }
-
-    return () => {
-      observer.disconnect();
-      ctx?.revert();
-    };
+    return () => observer.disconnect();
   }, [activeView, pendingSection]);
 
   const activeIndex = Math.max(0, SECTION_ORDER.indexOf(activeSection)) + 1;
@@ -199,7 +168,7 @@ export const App: React.FC = () => {
 
       <main style={{ position: 'relative', zIndex: 1 }}>
         {activeView === 'register' ? (
-          <RegisterPage onBackHome={() => handleNavigateHome('home')} />
+          <RegisterPage onBackHome={() => handleNavigateHome('home')} onOpenFaq={handleOpenFaq} />
         ) : activeView === 'faq' ? (
           <FaqPage onBackHome={() => handleNavigateHome('home')} onOpenRegister={handleOpenRegister} />
         ) : (

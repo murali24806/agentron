@@ -114,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateHome, onOpenRegister, 
           grid-template-columns: 1.3fr 1fr 1.2fr 1.2fr;
           gap: 2rem;
         }
-        .cf-brand {
+        .cf h2.cf-brand {
           margin: 0;
           font-size: 2.3rem;
           line-height: 1;
@@ -280,9 +280,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateHome, onOpenRegister, 
 
           <div>
             <h3 className="cf-head font-comic">VENUE</h3>
-            <p className="cf-address">
-              <MapPin size={15} strokeWidth={2.4} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              {EVENT_CONFIG.venueAddress}
+            <p className="cf-address" style={{ display: 'flex', gap: '0.45rem', alignItems: 'flex-start' }}>
+              <MapPin size={15} strokeWidth={2.4} style={{ marginTop: 4, flexShrink: 0 }} />
+              <span>{EVENT_CONFIG.venueAddress}</span>
             </p>
             <a className="cf-link" href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" style={{ marginTop: '0.5rem' }}>
               <Navigation size={15} strokeWidth={2.4} />
@@ -309,19 +309,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateHome, onOpenRegister, 
         </div>
       </div>
 
-      <div className="cf-wordmark font-comic" aria-hidden="true">
+      {/* One in-view trigger for the whole word, so every letter always lands. */}
+      <motion.div
+        className="cf-wordmark font-comic"
+        aria-hidden="true"
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="shown"
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ staggerChildren: 0.06 }}
+      >
         {letters.map((ch, i) => (
           <motion.span
             key={`${ch}-${i}`}
-            initial={reduceMotion ? false : { opacity: 0, y: 40, rotate: i % 2 ? 6 : -6 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 16, delay: i * 0.06 }}
+            variants={{
+              hidden: { opacity: 0, y: 40, rotate: i % 2 ? 6 : -6 },
+              shown: { opacity: 1, y: 0, rotate: 0 },
+            }}
+            transition={{ type: 'spring', stiffness: 320, damping: 16 }}
           >
             {ch}
           </motion.span>
         ))}
-      </div>
+      </motion.div>
     </footer>
   );
 };

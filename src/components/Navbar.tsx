@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { UserPlus } from 'lucide-react';
-import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
 export type AppView = 'home' | 'register' | 'faq';
@@ -33,7 +32,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenRegister,
   onOpenFaq,
 }) => {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [toggleText, setToggleText] = useState(['Menu', 'Close']);
 
@@ -46,12 +44,23 @@ export const Navbar: React.FC<NavbarProps> = ({
   const openTlRef = useRef<gsap.core.Timeline | null>(null);
   const closeTweenRef = useRef<gsap.core.Tween | null>(null);
 
+  // The hero already shows the big AGENTRON title, so the floating wordmark
+  // stays hidden until that title scrolls off the top (always shown on other pages).
+  const [heroTitleVisible, setHeroTitleVisible] = useState(activeView === 'home');
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const el = activeView === 'home' ? document.getElementById('hero-title') : null;
+    if (!el) {
+      setHeroTitleVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroTitleVisible(entry.isIntersecting),
+      { rootMargin: '-72px 0px 0px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeView]);
+  const showWordmark = !heroTitleVisible && !open;
 
   // Park the panel and its colour layers off-screen to the right.
   useLayoutEffect(() => {
@@ -185,24 +194,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     onOpenRegister();
   };
 
-  const showBar = scrolled && !open;
-
   return (
     <>
+      {/* No bar: the AGENTRON wordmark floats top left, Register and Menu top right.
+          The header itself lets clicks through to the page underneath. */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 100,
           height: 'var(--nav-height)',
-          background: showBar ? 'rgba(11, 24, 52, 0.86)' : 'transparent',
-          backdropFilter: showBar ? 'blur(14px)' : 'none',
-          WebkitBackdropFilter: showBar ? 'blur(14px)' : 'none',
-          borderBottom: showBar
-            ? '1px solid rgba(125, 211, 252, 0.16)'
-            : '1px solid transparent',
-          boxShadow: showBar ? '0 8px 26px rgba(6, 12, 28, 0.42)' : 'none',
-          transition: 'background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease',
+          pointerEvents: 'none',
         }}
       >
         <div
@@ -212,27 +214,34 @@ export const Navbar: React.FC<NavbarProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '1rem',
+            gap: '0.75rem',
           }}
         >
           <a
             href="#home"
+            className="nav-wordmark font-comic"
+            data-show={showWordmark}
+            aria-hidden={!showWordmark}
+            tabIndex={showWordmark ? 0 : -1}
+            aria-label="AGENTRON home"
             onClick={(e) => {
               e.preventDefault();
               handleHomeNavClick('home');
             }}
-            aria-label="AGENTRON Home"
-            style={{ flexShrink: 0 }}
           >
-            <AgentronLogo size="sm" />
+            AGENTRON
           </a>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem', marginLeft: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', pointerEvents: 'auto' }}>
+            {/* Hidden while the menu is open: the panel has its own Register button. */}
             <button
               type="button"
               onClick={handleRegisterClick}
               onMouseEnter={() => soundEngine.playUiHover()}
               className="nav-register-btn"
+              data-hidden={open}
+              aria-hidden={open}
+              tabIndex={open ? -1 : 0}
               style={{
                 background: activeView === 'register' ? '#0284C7' : 'rgba(239, 68, 68, 0.92)',
               }}
@@ -327,6 +336,37 @@ export const Navbar: React.FC<NavbarProps> = ({
       </aside>
 
       <style>{`
+        .nav-wordmark {
+          pointer-events: auto;
+          /* Same dark pill as the Menu button, so it reads over any section. */
+          display: inline-flex;
+          align-items: center;
+          min-height: 36px;
+          padding: 0 0.9rem;
+          border-radius: 9999px;
+          background: rgba(11, 24, 52, 0.88);
+          border: 1px solid rgba(125, 211, 252, 0.3);
+          box-shadow: 0 4px 14px rgba(8, 15, 36, 0.35);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          font-size: clamp(1.3rem, 4vw, 1.6rem);
+          line-height: 1;
+          color: var(--comic-yellow);
+          text-shadow: 2px 2px 0 var(--comic-red);
+          text-decoration: none;
+          white-space: nowrap;
+          transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+        .nav-wordmark[data-show="false"] {
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-10px);
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nav-wordmark { transition: none; }
+          .nav-wordmark[data-show="false"] { transform: none; }
+        }
         .nav-register-btn {
           display: inline-flex;
           align-items: center;
@@ -342,7 +382,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background 0.2s ease, transform 0.2s ease;
+          transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+        }
+        .nav-register-btn[data-hidden="true"] {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
         }
         @media (max-width: 440px) {
           .nav-register-btn { font-size: 0.76rem; padding: 0.4rem 0.74rem; }
@@ -353,15 +398,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          background: transparent;
-          border: none;
+          /* Pill of its own so it stays readable over any section now there is no bar. */
+          background: rgba(11, 24, 52, 0.88);
+          border: 1px solid rgba(125, 211, 252, 0.3);
+          border-radius: 9999px;
+          box-shadow: 0 4px 14px rgba(8, 15, 36, 0.35);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           cursor: pointer;
           color: #F8FAFC;
           font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           font-size: 1rem;
           font-weight: 600;
           line-height: 1;
-          padding: 0.4rem 0;
+          padding: 0.55rem 1rem;
           transition: color 0.3s ease;
         }
         .sm-toggle[data-open="true"] { color: #7DD3FC; }
