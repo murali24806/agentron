@@ -3,8 +3,9 @@ import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ExternalLink, RotateCcw } from 'lucide-react';
 import { EVENT_CONFIG, type SponsorItem } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { ROUND_WEB } from '../components/SpiderWeb';
 
-/** Comic burst polygon (16 points) drawn behind Ultron. */
+/** Comic burst polygon (16 points) drawn behind Spider-Man. */
 const BURST_POINTS = Array.from({ length: 32 }, (_, i) => {
   const a = (i * Math.PI) / 16 - Math.PI / 2;
   const r = i % 2 === 0 ? 50 : 38;
@@ -20,10 +21,18 @@ interface OrbProps {
   onSelect: () => void;
 }
 
-/** A sponsor logo held above one of Ultron's palms, as a comic disc. */
+/** A sponsor logo hanging from its own web line, as a comic disc. */
 const SponsorDisc: React.FC<OrbProps> = ({ sponsor, selected, show, onSelect }) => {
   const isLeft = sponsor.hand === 'left';
   return (
+    <motion.div
+      className="sponsor-hang"
+      style={{ left: isLeft ? '17%' : '83%' }}
+      initial={false}
+      animate={show ? { y: 0, opacity: 1 } : { y: '-120%', opacity: 0 }}
+      transition={show ? { delay: isLeft ? 0.75 : 0.95, type: 'spring', stiffness: 150, damping: 12 } : { duration: 0.2 }}
+    >
+      <span className="sponsor-thread" aria-hidden="true" />
     <motion.button
       type="button"
       className="sponsor-disc"
@@ -33,12 +42,8 @@ const SponsorDisc: React.FC<OrbProps> = ({ sponsor, selected, show, onSelect }) 
       }}
       aria-label={`${sponsor.tier}: ${sponsor.name}`}
       aria-pressed={selected}
-      initial={false}
-      animate={show ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.4 }}
-      transition={{ delay: show ? 1.05 : 0, duration: 0.42, ease: [0.34, 1.56, 0.64, 1] }}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.95 }}
-      style={{ left: isLeft ? '18.8%' : '81.2%' }}
     >
       <span className={isLeft ? 'sponsor-float-a' : 'sponsor-float-b'} style={{ display: 'block', width: '100%', height: '100%' }}>
         <span
@@ -52,6 +57,7 @@ const SponsorDisc: React.FC<OrbProps> = ({ sponsor, selected, show, onSelect }) 
         </span>
       </span>
     </motion.button>
+    </motion.div>
   );
 };
 
@@ -79,19 +85,14 @@ export const Sponsors: React.FC = () => {
       <style>{`
         @keyframes sponsorFloatA { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(5px); } }
         @keyframes sponsorFloatB { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-5px); } }
-        @keyframes ultronIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        @keyframes ultronCore {
-          0%, 100% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.9); }
-          50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.22); }
-        }
+        @keyframes spideySwing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(2deg); } 75% { transform: rotate(-2deg); } }
         @keyframes burstSpin { to { transform: rotate(360deg); } }
         .sponsor-float-a { animation: sponsorFloatA 3.6s ease-in-out infinite; }
         .sponsor-float-b { animation: sponsorFloatB 3.6s ease-in-out infinite; }
-        .ultron-idle { animation: ultronIdle 5.2s ease-in-out infinite; }
-        .ultron-core { animation: ultronCore 2.1s ease-in-out infinite; }
+        .spidey-swing { animation: spideySwing 5.4s ease-in-out 1.2s infinite; transform-origin: 50% -30%; }
         .sponsor-burst { animation: burstSpin 60s linear infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .sponsor-float-a, .sponsor-float-b, .ultron-idle, .ultron-core, .sponsor-burst { animation: none; }
+          .sponsor-float-a, .sponsor-float-b, .spidey-swing, .sponsor-burst { animation: none; }
         }
 
         .sponsor-head {
@@ -102,20 +103,68 @@ export const Sponsors: React.FC = () => {
           gap: 0.8rem 1.5rem;
           margin-bottom: 0.5rem;
         }
-        .ultron-stage {
+        .spidey-stage {
           position: relative;
           width: 100%;
           max-width: 820px;
-          margin: 0.25rem auto 0;
+          margin: 1.5rem auto 0;
           aspect-ratio: 16 / 9;
         }
-        .sponsor-disc {
+        .spidey-stage-hero {
           position: absolute;
-          top: 25%;
+          top: 0;
+          left: 50%;
+          height: 84%;
+          translate: -50% 0;
+          z-index: 6;
+        }
+        .spidey-stage-hero img {
+          position: relative;
+          display: block;
+          height: 100%;
+          width: auto;
+          user-select: none;
+          filter: drop-shadow(5px 6px 0 rgba(17, 17, 17, 0.55));
+        }
+        .web-thread {
+          position: absolute;
+          left: 50%;
+          bottom: 99%;
+          width: 3px;
+          margin-left: -1.5px;
+          height: 90px;
+          background: linear-gradient(to top, #FFFFFF 60%, rgba(255, 255, 255, 0));
+        }
+        .sponsor-hang {
+          position: absolute;
+          top: -40px;
+          z-index: 12;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          translate: -50% 0;
+        }
+        .sponsor-thread {
+          display: block;
+          width: 3px;
+          height: clamp(70px, 13vw, 130px);
+          background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #FFFFFF 45%);
+          margin-bottom: -4px;
+        }
+        .sponsor-thwip {
+          position: absolute;
+          right: 27%;
+          top: 12%;
+          z-index: 13;
+          background: #FFFFFF;
+          color: var(--comic-red);
+          font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+          box-shadow: 4px 4px 0 var(--comic-ink);
+        }
+        .sponsor-disc {
+          position: relative;
           width: clamp(96px, 15vw, 156px);
           aspect-ratio: 1 / 1;
-          margin-left: calc(clamp(96px, 15vw, 156px) / -2);
-          margin-top: calc(clamp(96px, 15vw, 156px) / -2);
           padding: 0;
           border: none;
           background: none;
@@ -172,7 +221,10 @@ export const Sponsors: React.FC = () => {
           background: #FFFFFF;
         }
         @media (max-width: 768px) {
-          .ultron-stage { width: 124%; max-width: none; margin-left: -12%; }
+          .spidey-stage { aspect-ratio: 4 / 3; margin-top: 2.6rem; }
+          .web-thread { height: 36px; }
+          .spidey-stage-hero { height: 78%; }
+          .sponsor-thwip { right: 4%; top: 64%; }
         }
       `}</style>
 
@@ -187,7 +239,7 @@ export const Sponsors: React.FC = () => {
               OUR SPONSORS
             </h2>
             <p style={{ margin: '0.5rem 0 0', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1rem', fontWeight: 600, color: '#E2E8F0' }}>
-              Ultron raises both hands to summon our sponsors. Tap a logo to see who they are.
+              Spidey webbed up our sponsors for you. Tap a logo to see who they are.
             </p>
           </div>
           {!reduceMotion && (
@@ -201,13 +253,13 @@ export const Sponsors: React.FC = () => {
               }}
             >
               <RotateCcw size={14} strokeWidth={3} />
-              REPLAY SUMMON
+              REPLAY THWIP
             </button>
           )}
         </div>
 
-        {/* Ultron stage: forearms swing up, then the sponsor discs pop in above his palms */}
-        <div ref={stageRef} key={replay} data-chibi-clear="true" className="ultron-stage">
+        {/* Spidey stage: he drops in, then each sponsor disc drops on its own web line */}
+        <div ref={stageRef} key={replay} data-chibi-clear="true" className="spidey-stage">
           <svg
             viewBox="0 0 100 100"
             aria-hidden="true"
@@ -221,48 +273,36 @@ export const Sponsors: React.FC = () => {
             </defs>
             <polygon points={BURST_POINTS} fill="#FFD400" stroke="#111111" strokeWidth="1.2" strokeLinejoin="round" />
             <polygon points={BURST_POINTS} fill="url(#sponsorDots)" />
+            <path d={ROUND_WEB} transform="translate(14 14) scale(0.72)" fill="none" stroke="rgba(17,17,17,0.4)" strokeWidth="0.6" />
           </svg>
 
           <motion.div
-            initial={{ opacity: 0.92, y: 12 }}
-            animate={anyVisible || active ? { opacity: 1, y: 0 } : { opacity: 0.92, y: 12 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            style={{ position: 'relative', width: '100%', height: '100%', zIndex: 6 }}
+            className="spidey-stage-hero"
+            initial={reduceMotion ? false : { y: '-130%', opacity: 0 }}
+            animate={active ? { y: '0%', opacity: 1 } : { y: '-130%', opacity: 0 }}
+            transition={active ? { type: 'spring', stiffness: 120, damping: 12, delay: 0.1 } : { duration: 0.2 }}
           >
-            <div className={active ? 'ultron-idle' : undefined} style={{ position: 'relative', width: '100%', height: '100%' }}>
-              <motion.img
-                src="/assets/ultron-left-forearm.png"
-                alt=""
-                aria-hidden="true"
-                initial={{ rotate: reduceMotion ? 0 : -62 }}
-                animate={{ rotate: active ? 0 : -62 }}
-                transition={{ delay: 0.12, duration: reduceMotion ? 0 : 1.35, ease: [0.22, 1, 0.36, 1] }}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', transformOrigin: '28.1% 79.5%', pointerEvents: 'none', zIndex: 5 }}
-              />
-              <motion.img
-                src="/assets/ultron-right-forearm.png"
-                alt=""
-                aria-hidden="true"
-                initial={{ rotate: reduceMotion ? 0 : 62 }}
-                animate={{ rotate: active ? 0 : 62 }}
-                transition={{ delay: 0.12, duration: reduceMotion ? 0 : 1.35, ease: [0.22, 1, 0.36, 1] }}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', transformOrigin: '71.9% 79.5%', pointerEvents: 'none', zIndex: 5 }}
-              />
-              <img
-                src="/assets/ultron-body.png"
-                alt="Ultron raising both hands, holding the sponsor logos"
-                style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none', zIndex: 6 }}
-              />
-              <div
-                aria-hidden="true"
-                className={active ? 'ultron-core' : undefined}
-                style={{ position: 'absolute', left: '50%', top: '60.5%', width: '10%', aspectRatio: '1 / 1', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255, 190, 190, 0.85) 0%, rgba(239, 68, 68, 0.52) 42%, transparent 72%)', mixBlendMode: 'screen', pointerEvents: 'none', zIndex: 7 }}
-              />
-              {sponsors.map((s) => (
-                <SponsorDisc key={s.id} sponsor={s} selected={s.id === selectedId} show={active} onSelect={() => setSelectedId(s.id)} />
-              ))}
+            <div className={active ? 'spidey-swing' : undefined} style={{ position: 'relative', height: '100%' }}>
+              <span className="web-thread" aria-hidden="true" />
+              <img src="/assets/spidey-hanging.png" alt="Spider-Man hanging upside down between the sponsor logos" draggable={false} />
             </div>
           </motion.div>
+
+          {active && !reduceMotion && (
+            <motion.span
+              className="comic-sticker font-comic sponsor-thwip"
+              aria-hidden="true"
+              initial={{ scale: 0.3, opacity: 0, rotate: 14 }}
+              animate={{ scale: 1, opacity: 1, rotate: 8 }}
+              transition={{ delay: 0.8, duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+            >
+              THWIP!
+            </motion.span>
+          )}
+
+          {sponsors.map((s) => (
+            <SponsorDisc key={s.id} sponsor={s} selected={s.id === selectedId} show={active} onSelect={() => setSelectedId(s.id)} />
+          ))}
         </div>
 
         {/* Sponsor cards */}

@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Check, Copy, Crosshair, ExternalLink, MapPin, Navigation, Sun, Moon, TrainFront, Building2, Route } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { ROUND_WEB } from '../components/SpiderWeb';
+import { ComicCameo } from '../components/ComicCameo';
 
 const VENUE_QUERY = "Vignan's Institute of Information Technology, Duvvada, Visakhapatnam";
 const enc = encodeURIComponent;
@@ -96,7 +98,7 @@ export const LocationMap: React.FC = () => {
           filter: invert(0.92) hue-rotate(180deg) saturate(0.75) brightness(0.95) contrast(0.95);
         }
 
-        /* ---- Avengers radar cover over the live map ---- */
+        /* ---- Spider-web radar cover over the live map ---- */
         @keyframes venueRadarSpin { to { transform: rotate(360deg); } }
         @keyframes venueRadarPing {
           0% { transform: scale(0.6); opacity: 0.9; }
@@ -190,6 +192,7 @@ export const LocationMap: React.FC = () => {
         .venue-map-toggle:hover { background: var(--comic-yellow); }
 
         /* ---- Info side ---- */
+        .venue-cameo { justify-content: center; margin-top: 1.4rem; }
         .venue-info {
           padding: 1.5rem 1.35rem;
           display: flex;
@@ -329,6 +332,15 @@ export const LocationMap: React.FC = () => {
           >
             {EVENT_CONFIG.institutionTitle}, Duvvada, Visakhapatnam
           </p>
+          <ComicCameo
+            className="venue-cameo"
+            src="/assets/verse/peter-b.jpg"
+            alt="Peter B. Parker pulling off his mask"
+            name="PETER B."
+            quote="Lost in the multiverse? The map's got you."
+            focus="78% 40%"
+            tilt={-3}
+          />
         </div>
 
         <motion.div
@@ -358,35 +370,9 @@ export const LocationMap: React.FC = () => {
                 </linearGradient>
               </defs>
 
+              {/* Spider-web "radar" centred on the venue */}
               <g className="venue-radar-rings" fill="none" stroke="#FFD400">
-                {[60, 120, 180, 240].map((r, i) => (
-                  <circle
-                    key={r}
-                    cx="300"
-                    cy="200"
-                    r={r}
-                    strokeOpacity={0.6 - i * 0.12}
-                    strokeWidth="1.6"
-                    strokeDasharray={i % 2 ? '8 7' : undefined}
-                  />
-                ))}
-                <path d="M300 0 V400 M0 200 H600" strokeOpacity="0.25" strokeWidth="1.2" />
-                {Array.from({ length: 36 }, (_, i) => {
-                  const a = (i * Math.PI) / 18;
-                  const r1 = 180;
-                  const r2 = i % 3 === 0 ? 193 : 187;
-                  return (
-                    <line
-                      key={i}
-                      x1={300 + r1 * Math.cos(a)}
-                      y1={200 + r1 * Math.sin(a)}
-                      x2={300 + r2 * Math.cos(a)}
-                      y2={200 + r2 * Math.sin(a)}
-                      strokeOpacity="0.6"
-                      strokeWidth="1.4"
-                    />
-                  );
-                })}
+                <path d={ROUND_WEB} transform="translate(60 -40) scale(4.8)" strokeOpacity="0.55" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
               </g>
 
               <g className="venue-radar-sweep" transform="translate(300 200)">
@@ -427,7 +413,7 @@ export const LocationMap: React.FC = () => {
                 <Crosshair size={17} strokeWidth={3} />
                 ENGAGE MAP
               </span>
-              <span className="comic-sticker venue-radar-hint">TARGET LOCKED • VIIT DUVVADA</span>
+              <span className="comic-sticker venue-radar-hint">SPIDER-SENSE LOCKED • VIIT DUVVADA</span>
             </button>
 
             <button

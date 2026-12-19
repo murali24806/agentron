@@ -23,7 +23,7 @@ const HOME_NAV_ITEMS = [
 ];
 
 // Colour layers that sweep in ahead of the panel (staggered-menu style).
-const PRELAYER_COLORS = ['#7DD3FC', '#0284C7', '#EF4444'];
+const PRELAYER_COLORS = ['#FFD400', '#1D4ED8', '#C1121F'];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeView,
@@ -469,8 +469,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           height: 100dvh;
           z-index: 95;
           background: #0B1834;
-          border-left: 1px solid rgba(125, 211, 252, 0.18);
-          box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+          border-left: 4px solid var(--comic-ink);
+          box-shadow: -8px 0 0 rgba(17, 17, 17, 0.35);
+          background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.4px, transparent 1.6px);
+          background-size: 12px 12px;
           display: flex;
           flex-direction: column;
           padding: calc(var(--nav-height) + 2rem) 2.2rem 2rem;
@@ -492,10 +494,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           display: inline-block;
           padding-right: 2.4rem;
           color: #F8FAFC;
-          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-          font-weight: 800;
-          font-size: clamp(2.2rem, 4.4vw, 3rem);
-          letter-spacing: -0.02em;
+          font-family: var(--font-comic);
+          font-weight: 400;
+          font-size: clamp(2.6rem, 5vw, 3.5rem);
+          letter-spacing: 0.03em;
+          text-shadow: 3px 3px 0 var(--comic-ink);
           text-transform: uppercase;
           text-decoration: none;
           transition: color 0.25s ease;
@@ -508,11 +511,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           font-size: 1rem;
           font-weight: 600;
           letter-spacing: 0;
-          color: #7DD3FC;
+          color: #FFD400;
           opacity: var(--sm-num-opacity);
         }
         .sm-panel-item:hover,
-        .sm-panel-item[data-active="true"] { color: #7DD3FC; }
+        .sm-panel-item[data-active="true"] { color: #FFD400; }
         .sm-panel-itemLabel {
           display: inline-block;
           will-change: transform;
@@ -525,17 +528,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           align-items: center;
           gap: 0.5rem;
           padding: 0.8rem 1.4rem;
-          border-radius: 9999px;
-          border: 1px solid rgba(255, 255, 255, 0.22);
-          background: #EF4444;
+          border-radius: 0;
+          border: 3px solid var(--comic-ink);
+          box-shadow: 4px 4px 0 var(--comic-ink);
+          background: var(--comic-red);
           color: #FFFFFF;
-          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-          font-weight: 700;
-          font-size: 1rem;
+          font-family: var(--font-comic);
+          font-weight: 400;
+          font-size: 1.35rem;
+          letter-spacing: 0.05em;
           cursor: pointer;
-          transition: background 0.2s ease;
+          transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .sm-panel-cta:hover { background: #DC2626; }
+        .sm-panel-cta:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--comic-ink); }
 
         @media (max-width: 640px) {
           .sm-prelayers, .sm-panel { width: 100%; }

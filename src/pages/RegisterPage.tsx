@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Calendar, Cpu, ExternalLink, HelpCircle, IndianRupee, Users } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { ComicCameo } from '../components/ComicCameo';
 
 interface RegisterPageProps {
   onBackHome: () => void;
@@ -52,25 +53,43 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
           max-width: 940px;
           margin: 0 auto;
           display: flex;
-          align-items: flex-end;
+          align-items: flex-start;
           justify-content: center;
         }
-        .reg-hulk {
+        .reg-spidey {
           position: relative;
           z-index: 8;
           flex: 0 0 auto;
-          width: clamp(170px, 22vw, 240px);
-          margin-right: -40px;
-          margin-bottom: -6px;
+          width: clamp(150px, 18vw, 200px);
+          margin-right: -34px;
+          margin-top: 1.5rem;
           pointer-events: none;
+          transform-origin: 50% -300px;
         }
-        .reg-hulk img { position: relative; z-index: 2; display: block; width: 100%; height: auto; user-select: none; }
+        .reg-spidey img {
+          position: relative;
+          z-index: 2;
+          display: block;
+          width: 100%;
+          height: auto;
+          transform: scaleX(-1);
+          user-select: none;
+          filter: drop-shadow(-5px 6px 0 rgba(17, 17, 17, 0.5));
+        }
+        .reg-thread {
+          position: absolute;
+          left: 50.2%;
+          bottom: 99%;
+          width: 3px;
+          margin-left: -1.5px;
+          height: 160px;
+          background: linear-gradient(to top, #FFFFFF 60%, rgba(255, 255, 255, 0));
+        }
         .reg-bubble {
           position: absolute;
           z-index: 3;
-          top: -8px;
-          left: 50%;
-          transform: translateX(-30%) rotate(-6deg);
+          top: 52%;
+          right: 62%;
           padding: 0.35rem 0.8rem;
           background: #FFFFFF;
           border: 3px solid var(--comic-ink);
@@ -83,11 +102,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
         .reg-bubble::after {
           content: '';
           position: absolute;
-          left: 22px;
+          right: 18px;
           bottom: -14px;
           border: 7px solid transparent;
           border-top: 8px solid var(--comic-ink);
-          border-right: 8px solid var(--comic-ink);
+          border-left: 8px solid var(--comic-ink);
         }
 
         .reg-card {
@@ -103,6 +122,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
           gap: 1.15rem;
         }
         .reg-card h2, .reg-card p { text-shadow: none; }
+        .reg-cameo { justify-content: center; margin-top: 0.4rem; padding-bottom: 0.6rem; }
         .reg-tag { background: var(--comic-ink); color: var(--comic-yellow); font-size: 1rem; align-self: flex-start; }
         .reg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
         .reg-fact {
@@ -166,10 +186,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
 
         @media (max-width: 680px) {
           .reg-stage { flex-direction: column-reverse; align-items: stretch; }
-          .reg-hulk { align-self: flex-start; width: 140px; margin: -52px 0 0 0.25rem; }
-          .reg-bubble { left: 105%; top: 38%; transform: rotate(-6deg); }
-          .reg-bubble::after { left: -14px; bottom: 10px; border: 7px solid transparent; border-right: 9px solid var(--comic-ink); border-bottom: 7px solid var(--comic-ink); }
-          .reg-card { max-width: 100%; padding: 1.25rem 1rem 3.2rem; }
+          .reg-stage { flex-direction: column; align-items: stretch; }
+          .reg-spidey { align-self: flex-end; width: 104px; margin: 0 0.6rem -64px 0; z-index: 8; }
+          .reg-thread { height: 44px; }
+          .reg-bubble { right: 108%; top: 40%; font-size: 1.1rem; }
+          .reg-card { max-width: 100%; padding: 1.25rem 1rem 1.4rem; }
         }
         @media (max-width: 400px) {
           .reg-facts { grid-template-columns: 1fr; }
@@ -222,19 +243,26 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
 
         <div data-chibi-clear="true" className="reg-stage">
           <motion.div
-            className="reg-hulk"
-            initial={reduceMotion ? false : { opacity: 0, x: -24, scale: 0.94 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="reg-spidey"
+            initial={reduceMotion ? false : { opacity: 0, y: -420 }}
+            animate={{ opacity: 1, y: 0, rotate: reduceMotion ? 0 : [0, 3, -2, 0] }}
+            transition={{
+              y: { type: 'spring', stiffness: 130, damping: 12, delay: 0.15 },
+              opacity: { duration: 0.2, delay: 0.15 },
+              rotate: { duration: 1.6, delay: 0.9, ease: 'easeInOut' },
+            }}
           >
-            <span className="reg-bubble font-comic" aria-hidden="true">
+            <span className="reg-thread" aria-hidden="true" />
+            <motion.span
+              className="reg-bubble font-comic"
+              aria-hidden="true"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.4, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: -6 }}
+              transition={{ duration: 0.3, delay: 0.85, ease: [0.34, 1.56, 0.64, 1] }}
+            >
               SQUAD UP!
-            </span>
-            <img
-              src="/assets/hulk-register.png"
-              alt="Hulk standing beside the registration card with his hand on it"
-              draggable={false}
-            />
+            </motion.span>
+            <img src="/assets/spidey-hanging.png" alt="Spider-Man hanging upside down beside the registration card" draggable={false} />
           </motion.div>
 
           <motion.div
@@ -305,6 +333,17 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome, onOpenFa
               <HelpCircle size={16} strokeWidth={2.6} />
               Questions first? Read the FAQs
             </button>
+
+            <ComicCameo
+              className="reg-cameo"
+              src="/assets/verse/gwen.jpg"
+              alt="Gwen Stacy sitting cross-legged"
+              name="GWEN"
+              quote="My squad's in. Is yours?"
+              focus="50% 16%"
+              tilt={3}
+              size="clamp(84px, 10vw, 110px)"
+            />
           </motion.div>
         </div>
       </div>

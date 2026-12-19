@@ -71,12 +71,64 @@
   .hero-caption--where { transform: none; }
 }
 
-.hero-ironman-img {
-  height: clamp(470px, 72vh, 720px);
+/* Hero: Spider-Man drops in on a web line, then swings gently */
+.hero-spidey-col {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-spidey-drop {
+  position: relative;
+  animation: heroSpideyDrop 1.05s cubic-bezier(0.22, 1.3, 0.36, 1) 0.1s both;
+}
+.hero-spidey-swing {
+  position: relative;
+  transform-origin: 50% -40vh;
+  animation: heroSpideySwing 5.4s ease-in-out 1.3s infinite;
+}
+.hero-spidey-thread {
+  position: absolute;
+  left: 49.8%;
+  bottom: 99%;
+  width: 3px;
+  height: 120vh;
+  margin-left: -1.5px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.55);
+}
+.hero-spidey-img {
+  position: relative;
+  height: clamp(380px, 60vh, 600px);
   width: auto;
   max-width: 100%;
   display: block;
   object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(5px 6px 0 rgba(17, 17, 17, 0.55));
+}
+.hero-thwip {
+  position: absolute;
+  top: 18%;
+  left: -18%;
+  z-index: 3;
+  background: #FFFFFF;
+  color: var(--comic-red);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  box-shadow: 4px 4px 0 var(--comic-ink);
+}
+@keyframes heroSpideyDrop {
+  0% { transform: translateY(-115vh); }
+  100% { transform: translateY(0); }
+}
+@keyframes heroSpideySwing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(1.6deg); }
+  75% { transform: rotate(-1.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-spidey-drop, .hero-spidey-swing { animation: none; }
 }
 
 @media (max-width: 1120px) {
@@ -95,8 +147,15 @@
     align-items: center !important;
     text-align: center !important;
   }
-  .hero-ironman-img {
-    height: clamp(360px, 54vh, 490px);
+  .hero-spidey-img {
+    height: clamp(300px, 46vh, 420px);
+  }
+  .hero-thwip { display: none; }
+  /* Stacked layout: a short thread that fades out, so it never crosses the title */
+  .hero-spidey-thread {
+    height: 110px;
+    box-shadow: none;
+    background: linear-gradient(to top, #FFFFFF 40%, rgba(255, 255, 255, 0));
   }
 }
 
@@ -119,18 +178,15 @@
 }
 
 @media (max-width: 520px) {
-  .hero-ironman-img {
-    height: clamp(350px, 52vh, 440px);
+  .hero-spidey-img {
+    height: clamp(260px, 42vh, 340px);
   }
 }
 
-/* Hero countdown panel under Iron Man (overlaps the bottom of the art) */
+/* Hero countdown panel just under Spidey's head */
 .hero-countdown {
   position: relative;
   z-index: 12;
   width: min(100%, 400px);
-  margin-top: clamp(-4.5rem, -7vh, -2.5rem);
-}
-@media (max-width: 1120px) {
-  .hero-countdown { margin-top: -2rem; }
+  margin-top: 1.1rem;
 }

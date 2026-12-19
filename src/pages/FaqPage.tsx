@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Phone, Plus, UserPlus } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { ComicCameo } from '../components/ComicCameo';
 
 interface FaqPageProps {
   onBackHome: () => void;
@@ -25,6 +26,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onBackHome, onOpenRegister }) 
       }}
     >
       <style>{`
+        .faq-cameo { justify-content: center; margin-top: 1.6rem; }
         .faq-wrap { max-width: 860px; margin: 0 auto; }
         .faq-back {
           display: inline-flex;
@@ -174,6 +176,15 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onBackHome, onOpenRegister }) 
             >
               Everything you need to know before you assemble your squad.
             </p>
+            <ComicCameo
+              className="faq-cameo"
+              src="/assets/verse/spider-ham.jpg"
+              alt="Spider-Ham with his hands on his hips"
+              name="SPIDER-HAM"
+              quote="Got questions? I've got answers. Tap one below!"
+              focus="50% 22%"
+              tilt={-4}
+            />
           </div>
 
           <div className="faq-list">

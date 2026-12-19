@@ -174,7 +174,7 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.mjolnir-cursor {
+.spidey-cursor {
   position: fixed;
   top: 0;
   left: 0;
@@ -184,14 +184,14 @@ textarea:focus-visible {
   transition: opacity 0.15s ease;
 }
 
-.mjolnir-cursor-inner {
+.spidey-cursor-inner {
   transform-origin: 6px 6px;
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.mjolnir-cursor.is-clicking .mjolnir-cursor-inner {
-  transform: scale(0.92) rotate(-22deg);
+.spidey-cursor.is-clicking .spidey-cursor-inner {
+  transform: scale(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

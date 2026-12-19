@@ -1,27 +1,24 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Lock, RotateCcw } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { CornerWeb } from './SpiderWeb';
 
 type Phase = 'idle' | 'walking' | 'windup' | 'hit' | 'broken';
 
-const SHARDS = [
-  { x: -140, y: -90, r: -48, w: 38, h: 28, clip: 'polygon(0 0, 100% 18%, 72% 100%, 8% 82%)' },
-  { x: 160, y: -86, r: 52, w: 42, h: 26, clip: 'polygon(14% 0, 100% 10%, 84% 100%, 0 78%)' },
-  { x: -110, y: 30, r: -64, w: 32, h: 34, clip: 'polygon(0 20%, 92% 0, 100% 85%, 18% 100%)' },
-  { x: 190, y: 24, r: 68, w: 34, h: 32, clip: 'polygon(12% 0, 100% 28%, 78% 100%, 0 88%)' },
-  { x: -80, y: 110, r: -35, w: 44, h: 24, clip: 'polygon(0 12%, 88% 0, 100% 92%, 12% 100%)' },
-  { x: 130, y: 112, r: 42, w: 40, h: 26, clip: 'polygon(18% 0, 100% 15%, 85% 100%, 0 80%)' },
-  { x: 20, y: -130, r: -28, w: 28, h: 26, clip: 'polygon(10% 0, 100% 35%, 68% 100%, 0 70%)' },
-  { x: 50, y: 128, r: 34, w: 30, h: 24, clip: 'polygon(0 0, 95% 20%, 82% 100%, 22% 90%)' },
-];
+/** Where Spidey's free hand sits in the flipped hanging image (fractions of its box). */
+const HAND = { x: 0.87, y: 0.69 };
+
+interface WebLine { x1: number; y1: number; x2: number; y2: number }
 
 const HAZARD = 'repeating-linear-gradient(to bottom, #FFD400 0px, #FFD400 12px, #111111 12px, #111111 24px)';
 
 /**
- * Announcements board. Chibi Thor (40%) walks up and smashes the sealed board
- * (60%) open to reveal yellow comic panels, two per row, newest first.
+ * Announcements board. Spider-Man (40%) drops in on a web line, shoots a web at
+ * the lock on the sealed board (60%) and yanks it off, so the doors fly open to
+ * reveal yellow comic panels, two per row, newest first.
+ * Phases: walking = drop in, windup = aim, hit = web shot, broken = yanked open.
  * EVENT_CONFIG.announcements is newest-first: add new items at the top.
  */
 export const ComicDispatches: React.FC = () => {
@@ -35,6 +32,25 @@ export const ComicDispatches: React.FC = () => {
   const [phase, setPhase] = useState<Phase>(reduceMotion ? 'broken' : 'idle');
   const [runId, setRunId] = useState(0);
   const timers = useRef<number[]>([]);
+
+  const layoutRef = useRef<HTMLDivElement | null>(null);
+  const spideyRef = useRef<HTMLImageElement | null>(null);
+  const lockRef = useRef<HTMLDivElement | null>(null);
+  const [web, setWeb] = useState<WebLine | null>(null);
+
+  // Measure hand → lock once Spidey has stopped moving, and again on resize.
+  const measureWeb = useCallback(() => {
+    const layout = layoutRef.current?.getBoundingClientRect();
+    const sp = spideyRef.current?.getBoundingClientRect();
+    const lock = lockRef.current?.getBoundingClientRect();
+    if (!layout || !sp || !lock) return;
+    setWeb({
+      x1: sp.left + sp.width * HAND.x - layout.left,
+      y1: sp.top + sp.height * HAND.y - layout.top,
+      x2: lock.left + lock.width / 2 - layout.left,
+      y2: lock.top + lock.height / 2 - layout.top,
+    });
+  }, []);
 
   const clearTimers = useCallback(() => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -54,8 +70,8 @@ export const ComicDispatches: React.FC = () => {
       window.setTimeout(() => {
         setPhase('hit');
         soundEngine.playEnergyCharge();
-      }, 1420),
-      window.setTimeout(() => setPhase('broken'), 1640)
+      }, 1400),
+      window.setTimeout(() => setPhase('broken'), 1760)
     );
   }, [clearTimers, reduceMotion]);
 
@@ -68,6 +84,13 @@ export const ComicDispatches: React.FC = () => {
   }, [inView, anyVisible, phase, startSequence, clearTimers, reduceMotion]);
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  useLayoutEffect(() => {
+    if (phase !== 'windup') return;
+    measureWeb();
+    window.addEventListener('resize', measureWeb);
+    return () => window.removeEventListener('resize', measureWeb);
+  }, [phase, measureWeb]);
 
   const sealed = phase !== 'broken';
 
@@ -84,28 +107,67 @@ export const ComicDispatches: React.FC = () => {
           margin-bottom: 1.4rem;
         }
         .comic-dispatch-layout { display: flex; align-items: flex-end; gap: 1.25rem; }
-        .comic-thor-lane {
+        .comic-dispatch-layout { position: relative; }
+        .comic-spidey-lane {
           flex: 4 1 0;
           min-width: 0;
+          align-self: stretch;
           display: flex;
-          justify-content: flex-end;
+          justify-content: center;
           position: relative;
           z-index: 3;
           pointer-events: none;
+          /* Clip only the top, so his web line starts at the lane edge, under the heading */
+          clip-path: inset(0 -200px -200px -200px);
         }
-        .comic-thor {
+        .comic-spidey {
           position: relative;
-          width: min(100%, 460px);
-          aspect-ratio: 1 / 1;
-          margin-bottom: -6px;
+          width: min(62%, 250px);
+          margin-top: 1.5rem;
+          transform-origin: 50% -200px;
         }
-        .comic-thor img {
+        .comic-spidey img {
+          display: block;
+          width: 100%;
+          height: auto;
+          transform: scaleX(-1);
+          user-select: none;
+          filter: drop-shadow(-5px 6px 0 rgba(17, 17, 17, 0.5));
+        }
+        .comic-spidey-thread {
           position: absolute;
-          inset: 0;
+          left: 50.2%;
+          bottom: 99%;
+          width: 3px;
+          height: 220px;
+          margin-left: -1.5px;
+          background: linear-gradient(to top, #FFFFFF 70%, rgba(255, 255, 255, 0));
+        }
+        .comic-web-shot {
+          position: absolute;
+          height: 4px;
+          margin-top: -2px;
+          transform-origin: 0 50%;
+          pointer-events: none;
+          z-index: 9;
+        }
+        .comic-web-shot > span {
+          display: block;
           width: 100%;
           height: 100%;
-          object-fit: contain;
-          user-select: none;
+          transform-origin: 0 50%;
+          background: #FFFFFF;
+          border-radius: 2px;
+          box-shadow: 0 0 0 1.5px var(--comic-ink);
+        }
+        .comic-thwip {
+          position: absolute;
+          z-index: 10;
+          background: #FFFFFF;
+          color: var(--comic-red);
+          font-size: 1.6rem;
+          box-shadow: 4px 4px 0 var(--comic-ink);
+          pointer-events: none;
         }
         .comic-board {
           flex: 6 1 0;
@@ -145,7 +207,9 @@ export const ComicDispatches: React.FC = () => {
         }
         @media (max-width: 680px) {
           .comic-dispatch-layout { flex-direction: column; align-items: center; }
-          .comic-thor-lane { flex: none; width: min(60%, 240px); justify-content: center; margin-bottom: -18px; }
+          .comic-spidey-lane { flex: none; align-self: center; width: min(60%, 240px); margin-bottom: 0.4rem; }
+          .comic-spidey { width: 130px; margin-top: 0.4rem; }
+          .comic-spidey-thread { height: 140px; }
           /* flex: none, or the column layout squashes the board to zero height */
           .comic-board { flex: none; width: 100%; box-sizing: border-box; padding: 1.2rem 0.9rem; }
           .comic-dispatch-grid { grid-template-columns: 1fr; }
@@ -176,69 +240,81 @@ export const ComicDispatches: React.FC = () => {
             }}
           >
             <RotateCcw size={14} strokeWidth={3} />
-            REPLAY SMASH
+            REPLAY THWIP
           </button>
         )}
       </div>
 
-      <div className="comic-dispatch-layout">
-        {/* Thor: walks in, winds up, hits the board */}
-        <div className="comic-thor-lane" aria-hidden="true">
+      <div ref={layoutRef} className="comic-dispatch-layout">
+        {/* Spidey: drops in on a web line, aims, then webs the lock */}
+        <div className="comic-spidey-lane" aria-hidden="true">
           <motion.div
-            key={`thor-${runId}`}
-            className="comic-thor"
-            initial={reduceMotion ? false : { x: -160, opacity: 0 }}
+            key={`spidey-${runId}`}
+            className="comic-spidey"
+            initial={reduceMotion ? false : { y: -700, opacity: 0 }}
             animate={
               reduceMotion || phase === 'broken'
-                ? { x: 0, opacity: 1, y: 0, rotate: 0 }
+                ? { y: 0, opacity: 1, rotate: phase === 'broken' && !reduceMotion ? [-7, 4, -2, 0] : 0 }
                 : phase === 'idle'
-                ? { x: -160, opacity: 0 }
+                ? { y: -700, opacity: 0 }
                 : phase === 'walking'
-                ? { x: 0, opacity: 1, y: [0, -12, 0, -12, 0, -9, 0], rotate: [-4, 4, -4, 4, -3, 3, 0] }
+                ? { y: 0, opacity: 1, rotate: 0 }
                 : phase === 'windup'
-                ? { x: -8, opacity: 1, y: -4, rotate: -7 }
-                : { x: 26, opacity: 1, y: 0, rotate: 9 }
+                ? { y: -6, opacity: 1, rotate: 4 }
+                : { y: 0, opacity: 1, rotate: -3 }
             }
             transition={
               phase === 'walking'
-                ? { duration: 1.1, ease: 'easeOut', opacity: { duration: 0.25 } }
-                : { duration: 0.16, ease: 'easeOut' }
+                ? { type: 'spring', stiffness: 140, damping: 13, opacity: { duration: 0.2 } }
+                : phase === 'broken'
+                ? { duration: 0.7, ease: 'easeOut' }
+                : { duration: 0.18, ease: 'easeOut' }
             }
           >
-            <motion.img
-              src="/assets/thor-chibi-hammer.png"
-              alt=""
-              style={{ transformOrigin: '67% 62%' }}
-              animate={{ rotate: phase === 'windup' ? -78 : phase === 'hit' ? 32 : 0 }}
-              transition={{ duration: phase === 'hit' ? 0.14 : 0.25, ease: phase === 'hit' ? [0.4, 0, 1, 1] : 'easeOut' }}
-            />
-            <img src="/assets/thor-chibi-body.png" alt="" />
-
-            {phase === 'hit' && (
-              <motion.svg
-                viewBox="0 0 80 80"
-                initial={{ scale: 0.4, opacity: 1 }}
-                animate={{ scale: 1.9, opacity: 0 }}
-                transition={{ duration: 0.34, ease: 'easeOut' }}
-                style={{ position: 'absolute', right: '-14%', top: '48%', width: '90px', height: '90px', marginTop: '-45px' }}
-              >
-                <polygon
-                  points="40,4 48,28 74,24 54,42 70,66 44,54 32,76 28,50 4,50 26,34 14,12 36,24"
-                  fill="#FFD400"
-                  stroke="#111111"
-                  strokeWidth="2.5"
-                />
-              </motion.svg>
-            )}
+            <span className="comic-spidey-thread" />
+            <img ref={spideyRef} src="/assets/spidey-hanging.png" alt="" draggable={false} />
           </motion.div>
         </div>
+
+        {/* The web shot from Spidey's hand to the lock */}
+        {web && (phase === 'hit' || phase === 'broken') && !reduceMotion && (
+          <span
+            className="comic-web-shot"
+            aria-hidden="true"
+            style={{
+              left: web.x1,
+              top: web.y1,
+              width: Math.hypot(web.x2 - web.x1, web.y2 - web.y1),
+              transform: `rotate(${Math.atan2(web.y2 - web.y1, web.x2 - web.x1)}rad)`,
+            }}
+          >
+            <motion.span
+              key={`web-${runId}`}
+              initial={{ scaleX: 0, opacity: 1 }}
+              animate={phase === 'hit' ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+              transition={phase === 'hit' ? { duration: 0.2, ease: 'easeOut' } : { duration: 0.35, ease: 'easeIn' }}
+            />
+          </span>
+        )}
+        {web && phase === 'hit' && !reduceMotion && (
+          <motion.span
+            className="comic-sticker font-comic comic-thwip"
+            aria-hidden="true"
+            style={{ left: (web.x1 + web.x2) / 2 - 50, top: Math.min(web.y1, web.y2) - 52 }}
+            initial={{ scale: 0.3, opacity: 0, rotate: -16 }}
+            animate={{ scale: 1, opacity: 1, rotate: -8 }}
+            transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
+          >
+            THWIP!
+          </motion.span>
+        )}
 
         {/* The board: sealed doors over the scrollable cards */}
         <motion.div
           key={`board-${runId}`}
           className="comic-panel comic-board"
-          animate={phase === 'hit' ? { x: [0, 9, -7, 5, -3, 0], y: [0, 3, -3, 2, 0] } : { x: 0, y: 0 }}
-          transition={{ duration: 0.26 }}
+          animate={phase === 'broken' && !reduceMotion ? { x: [0, -9, 6, -3, 0] } : { x: 0 }}
+          transition={{ duration: 0.3 }}
         >
           <motion.div
             className="comic-board-scroll"
@@ -329,17 +405,21 @@ export const ComicDispatches: React.FC = () => {
             <div style={{ width: '10px', height: '62%', background: HAZARD, border: '2px solid var(--comic-ink)' }} />
           </motion.div>
 
-          {/* Lock seal in the middle */}
+          {/* Lock seal in the middle: Spidey yanks it off toward himself */}
           <motion.div
+            ref={lockRef}
             aria-hidden="true"
             initial={false}
-            animate={sealed ? { scale: phase === 'hit' ? 1.24 : 1, opacity: 1 } : { scale: 1.65, opacity: 0 }}
-            transition={{ duration: 0.24 }}
+            animate={
+              sealed
+                ? { x: '-50%', scale: phase === 'hit' ? 1.12 : 1, rotate: phase === 'hit' ? -4 : 0, opacity: 1 }
+                : { x: '-260%', scale: 0.6, rotate: -40, opacity: 0 }
+            }
+            transition={{ duration: sealed ? 0.18 : 0.45, ease: sealed ? 'easeOut' : [0.55, 0, 0.9, 0.4] }}
             style={{
               position: 'absolute',
               top: '50%',
               left: '50%',
-              x: '-50%',
               y: '-50%',
               zIndex: 7,
               display: 'flex',
@@ -359,30 +439,7 @@ export const ComicDispatches: React.FC = () => {
             </span>
           </motion.div>
 
-          {/* Shards when the doors break */}
-          {phase === 'broken' &&
-            !reduceMotion &&
-            SHARDS.map((s, i) => (
-              <motion.div
-                key={`shard-${runId}-${i}`}
-                aria-hidden="true"
-                initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }}
-                animate={{ x: s.x, y: s.y, rotate: s.r, opacity: 0, scale: 0.4 }}
-                transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  width: `${s.w}px`,
-                  height: `${s.h}px`,
-                  background: '#9CA3AF',
-                  border: '2px solid #111111',
-                  clipPath: s.clip,
-                  pointerEvents: 'none',
-                  zIndex: 8,
-                }}
-              />
-            ))}
+          <CornerWeb corner="top-right" size={84} color="rgba(17,17,17,0.55)" style={{ zIndex: 5 }} />
         </motion.div>
       </div>
     </section>

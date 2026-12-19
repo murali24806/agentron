@@ -41,13 +41,7 @@ interface FlyerSprite {
   trail: Array<{ x: number; y: number }>;
 }
 
-const CHARACTERS: readonly CharacterSpriteConfig[] = [
-  { scale: 1.0, src: '/assets/chibi-01-ironman.png' },
-  { scale: 1.0, src: '/assets/chibi-02-cap.png' },
-  { scale: 1.1, src: '/assets/chibi-08-hulk.png' },
-  { scale: 1.0, src: '/assets/chibi-09-ultron-prime.png' },
-  { scale: 1.0, src: '/assets/chibi-14-spiderman.png' },
-];
+const CHARACTERS: readonly CharacterSpriteConfig[] = [{ scale: 1.15, src: '/assets/chibi-14-spiderman.png' }];
 
 function createTwilightStars(): TwilightStar[] {
   const stars: TwilightStar[] = [];
@@ -79,8 +73,8 @@ function createSkyCrafts(): SkyCraft[] {
 }
 
 /**
- * Renders the exact illustrated Avengers Tower twilight sunset cityscape backdrop
- * layered with subtle live atmospheric animations and the 5 orbiting chibi heroes.
+ * Renders the illustrated twilight city skyline backdrop with subtle live
+ * atmospherics and a chibi Spider-Man web-swinging across the sky.
  */
 export const SpaceFlightBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -141,7 +135,7 @@ export const SpaceFlightBackground: React.FC = () => {
     const mists = createSunsetMist();
     const crafts = createSkyCrafts();
 
-    // Exact illustrated Avengers Tower & twilight city skyline artwork
+    // Illustrated twilight city skyline artwork
     const bgImg = new Image();
     let bgLoaded = false;
     bgImg.addEventListener('load', () => {
@@ -314,7 +308,7 @@ export const SpaceFlightBackground: React.FC = () => {
         ctx.fillRect(cx - 2, cy - 1.2, 4, 2.4);
       }
 
-      // 5. Smooth flight, dynamic banking tilt & trails (auto-hides over Spider-Man / Iron Man / Ultron)
+      // 5. Smooth flight, dynamic banking tilt & trails (auto-hides over the page's main art and panels)
       const baseH = Math.min(68, Math.max(46, h * 0.08));
       for (let i = 0; i < flyers.length; i++) {
         const f = flyers[i];
@@ -341,6 +335,20 @@ export const SpaceFlightBackground: React.FC = () => {
 
         ctx.save();
         ctx.globalAlpha = spriteAlpha;
+
+        // Short web line above Spidey's hand that fades out upward
+        const handY = cy - charH * 0.35;
+        const lineLen = 150;
+        const topX = cx - Math.sin(t * f.freqX * 0.5 + f.phaseX) * 40;
+        const webGrad = ctx.createLinearGradient(topX, handY - lineLen, cx, handY);
+        webGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        webGrad.addColorStop(1, 'rgba(255, 255, 255, 0.8)');
+        ctx.strokeStyle = webGrad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(topX, handY - lineLen);
+        ctx.lineTo(cx, handY);
+        ctx.stroke();
 
         if (f.trail.length > 2) {
           for (let j = 1; j < f.trail.length; j++) {

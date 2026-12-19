@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { ComicCameo } from '../components/ComicCameo';
 
 // Short names shown under each logo.
 const SHORT_LABEL: Record<string, string> = {
@@ -27,6 +28,7 @@ export const OrganizingClubs: React.FC = () => {
       style={{ padding: '4.5rem 0 5.5rem', position: 'relative', overflowX: 'clip' }}
     >
       <style>{`
+        .clubs-cameo { justify-content: center; margin-top: 1.4rem; }
         .clubs-grid {
           --logo-size: clamp(64px, 15vw, 128px);
           display: flex;
@@ -100,6 +102,15 @@ export const OrganizingClubs: React.FC = () => {
           >
             The {clubs.length} student clubs at VIIT behind Agentron.
           </p>
+          <ComicCameo
+            className="clubs-cameo"
+            src="/assets/verse/recruit.jpg"
+            alt="A Spider-Person in an orange suit and headband"
+            name="THE RECRUIT"
+            quote="Every hero starts somewhere. Join a club!"
+            focus="50% 28%"
+            tilt={3}
+          />
         </motion.div>
 
         <div className="clubs-grid">

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
 import { pad2, useTimeLeft } from '../components/Countdown';
+import { SpiderSquad } from '../components/SpiderSquad';
 
 interface AboutProps {
   onOpenRegister: () => void;
@@ -283,6 +284,8 @@ export const About: React.FC<AboutProps> = ({ onOpenRegister }) => {
           </div>
 
         </motion.div>
+
+        <SpiderSquad />
       </div>
     </section>
   );

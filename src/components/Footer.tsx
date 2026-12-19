@@ -3,6 +3,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp, HelpCircle, MapPin, Navigation, Phone, UserPlus } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+import { CornerWeb } from './SpiderWeb';
+import { ComicCameo } from './ComicCameo';
 
 interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
@@ -63,6 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateHome, onOpenRegister, 
           gap: 1.2rem;
           background-color: var(--comic-yellow);
         }
+        .cf-cta-lead { display: flex; align-items: center; gap: 1.3rem; min-width: 0; }
         .cf-cta-title {
           margin: 0;
           font-size: clamp(2rem, 5vw, 3rem);
@@ -211,13 +214,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateHome, onOpenRegister, 
 
       <div className="container">
         <div className="cf-cta comic-panel comic-dots">
+          <CornerWeb corner="bottom-right" size={110} color="rgba(17,17,17,0.45)" />
           <span className="comic-sticker cf-pow">DEC 29!</span>
-          <div>
-            <h2 className="cf-cta-title font-comic">READY TO ASSEMBLE?</h2>
+          <div className="cf-cta-lead">
+            <ComicCameo src="/assets/verse/miles.jpg" alt="Miles Morales mid-swing" name="MILES" focus="50% 28%" tilt={-4} size="clamp(84px, 9vw, 108px)" />
+            <div>
+            <h2 className="cf-cta-title font-comic">READY TO SUIT UP?</h2>
             <p className="cf-cta-sub">
               {EVENT_CONFIG.eventDatesBadge} • VIIT Duvvada • {EVENT_CONFIG.teamSizeDisplay} •{' '}
               {EVENT_CONFIG.registrationFeeDisplay}
             </p>
+            </div>
           </div>
           <div className="cf-cta-actions">
             <button
