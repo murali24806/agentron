@@ -27,13 +27,17 @@ export interface SponsorItem {
   websiteUrl?: string;
 }
 
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface AnnouncementItem {
   id: string;
-  tag: string;
   title: string;
   summary: string;
   meta: string;
-  accent: string;
 }
 
 export const EVENT_CONFIG = {
@@ -125,48 +129,37 @@ export const EVENT_CONFIG = {
       hand: 'right',
       tier: 'ASSOCIATE SPONSOR',
       name: 'IEEE Student Branch',
-      tagline: "Vignan's IIT Vishakhapatnam",
+      tagline: "Vignan's IIT, Visakhapatnam",
       logoSrc: '/assets/sponsors/ieee-circle.png',
       accent: '#38BDF8',
     },
   ] as SponsorItem[],
 
+  // Newest first: add a new announcement at the top of this list.
   announcements: [
     {
       id: 'reg-open',
-      tag: 'LIVE DISPATCH // 01',
-      title: 'Team Registrations Are Now Open',
-      summary:
-        'Assemble 2–4 builders per squad for AGENTRON 2K26. Early team confirmations unlock full campus hospitality, mentorship & official swags.',
-      meta: '₹1,000 / TEAM • 2–4 MEMBERS',
-      accent: '#38BDF8',
+      title: 'Team registrations are open',
+      summary: 'Squads of 2–4 people. Register your team through the Google Form.',
+      meta: '₹1,000 per team',
     },
     {
-      id: 'dates-venue',
-      tag: 'SUMMON SCHEDULE // 02',
-      title: '24-Hour Non-Stop Sprint: Dec 29 & 30',
-      summary:
-        'Report to Vignan’s Institute of Information Technology (VIIT) for 24 continuous hours of building, midnight fuel, and live jury demos.',
-      meta: 'DEC 29 – 30 • VIIT CAMPUS',
-      accent: '#60A5FA',
+      id: 'schedule',
+      title: '24 hours, starting Dec 29 at 09:00',
+      summary: 'Build overnight on the VIIT campus, then demo live to the jury on Dec 30.',
+      meta: 'Dec 29–30 · VIIT campus',
     },
     {
-      id: 'agentic-theme',
-      tag: 'MAIN TRACK // 03',
-      title: 'Theme: Age of Agentic AI',
-      summary:
-        'Engineer autonomous multi-agent systems that reason, plan, invoke tools, and ship real-world impact across industry workflows.',
-      meta: 'AUTONOMOUS SYSTEMS • REAL DEMOS',
-      accent: '#FACC15',
+      id: 'theme',
+      title: 'Theme: the age of agentic AI',
+      summary: 'Build agents that reason, plan and use tools to solve a real problem.',
+      meta: 'One track · live demos',
     },
     {
-      id: 'prizes-patrons',
-      tag: 'BIFROST ALERT // 04',
-      title: 'Cash Prizes, Swags & Sponsor Perks',
-      summary:
-        'Compete for exciting cash rewards, mentor reviews, official certificates, and exclusive sponsor opportunities showcased below.',
-      meta: 'CASH PRIZES • CERTIFICATES',
-      accent: '#F87171',
+      id: 'prizes',
+      title: 'Cash prizes, swag and certificates',
+      summary: 'Top teams win cash prizes. Every participant gets a certificate, plus meals and mentor reviews.',
+      meta: 'For every team',
     },
   ] as AnnouncementItem[],
 
@@ -199,4 +192,61 @@ export const EVENT_CONFIG = {
       designation: 'Student Coordinator • AGENTRON',
     },
   ] as ContactPerson[],
+
+  // Answers use only confirmed event facts. Add more as they are decided
+  // (eligibility, what to bring, judging criteria, prize amounts).
+  faqs: [
+    {
+      id: 'when-where',
+      question: 'When and where is Agentron?',
+      answer:
+        "Dec 29–30, 2026 at Vignan's Institute of Information Technology (VIIT), beside VSEZ in Duvvada, Visakhapatnam. The 24 hours start at 09:00 IST on Dec 29.",
+    },
+    {
+      id: 'team-size',
+      question: 'How many people can be in a team?',
+      answer: 'Teams have 2 to 4 members. Mix coders, AI builders and designers for the best results.',
+    },
+    {
+      id: 'fee',
+      question: 'Is there a registration fee?',
+      answer:
+        '₹1,000 per team, not per person. It covers venue entry, meals, midnight snacks, swag and certificates.',
+    },
+    {
+      id: 'register',
+      question: 'How do we register?',
+      answer: 'Hit any Register or Join the Mission button on this site. It opens the team registration form.',
+    },
+    {
+      id: 'theme',
+      question: 'What will we build?',
+      answer:
+        'The theme is agentic AI: agents that reason, plan, use tools and act to solve a real problem. Final demos are presented live to the jury.',
+    },
+    {
+      id: 'overnight',
+      question: 'Is it really 24 hours non-stop?',
+      answer:
+        'Yes. Building runs overnight on campus, with meals, snacks and mentor reviews through the night, and demos on Dec 30.',
+    },
+    {
+      id: 'prizes',
+      question: 'What can we win?',
+      answer:
+        'Top teams win cash prizes. Every participant gets a certificate, plus swag and mentorship during the event.',
+    },
+    {
+      id: 'travel',
+      question: 'How do I get to the venue?',
+      answer:
+        'The nearest railway station is Duvvada (about 2.5 km, roughly 8 minutes by auto). City buses and cabs run along NH-16 via Gajuwaka. The venue map below has directions.',
+    },
+    {
+      id: 'contact',
+      question: 'Who do I contact with questions?',
+      answer:
+        'Call the coordinators: Mr. B A V L Sainadh (faculty) on 8500505033, N. Sai Sampath Vasu on 7382183616, or S. Revanth Kumar on 8106037155.',
+    },
+  ] as FaqItem[],
 };

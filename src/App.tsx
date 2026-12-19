@@ -9,6 +9,7 @@ import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
 import { LocationMap } from './sections/LocationMap';
 import { RegisterPage } from './pages/RegisterPage';
+import { FaqPage } from './pages/FaqPage';
 import { Footer } from './components/Footer';
 
 const SpaceFlightBackground = lazy(() =>
@@ -49,6 +50,12 @@ export const App: React.FC = () => {
 
   const handleOpenRegister = useCallback(() => {
     setActiveView('register');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenFaq = useCallback(() => {
+    setActiveView('faq');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -187,16 +194,19 @@ export const App: React.FC = () => {
         activeSection={activeSection}
         onNavigateHome={handleNavigateHome}
         onOpenRegister={handleOpenRegister}
+        onOpenFaq={handleOpenFaq}
       />
 
       <main style={{ position: 'relative', zIndex: 1 }}>
         {activeView === 'register' ? (
           <RegisterPage onBackHome={() => handleNavigateHome('home')} />
+        ) : activeView === 'faq' ? (
+          <FaqPage onBackHome={() => handleNavigateHome('home')} onOpenRegister={handleOpenRegister} />
         ) : (
           <>
             <Hero />
             <div className="section-divider" />
-            <About />
+            <About onOpenRegister={handleOpenRegister} />
             <div className="section-divider" />
             <Sponsors />
             <div className="section-divider" />
@@ -210,6 +220,7 @@ export const App: React.FC = () => {
       <Footer
         onNavigateHome={handleNavigateHome}
         onOpenRegister={handleOpenRegister}
+        onOpenFaq={handleOpenFaq}
       />
     </>
   );

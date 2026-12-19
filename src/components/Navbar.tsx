@@ -4,13 +4,14 @@ import { UserPlus } from 'lucide-react';
 import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
-export type AppView = 'home' | 'register';
+export type AppView = 'home' | 'register' | 'faq';
 
 interface NavbarProps {
   activeView: AppView;
   activeSection: string;
   onNavigateHome: (sectionId?: string) => void;
   onOpenRegister: () => void;
+  onOpenFaq: () => void;
 }
 
 const HOME_NAV_ITEMS = [
@@ -19,6 +20,7 @@ const HOME_NAV_ITEMS = [
   { id: 'sponsors', label: 'Sponsors' },
   { id: 'organizing-clubs', label: 'Clubs' },
   { id: 'location', label: 'Location' },
+  { id: 'faq', label: 'FAQs' },
 ];
 
 // Colour layers that sweep in ahead of the panel (staggered-menu style).
@@ -29,6 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigateHome,
   onOpenRegister,
+  onOpenFaq,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -171,7 +174,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleHomeNavClick = (id: string) => {
     soundEngine.playUiClick();
     setMenu(false);
-    onNavigateHome(id);
+    // FAQs is its own page; every other item is a section of the home page.
+    if (id === 'faq') onOpenFaq();
+    else onNavigateHome(id);
   };
 
   const handleRegisterClick = () => {
@@ -290,7 +295,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav aria-label="Primary Navigation" className="sm-panel-inner">
           <ul className="sm-panel-list" role="list">
             {HOME_NAV_ITEMS.map((item, idx) => {
-              const isActive = activeView === 'home' && activeSection === item.id;
+              const isActive =
+                item.id === 'faq'
+                  ? activeView === 'faq'
+                  : activeView === 'home' && activeSection === item.id;
               return (
                 <li key={item.id} className="sm-panel-itemWrap">
                   <a
