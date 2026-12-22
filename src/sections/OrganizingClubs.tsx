@@ -235,51 +235,6 @@ export const OrganizingClubs: React.FC = () => {
 
           <div
             style={{
-              maxWidth: '410px',
-              margin: '0 auto 0.9rem',
-              textAlign: 'left',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontFamily: "'Orbitron', sans-serif",
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                letterSpacing: '0.14em',
-                color: '#4ADE80',
-                marginBottom: '0.35rem',
-              }}
-            >
-              <span>INFINITY STONES ALIGNED</span>
-              <span style={{ color: '#F8FAFC' }}>7 / 7</span>
-            </div>
-            <div
-              style={{
-                height: '8px',
-                borderRadius: '999px',
-                background: 'rgba(12, 24, 52, 0.88)',
-                border: '1px solid rgba(74, 222, 128, 0.48)',
-                padding: '1px',
-                boxShadow: '0 0 14px rgba(74, 222, 128, 0.25)',
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '999px',
-                  background:
-                    'linear-gradient(90deg, #38BDF8 0%, #FFC400 22%, #10B981 45%, #A855F7 68%, #EF4444 86%, #F97316 100%)',
-                }}
-              />
-            </div>
-          </div>
-
-          <div
-            style={{
               display: 'inline-block',
               padding: '0.45rem 1.05rem',
               borderRadius: '999px',

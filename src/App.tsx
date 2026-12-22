@@ -8,6 +8,7 @@ import { About } from './sections/About';
 import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
 import { LocationMap } from './sections/LocationMap';
+import { FaqsPage } from './pages/FaqsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { Footer } from './components/Footer';
 
@@ -49,6 +50,12 @@ export const App: React.FC = () => {
 
   const handleOpenRegister = useCallback(() => {
     setActiveView('register');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenFaqs = useCallback(() => {
+    setActiveView('faqs');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -187,14 +194,20 @@ export const App: React.FC = () => {
         activeSection={activeSection}
         onNavigateHome={handleNavigateHome}
         onOpenRegister={handleOpenRegister}
+        onOpenFaqs={handleOpenFaqs}
       />
 
       <main style={{ position: 'relative', zIndex: 1 }}>
         {activeView === 'register' ? (
           <RegisterPage onBackHome={() => handleNavigateHome('home')} />
+        ) : activeView === 'faqs' ? (
+          <FaqsPage
+            onBackHome={() => handleNavigateHome('home')}
+            onOpenRegister={handleOpenRegister}
+          />
         ) : (
           <>
-            <Hero />
+            <Hero onOpenRegister={handleOpenRegister} />
             <div className="section-divider" />
             <About />
             <div className="section-divider" />

@@ -8,7 +8,11 @@ import { Countdown } from './Countdown';
 import { ThorAnnouncements } from './ThorAnnouncements';
 import { soundEngine } from '../utils/soundEngine';
 
-export const Hero: React.FC = () => {
+interface HeroProps {
+  onOpenRegister?: () => void;
+}
+
+export const Hero: React.FC<HeroProps> = ({ onOpenRegister }) => {
   const [activePill, setActivePill] = useState<'date' | 'venue' | null>(null);
 
   return (
@@ -312,103 +316,12 @@ export const Hero: React.FC = () => {
                   }}
                 />
 
-                {/* Stage 2A: MCU Repulsor Focusing Iris Ring Contracting Inward to Charge */}
-                <motion.svg
-                  viewBox="0 0 100 100"
-                  aria-hidden="true"
-                  initial={{ opacity: 0, scale: 1.5, rotate: 0 }}
-                  animate={{ opacity: [0, 0.95, 0], scale: [1.5, 0.55, 0.25], rotate: 180 }}
-                  transition={{ delay: 0.55, duration: 0.52, ease: 'easeIn' }}
-                  style={{
-                    position: 'absolute',
-                    left: '17.9%',
-                    top: '25.4%',
-                    width: '26%',
-                    aspectRatio: '1 / 1',
-                    x: '-50%',
-                    y: '-50%',
-                    pointerEvents: 'none',
-                    zIndex: 7,
-                    willChange: 'transform, opacity',
-                  }}
-                >
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke="#BAE6FD"
-                    strokeWidth="2.5"
-                    strokeDasharray="16 8 6 8"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="30"
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                    strokeDasharray="10 10"
-                  />
-                </motion.svg>
-
-                {/* Stage 2B: MCU Anamorphic Horizontal Repulsor Cinema Lens Streak */}
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ opacity: 0, scaleX: 0.15, scaleY: 0.6 }}
-                  animate={{
-                    opacity: [0, 1, 0.95, 0],
-                    scaleX: [0.15, 1.35, 1.15, 0.4],
-                    scaleY: [0.6, 1.25, 1, 0.5],
-                  }}
-                  transition={{ delay: 0.85, duration: 0.55, ease: 'easeOut' }}
-                  style={{
-                    position: 'absolute',
-                    left: '17.9%',
-                    top: '25.4%',
-                    width: '56%',
-                    height: '6px',
-                    x: '-50%',
-                    y: '-50%',
-                    borderRadius: '999px',
-                    background:
-                      'linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.8) 25%, #FFFFFF 50%, rgba(56, 189, 248, 0.8) 75%, transparent 100%)',
-                    boxShadow: '0 0 18px rgba(125, 211, 252, 0.95)',
-                    pointerEvents: 'none',
-                    zIndex: 7,
-                    willChange: 'transform, opacity',
-                  }}
-                />
-
-                {/* Stage 2C: Repulsor Kinetic Shockwave Ring Burst Before Countdown Appears */}
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ opacity: 0, scale: 0.25 }}
-                  animate={{ opacity: [0, 0.95, 0], scale: [0.25, 1.65, 1.95] }}
-                  transition={{ delay: 0.92, duration: 0.58, ease: 'easeOut' }}
-                  style={{
-                    position: 'absolute',
-                    left: '17.9%',
-                    top: '25.4%',
-                    width: '32%',
-                    aspectRatio: '1 / 1',
-                    x: '-50%',
-                    y: '-50%',
-                    borderRadius: '50%',
-                    border: '2px solid #BAE6FD',
-                    boxShadow: '0 0 16px rgba(56, 189, 248, 0.85)',
-                    pointerEvents: 'none',
-                    zIndex: 5,
-                    willChange: 'transform, opacity',
-                  }}
-                />
-
-                {/* Stage 3: Round Holographic Countdown Opens Out From Palm After Iron Man Lands */}
+                {/* Stage 2: Round Holographic Countdown Opens Out From Palm After Iron Man Lands */}
                 {EVENT_CONFIG.showCountdown && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.14 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.62, delay: 1.28, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.62, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
                     style={{
                       position: 'absolute',
                       left: '17.9%',
@@ -430,7 +343,7 @@ export const Hero: React.FC = () => {
         </div>
 
         {/* Below-the-Fold Thor Lightning Announcements Showcase */}
-        <ThorAnnouncements />
+        <ThorAnnouncements onOpenRegister={onOpenRegister} />
       </div>
     </section>
   );

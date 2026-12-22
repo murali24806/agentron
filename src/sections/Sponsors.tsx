@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { ExternalLink, RotateCcw, ShieldAlert, Sparkles } from 'lucide-react';
+import { ExternalLink, ShieldAlert, Sparkles } from 'lucide-react';
 import { EVENT_CONFIG, type SponsorItem } from '../data/eventConfig';
 import { MarvelSectionHeader } from '../components/MarvelSectionHeader';
 import { soundEngine } from '../utils/soundEngine';
 
 const NANITE_SPARKS = [
-  { id: 'l1', side: 'left', x: '14%', delay: '0.45s', dur: '2.4s', size: 4 },
-  { id: 'l2', side: 'left', x: '22%', delay: '0.85s', dur: '2.7s', size: 5 },
-  { id: 'l3', side: 'left', x: '18.5%', delay: '1.25s', dur: '2.3s', size: 3.5 },
-  { id: 'r1', side: 'right', x: '78%', delay: '0.55s', dur: '2.5s', size: 4 },
-  { id: 'r2', side: 'right', x: '85%', delay: '0.95s', dur: '2.8s', size: 5 },
-  { id: 'r3', side: 'right', x: '81.5%', delay: '1.35s', dur: '2.4s', size: 3.5 },
+  { id: 'l1', side: 'left', x: '16%', delay: '0.45s', dur: '2.4s', size: 4 },
+  { id: 'l2', side: 'left', x: '24%', delay: '0.85s', dur: '2.7s', size: 5 },
+  { id: 'l3', side: 'left', x: '20%', delay: '1.25s', dur: '2.3s', size: 3.5 },
+  { id: 'r1', side: 'right', x: '76%', delay: '0.55s', dur: '2.5s', size: 4 },
+  { id: 'r2', side: 'right', x: '84%', delay: '0.95s', dur: '2.8s', size: 5 },
+  { id: 'r3', side: 'right', x: '80%', delay: '1.35s', dur: '2.4s', size: 3.5 },
 ];
 
 interface HandSponsorOrbProps {
@@ -29,7 +29,7 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
   onSelect,
 }) => {
   const isLeft = sponsor.hand === 'left';
-  const posX = isLeft ? '18.8%' : '81.2%';
+  const posX = isLeft ? '20.5%' : '79.5%';
   const accent = sponsor.accent;
 
   return (
@@ -41,23 +41,31 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
       }}
       onMouseEnter={() => soundEngine.playUiHover()}
       aria-label={`${sponsor.tier}: ${sponsor.name}`}
-      initial={{ opacity: 0, scale: 0.45 }}
-      animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.45 }}
-      transition={{
-        delay: 1.05,
-        duration: 0.45,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      initial={{ opacity: 0, scale: 0.12, y: 92 }}
+      animate={
+        shouldPlay
+          ? { opacity: 1, scale: 1, y: 0 }
+          : { opacity: 0, scale: 0.12, y: 92 }
+      }
+      transition={
+        shouldPlay
+          ? {
+              delay: 1.36,
+              duration: 0.62,
+              ease: [0.22, 1, 0.36, 1],
+            }
+          : { duration: 0, delay: 0 }
+      }
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.96 }}
       style={{
         position: 'absolute',
         left: posX,
-        top: '27%',
-        marginLeft: 'calc(clamp(86px, 14.5vw, 152px) / -2)',
-        marginTop: 'calc(clamp(86px, 14.5vw, 152px) / -2)',
-        width: 'clamp(86px, 14.5vw, 152px)',
-        height: 'clamp(86px, 14.5vw, 152px)',
+        top: '-1.5%',
+        marginLeft: 'calc(clamp(80px, 12vw, 134px) / -2)',
+        marginTop: 'calc(clamp(80px, 12vw, 134px) / -2)',
+        width: 'clamp(80px, 12vw, 134px)',
+        height: 'clamp(80px, 12vw, 134px)',
         borderRadius: '50%',
         padding: 0,
         border: 'none',
@@ -176,13 +184,17 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.78 }}
-            animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.78 }}
-            transition={{
-              delay: 1.2,
-              duration: 0.38,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            initial={{ opacity: 0, scale: 0.68 }}
+            animate={shouldPlay ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.68 }}
+            transition={
+              shouldPlay
+                ? {
+                    delay: 1.56,
+                    duration: 0.4,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
+                : { duration: 0, delay: 0 }
+            }
             style={{
               width: '100%',
               height: '100%',
@@ -254,26 +266,24 @@ export const Sponsors: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>(sponsors[0]?.id ?? '');
   const [replayCount, setReplayCount] = useState(0);
   const [isInView, setIsInView] = useState(false);
+  const wasInViewRef = useRef(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const enteredView = useInView(stageRef, { amount: 0.6 });
+  const enteredView = useInView(stageRef, { amount: 0.35 });
   const anyPartVisible = useInView(stageRef, { amount: 0.02 });
 
   useEffect(() => {
-    if (enteredView) {
+    if (enteredView && !wasInViewRef.current) {
+      wasInViewRef.current = true;
       setIsInView(true);
-    } else if (!anyPartVisible) {
+      setReplayCount((prev) => prev + 1);
+    } else if (!anyPartVisible && wasInViewRef.current) {
+      wasInViewRef.current = false;
       setIsInView(false);
     }
   }, [enteredView, anyPartVisible]);
 
   const selectedSponsor =
     sponsors.find((item) => item.id === selectedId) ?? sponsors[0];
-
-  const handleReplay = () => {
-    soundEngine.playUiClick();
-    setIsInView(true);
-    setReplayCount((prev) => prev + 1);
-  };
 
   return (
     <section
@@ -310,10 +320,18 @@ export const Sponsors: React.FC = () => {
           0%, 100% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.9); }
           50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.22); }
         }
+        @keyframes ultronOpticPulse {
+          0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.92); }
+          50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
+        }
+        @keyframes ultronFistGlow {
+          0%, 100% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.9); }
+          50% { opacity: 0.88; transform: translate(-50%, -50%) scale(1.18); }
+        }
         @keyframes ultronSparkRise {
           0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.6); }
           40% { opacity: 0.85; transform: translate3d(0, -14px, 0) scale(1.1); }
-          100% { opacity: 0; transform: translate3d(0, -48px, 0) scale(0.4); }
+          100% { opacity: 0; transform: translate3d(0, -52px, 0) scale(0.4); }
         }
         .ultron-idle-float { animation: ultronIdleFloat 5.2s ease-in-out infinite; }
         .ultron-orb-float-a { animation: ultronOrbFloatA 3.6s ease-in-out infinite; }
@@ -324,11 +342,13 @@ export const Sponsors: React.FC = () => {
         .ultron-spin-fast-ccw { animation: ultronSpinCcw 9s linear infinite; }
         .ultron-sigil-spin { animation: ultronSpinCw 38s linear infinite; }
         .ultron-core-pulse { animation: ultronCorePulse 2.1s ease-in-out infinite; }
+        .ultron-optic-pulse { animation: ultronOpticPulse 2.4s ease-in-out infinite; }
+        .ultron-fist-glow { animation: ultronFistGlow 2.2s ease-in-out infinite; }
         .ultron-stage-box {
           position: relative;
           width: 100%;
           max-width: 820px;
-          margin: 0.25rem auto 0;
+          margin: 5.25rem auto 0;
           aspect-ratio: 16 / 9;
           display: flex;
           align-items: center;
@@ -339,7 +359,7 @@ export const Sponsors: React.FC = () => {
           .ultron-stage-box {
             width: 124%;
             max-width: none;
-            margin-left: -12%;
+            margin: 4.2rem 0 0 -12%;
           }
         }
       `}</style>
@@ -349,49 +369,12 @@ export const Sponsors: React.FC = () => {
           eyebrow="ULTRON PRIME // OFFICIAL PATRONS"
           titlePrimary="OUR OFFICIAL"
           titleAccent="SPONSORS"
-          subtitle="Watch Ultron raise both gauntlets to summon our patrons — click either emblem or replay the sequence."
+          subtitle="Watch Ultron raise both gauntlets to summon our patrons — click either emblem."
         />
-
-        {/* Replay Animation Control */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            marginTop: '-0.25rem',
-            marginBottom: '0.5rem',
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleReplay}
-            onMouseEnter={() => soundEngine.playUiHover()}
-            className="font-mono"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              padding: '0.42rem 0.9rem',
-              borderRadius: '999px',
-              background: 'rgba(15, 33, 68, 0.78)',
-              border: '1px solid rgba(251, 146, 60, 0.5)',
-              color: '#FED7AA',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              boxShadow: '0 6px 16px rgba(6, 12, 28, 0.35)',
-            }}
-          >
-            <RotateCcw size={13} />
-            <span>Replay Summon</span>
-          </button>
-        </div>
 
         {/* Ultron Articulated Doom-Pose Stage */}
         <div
           ref={stageRef}
-          key={replayCount}
           data-chibi-clear="true"
           className="ultron-stage-box"
         >
@@ -471,7 +454,7 @@ export const Sponsors: React.FC = () => {
                 style={{
                   position: 'absolute',
                   left: spark.x,
-                  top: '42%',
+                  top: '34%',
                   width: `${spark.size}px`,
                   height: `${spark.size}px`,
                   borderRadius: '50%',
@@ -488,11 +471,20 @@ export const Sponsors: React.FC = () => {
               />
             ))}
 
-          {/* Articulated Ultron Container: rests ready until reached -> raises both arms -> smooth GPU hover */}
+          {/* Ultron Container: always visible, smoothly settles in -> raises arms -> idle hover */}
           <motion.div
-            initial={{ opacity: 0.92, y: 12 }}
-            animate={anyPartVisible || isInView ? { opacity: 1, y: 0 } : { opacity: 0.92, y: 12 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            key={replayCount}
+            initial={{ opacity: 1, y: 14, scale: 0.96 }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 1, y: 14, scale: 0.96 }
+            }
+            transition={
+              isInView
+                ? { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0, delay: 0 }
+            }
             style={{
               position: 'relative',
               width: '100%',
@@ -510,62 +502,72 @@ export const Sponsors: React.FC = () => {
                 willChange: 'transform',
               }}
             >
-              {/* Articulated Left Forearm + Hand swinging UPWARD smoothly */}
+              {/* Articulated Left Forearm + Open Hand swinging UPWARD smoothly */}
               <motion.img
-                src="/assets/ultron-left-forearm.png"
+                src="/assets/ultron-doom-left-arm.png"
                 alt=""
                 aria-hidden="true"
-                initial={{ rotate: -62 }}
-                animate={isInView ? { rotate: 0 } : { rotate: -62 }}
-                transition={{
-                  delay: 0.12,
-                  duration: 1.35,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                initial={{ rotate: -58 }}
+                animate={isInView ? { rotate: 0 } : { rotate: -58 }}
+                transition={
+                  isInView
+                    ? {
+                        delay: 0.18,
+                        duration: 1.3,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                    : { duration: 0, delay: 0 }
+                }
                 style={{
                   position: 'absolute',
                   inset: 0,
                   width: '100%',
                   height: '100%',
                   objectFit: 'contain',
-                  transformOrigin: '28.1% 79.5%',
+                  transformOrigin: '29.61% 62.96%',
                   userSelect: 'none',
                   pointerEvents: 'none',
+                  filter: 'drop-shadow(0 0 14px rgba(239, 68, 68, 0.3))',
                   zIndex: 5,
                   willChange: 'transform',
                 }}
               />
 
-              {/* Articulated Right Forearm + Hand swinging UPWARD smoothly */}
+              {/* Articulated Right Forearm + Open Hand swinging UPWARD smoothly */}
               <motion.img
-                src="/assets/ultron-right-forearm.png"
+                src="/assets/ultron-doom-right-arm.png"
                 alt=""
                 aria-hidden="true"
-                initial={{ rotate: 62 }}
-                animate={isInView ? { rotate: 0 } : { rotate: 62 }}
-                transition={{
-                  delay: 0.12,
-                  duration: 1.35,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                initial={{ rotate: 58 }}
+                animate={isInView ? { rotate: 0 } : { rotate: 58 }}
+                transition={
+                  isInView
+                    ? {
+                        delay: 0.18,
+                        duration: 1.3,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                    : { duration: 0, delay: 0 }
+                }
                 style={{
                   position: 'absolute',
                   inset: 0,
                   width: '100%',
                   height: '100%',
                   objectFit: 'contain',
-                  transformOrigin: '71.9% 79.5%',
+                  transformOrigin: '70.39% 62.96%',
                   userSelect: 'none',
                   pointerEvents: 'none',
+                  filter: 'drop-shadow(0 0 14px rgba(239, 68, 68, 0.3))',
                   zIndex: 5,
                   willChange: 'transform',
                 }}
               />
 
-              {/* Ultron Head + Torso + Pauldrons + Biceps (pre-brightened & bottom-faded, zero runtime filter) */}
+              {/* Enhanced Ultron Head + Torso + Pauldrons + Biceps (clean BG removed, smooth bottom fade) */}
               <img
-                src="/assets/ultron-body.png"
-                alt="Ultron Prime raising both hands holding official sponsors"
+                src="/assets/ultron-doom-body.png"
+                alt="Ultron Prime raising both open hands summoning official sponsors"
                 style={{
                   position: 'relative',
                   width: '100%',
@@ -574,23 +576,43 @@ export const Sponsors: React.FC = () => {
                   display: 'block',
                   userSelect: 'none',
                   pointerEvents: 'none',
+                  filter:
+                    'drop-shadow(0 0 18px rgba(239, 68, 68, 0.34)) drop-shadow(0 12px 28px rgba(0, 0, 0, 0.52))',
                   zIndex: 6,
                 }}
               />
 
-              {/* Pulsing Chest Core Surge Overlay (GPU CSS keyframe) */}
+              {/* Pulsing Left & Right Optic Glow Overlays */}
               <div
                 aria-hidden="true"
-                className={isInView ? 'ultron-core-pulse' : undefined}
+                className={isInView ? 'ultron-optic-pulse' : undefined}
                 style={{
                   position: 'absolute',
-                  left: '50%',
-                  top: '60.5%',
-                  width: '10%',
-                  aspectRatio: '1 / 1',
+                  left: '47.4%',
+                  top: '17.6%',
+                  width: '3.8%',
+                  aspectRatio: '1.6 / 1',
                   borderRadius: '50%',
                   background:
-                    'radial-gradient(circle, rgba(255, 190, 190, 0.85) 0%, rgba(239, 68, 68, 0.52) 42%, transparent 72%)',
+                    'radial-gradient(circle, rgba(255, 220, 220, 0.95) 0%, rgba(239, 68, 68, 0.7) 42%, transparent 72%)',
+                  mixBlendMode: 'screen',
+                  pointerEvents: 'none',
+                  zIndex: 7,
+                  willChange: 'transform, opacity',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className={isInView ? 'ultron-optic-pulse' : undefined}
+                style={{
+                  position: 'absolute',
+                  left: '52.6%',
+                  top: '17.6%',
+                  width: '3.8%',
+                  aspectRatio: '1.6 / 1',
+                  borderRadius: '50%',
+                  background:
+                    'radial-gradient(circle, rgba(255, 220, 220, 0.95) 0%, rgba(239, 68, 68, 0.7) 42%, transparent 72%)',
                   mixBlendMode: 'screen',
                   pointerEvents: 'none',
                   zIndex: 7,
@@ -598,7 +620,129 @@ export const Sponsors: React.FC = () => {
                 }}
               />
 
-              {/* Left & Right Hand Sponsor Containment Orbs (fade in AFTER hands rise) */}
+              {/* Pulsing Chest/Torso Core Surge Overlay (GPU CSS keyframe) */}
+              <div
+                aria-hidden="true"
+                className={isInView ? 'ultron-core-pulse' : undefined}
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '62%',
+                  width: '13%',
+                  aspectRatio: '1 / 1.25',
+                  borderRadius: '50%',
+                  background:
+                    'radial-gradient(circle, rgba(255, 195, 195, 0.72) 0%, rgba(239, 68, 68, 0.48) 42%, transparent 72%)',
+                  mixBlendMode: 'screen',
+                  pointerEvents: 'none',
+                  zIndex: 7,
+                  willChange: 'transform, opacity',
+                }}
+              />
+
+              {/* Open Palm Summoning Energy Glows (ignite right when both arms reach top) */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.3 }}
+                animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
+                transition={
+                  isInView
+                    ? { delay: 1.2, duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0, delay: 0 }
+                }
+                className={isInView ? 'ultron-fist-glow' : undefined}
+                style={{
+                  position: 'absolute',
+                  left: '20.5%',
+                  top: '21%',
+                  width: '12%',
+                  aspectRatio: '1 / 1',
+                  borderRadius: '50%',
+                  background:
+                    'radial-gradient(circle, rgba(255, 165, 165, 0.72) 0%, rgba(239, 68, 68, 0.42) 44%, transparent 74%)',
+                  mixBlendMode: 'screen',
+                  pointerEvents: 'none',
+                  zIndex: 7,
+                  willChange: 'transform, opacity',
+                }}
+              />
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.3 }}
+                animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
+                transition={
+                  isInView
+                    ? { delay: 1.2, duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0, delay: 0 }
+                }
+                className={isInView ? 'ultron-fist-glow' : undefined}
+                style={{
+                  position: 'absolute',
+                  left: '79.5%',
+                  top: '21%',
+                  width: '12%',
+                  aspectRatio: '1 / 1',
+                  borderRadius: '50%',
+                  background:
+                    'radial-gradient(circle, rgba(165, 228, 255, 0.72) 0%, rgba(56, 189, 248, 0.42) 44%, transparent 74%)',
+                  mixBlendMode: 'screen',
+                  pointerEvents: 'none',
+                  zIndex: 7,
+                  willChange: 'transform, opacity',
+                }}
+              />
+
+              {/* Subtle Vertical Energy Tether from each Open Palm into the Summoned Sponsor Orb */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scaleY: 0 }}
+                animate={isInView ? { opacity: 0.68, scaleY: 1 } : { opacity: 0, scaleY: 0 }}
+                transition={
+                  isInView
+                    ? { delay: 1.28, duration: 0.35, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0, delay: 0 }
+                }
+                style={{
+                  position: 'absolute',
+                  left: '20.5%',
+                  top: '9%',
+                  width: '3px',
+                  height: '13%',
+                  marginLeft: '-1.5px',
+                  transformOrigin: 'bottom center',
+                  background: 'linear-gradient(to top, rgba(239, 68, 68, 0.92), rgba(239, 68, 68, 0.12))',
+                  boxShadow: '0 0 12px rgba(239, 68, 68, 0.8)',
+                  borderRadius: '999px',
+                  pointerEvents: 'none',
+                  zIndex: 8,
+                }}
+              />
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scaleY: 0 }}
+                animate={isInView ? { opacity: 0.68, scaleY: 1 } : { opacity: 0, scaleY: 0 }}
+                transition={
+                  isInView
+                    ? { delay: 1.28, duration: 0.35, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0, delay: 0 }
+                }
+                style={{
+                  position: 'absolute',
+                  left: '79.5%',
+                  top: '9%',
+                  width: '3px',
+                  height: '13%',
+                  marginLeft: '-1.5px',
+                  transformOrigin: 'bottom center',
+                  background: 'linear-gradient(to top, rgba(56, 189, 248, 0.92), rgba(56, 189, 248, 0.12))',
+                  boxShadow: '0 0 12px rgba(56, 189, 248, 0.8)',
+                  borderRadius: '999px',
+                  pointerEvents: 'none',
+                  zIndex: 8,
+                }}
+              />
+
+              {/* Left & Right Hand Sponsor Containment Orbs (fade in above gauntlets) */}
               {sponsors.map((sponsor) => (
                 <HandSponsorOrb
                   key={sponsor.id}
@@ -617,7 +761,11 @@ export const Sponsors: React.FC = () => {
           key={`cards-${replayCount}`}
           initial={{ opacity: 0, y: 12 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ delay: 1.3, duration: 0.4, ease: 'easeOut' }}
+          transition={
+            isInView
+              ? { delay: 1.78, duration: 0.4, ease: 'easeOut' }
+              : { duration: 0, delay: 0 }
+          }
           style={{
             position: 'relative',
             zIndex: 14,

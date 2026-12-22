@@ -179,31 +179,13 @@ export const EVENT_CONFIG = {
       accent: '#38BDF8',
     },
     {
-      id: 'dates-venue',
-      tag: 'SUMMON SCHEDULE // 02',
-      title: '24-Hour Non-Stop Sprint: Dec 29 & 30',
-      summary:
-        'Report to Vignan’s Institute of Information Technology (VIIT) for 24 continuous hours of building, midnight fuel, and live jury demos.',
-      meta: 'DEC 29 – 30 • VIIT CAMPUS',
-      accent: '#60A5FA',
-    },
-    {
       id: 'agentic-theme',
-      tag: 'MAIN TRACK // 03',
+      tag: 'MAIN THEME // 02',
       title: 'Theme: Age of Agentic AI',
       summary:
-        'Engineer autonomous multi-agent systems that reason, plan, invoke tools, and ship real-world impact across industry workflows.',
-      meta: 'AUTONOMOUS SYSTEMS • REAL DEMOS',
+        'Calling all AI agents! Build autonomous multi-agent systems that reason, plan, invoke tools, collaborate across workflows, and ship real-world impact.',
+      meta: 'AUTONOMOUS AGENTS • TOOL USE • REAL DEMOS',
       accent: '#FACC15',
-    },
-    {
-      id: 'prizes-patrons',
-      tag: 'BIFROST ALERT // 04',
-      title: 'Cash Prizes, Swags & Sponsor Perks',
-      summary:
-        'Compete for exciting cash rewards, mentor reviews, official certificates, and exclusive sponsor opportunities showcased below.',
-      meta: 'CASH PRIZES • CERTIFICATES',
-      accent: '#F87171',
     },
   ] as AnnouncementItem[],
 

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
-import { Bell, ChevronRight, Lock, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { Bell, ChevronRight, Lock, RotateCcw, Sparkles, UserPlus, Zap } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -29,7 +29,11 @@ const BOLT_CORNERS: React.CSSProperties[] = [
  * Chibi Thor stands inside on the left (zero box around him), walks up to the
  * inner sealed wall, beats it with Mjolnir, and breaks it open to reveal the dispatch.
  */
-export const ThorAnnouncements: React.FC = () => {
+interface ThorAnnouncementsProps {
+  onOpenRegister?: () => void;
+}
+
+export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegister }) => {
   const announcements = EVENT_CONFIG.announcements;
   const [activeIndex, setActiveIndex] = useState(0);
   const [phase, setPhase] = useState<SequencePhase>('idle');
@@ -564,33 +568,72 @@ export const ThorAnnouncements: React.FC = () => {
                     {String(announcements.length).padStart(2, '0')}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playUiClick();
-                      startSequence(activeIndex + 1);
-                    }}
-                    onMouseEnter={() => soundEngine.playUiHover()}
-                    className="font-mono"
+                  <div
                     style={{
-                      display: 'inline-flex',
+                      display: 'flex',
+                      flexWrap: 'wrap',
                       alignItems: 'center',
-                      gap: '0.35rem',
-                      padding: '0.32rem 0.72rem',
-                      borderRadius: '8px',
-                      background: '#38BDF8',
-                      border: '2px solid #05070B',
-                      boxShadow: '2px 2px 0 #000000',
-                      color: '#05070B',
-                      fontSize: '0.68rem',
-                      fontWeight: 800,
-                      letterSpacing: '0.08em',
-                      cursor: 'pointer',
+                      gap: '0.5rem',
                     }}
                   >
-                    <span>NEXT SMASH</span>
-                    <ChevronRight size={14} />
-                  </button>
+                    {current.id === 'reg-open' && onOpenRegister && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playUiClick();
+                          onOpenRegister();
+                        }}
+                        onMouseEnter={() => soundEngine.playUiHover()}
+                        className="font-mono"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          padding: '0.34rem 0.85rem',
+                          borderRadius: '8px',
+                          background: '#EF4444',
+                          border: '2px solid #05070B',
+                          boxShadow: '2px 2px 0 #000000',
+                          color: '#FFFFFF',
+                          fontSize: '0.68rem',
+                          fontWeight: 800,
+                          letterSpacing: '0.08em',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <UserPlus size={13} />
+                        <span>REGISTER NOW</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playUiClick();
+                        startSequence(activeIndex + 1);
+                      }}
+                      onMouseEnter={() => soundEngine.playUiHover()}
+                      className="font-mono"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        padding: '0.32rem 0.72rem',
+                        borderRadius: '8px',
+                        background: '#38BDF8',
+                        border: '2px solid #05070B',
+                        boxShadow: '2px 2px 0 #000000',
+                        color: '#05070B',
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>NEXT SMASH</span>
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             </AnimatePresence>
