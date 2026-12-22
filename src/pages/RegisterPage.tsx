@@ -1,14 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  ArrowLeft,
-  Calendar,
-  Cpu,
-  ExternalLink,
-  IndianRupee,
-  Users,
-} from 'lucide-react';
-import { EVENT_CONFIG } from '../data/eventConfig';
+import { ArrowLeft, Wrench } from 'lucide-react';
 import { ChromeTitleText } from '../components/MarvelSectionHeader';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -17,8 +9,6 @@ interface RegisterPageProps {
 }
 
 export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
-  const formUrl = EVENT_CONFIG.registrationFormUrl;
-
   return (
     <section
       id="register-view"
@@ -57,24 +47,32 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
           min-width: 0;
           max-width: 660px;
           width: 100%;
+          min-height: 250px;
           border-radius: 22px;
-          padding: clamp(1.35rem, 2.8vw, 1.9rem) clamp(1.3rem, 2.8vw, 1.95rem) clamp(1.35rem, 2.8vw, 1.9rem) clamp(2.8rem, 4.4vw, 3.6rem);
+          padding: clamp(2rem, 3.6vw, 2.6rem) clamp(1.5rem, 3vw, 2.2rem) clamp(2rem, 3.6vw, 2.6rem) clamp(2.8rem, 4.4vw, 3.6rem);
           background: linear-gradient(155deg, rgba(13, 25, 54, 0.96) 0%, rgba(8, 15, 34, 0.98) 100%);
-          border: 1.5px solid rgba(74, 222, 128, 0.48);
-          box-shadow: 0 20px 44px rgba(6, 12, 28, 0.58), 0 0 28px rgba(74, 222, 128, 0.16);
+          border: 1.5px solid rgba(250, 204, 21, 0.48);
+          box-shadow: 0 20px 44px rgba(6, 12, 28, 0.58), 0 0 28px rgba(250, 204, 21, 0.14);
           display: flex;
           flex-direction: column;
-          gap: 1.1rem;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          gap: 0.9rem;
         }
-        .hulk-register-stats {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 0.65rem;
+        .maint-icon-ring {
+          width: 58px;
+          height: 58px;
+          border-radius: 16px;
+          background: rgba(250, 204, 21, 0.14);
+          border: 1.5px solid rgba(250, 204, 21, 0.48);
+          color: #FACC15;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 0 22px rgba(250, 204, 21, 0.18);
         }
         @media (max-width: 820px) {
-          .hulk-register-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
           .register-hulk-wrap {
             width: clamp(148px, 24vw, 188px);
             margin-right: -36px;
@@ -99,8 +97,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
           .register-card {
             max-width: 100%;
             border-radius: 18px;
-            padding: 1.2rem 1.05rem 2.75rem;
-            gap: 0.95rem;
+            padding: 2rem 1.25rem 3rem;
           }
         }
       `}</style>
@@ -142,12 +139,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
           </button>
         </div>
 
-        {/* Clean Page Header (No Eyebrow Badge) */}
+        {/* Clean Page Header */}
         <div
           className="section-header"
           style={{ marginBottom: 'clamp(1.5rem, 3.2vw, 2.5rem)' }}
         >
-          <ChromeTitleText primary="REGISTER YOUR" accent="AVENGERS SQUAD" as="h1" />
+          <ChromeTitleText primary="TEAM" accent="DASHBOARD" as="h1" />
           <div
             aria-hidden="true"
             style={{
@@ -159,21 +156,16 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
               boxShadow: '0 0 14px rgba(56, 189, 248, 0.5)',
             }}
           />
-          <p className="section-subtitle">
-            Complete your squad registration for {EVENT_CONFIG.eventName} 2K26.
-          </p>
         </div>
 
-        {/* Hulk Standing Beside the Registration Card with One Hand Resting on It */}
+        {/* Hulk Standing Beside the Under Maintenance Card */}
         <div data-chibi-clear="true" className="register-stage">
-          {/* Hulk Beside Left Edge (Desktop/Tablet) / Bottom-Left Corner Touching Card (Mobile) */}
           <motion.div
             initial={{ opacity: 0, x: -24, scale: 0.94 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="register-hulk-wrap"
           >
-            {/* Subtle Green Gamma Glow */}
             <div
               aria-hidden="true"
               style={{
@@ -187,7 +179,6 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
               }}
             />
 
-            {/* Grounded Contact Shadow */}
             <div
               aria-hidden="true"
               style={{
@@ -203,7 +194,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
 
             <img
               src="/assets/hulk-register.png"
-              alt="Hulk standing beside the registration form with his hand on it"
+              alt="Hulk standing beside the dashboard maintenance card"
               draggable={false}
               style={{
                 position: 'relative',
@@ -216,118 +207,49 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
             />
           </motion.div>
 
-          {/* Official Registration Card */}
+          {/* Maintenance Notice Card */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="register-card"
           >
-            <div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(1.15rem, 2.5vw, 1.5rem)',
-                  fontWeight: 800,
-                  color: '#FFFFFF',
-                  lineHeight: 1.25,
-                }}
-              >
-                {EVENT_CONFIG.eventName} 2K26 — Official Registration
-              </h2>
-              <p
-                style={{
-                  margin: '0.35rem 0 0',
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(0.84rem, 1.8vw, 0.92rem)',
-                  color: '#CBD5E1',
-                  lineHeight: 1.48,
-                }}
-              >
-                Open the official Google Form below to register your squad.
-              </p>
-            </div>
+            <motion.span
+              className="maint-icon-ring"
+              aria-hidden="true"
+              animate={{ rotate: [0, -10, 10, 0] }}
+              transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2 }}
+            >
+              <Wrench size={26} strokeWidth={2.2} />
+            </motion.span>
 
-            {/* Key Event Info Row */}
-            <div className="hulk-register-stats">
-              {[
-                { label: 'Event Dates', val: EVENT_CONFIG.eventDatesDisplay, icon: Calendar, color: '#FACC15' },
-                { label: 'Squad Size', val: EVENT_CONFIG.teamSizeDisplay, icon: Users, color: '#38BDF8' },
-                { label: 'Team Fee', val: EVENT_CONFIG.registrationFeeDisplay, icon: IndianRupee, color: '#4ADE80' },
-                { label: 'Core Track', val: EVENT_CONFIG.themeDisplay, icon: Cpu, color: '#FB7185' },
-              ].map((stat) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={stat.label}
-                    style={{
-                      padding: '0.62rem 0.72rem',
-                      borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.48rem',
-                    }}
-                  >
-                    <Icon size={15} color={stat.color} style={{ flexShrink: 0 }} />
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                          fontSize: '0.64rem',
-                          fontWeight: 600,
-                          color: '#94A3B8',
-                        }}
-                      >
-                        {stat.label}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          color: '#F8FAFC',
-                        }}
-                      >
-                        {stat.val}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Primary CTA Opening Official Google Form */}
-            <a
-              href={formUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => soundEngine.playUiClick()}
-              onMouseEnter={() => soundEngine.playUiHover()}
+            <h2
               style={{
-                height: '48px',
-                width: '100%',
-                padding: '0 1.2rem',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, #22C55E 0%, #15803D 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.28)',
-                color: '#04140B',
-                fontFamily: "'Orbitron', sans-serif",
-                fontSize: 'clamp(0.74rem, 2vw, 0.84rem)',
+                margin: 0,
+                fontFamily: "'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif",
+                fontSize: 'clamp(1.2rem, 2.8vw, 1.65rem)',
                 fontWeight: 800,
-                letterSpacing: '0.07em',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                boxShadow: '0 10px 26px rgba(34, 197, 94, 0.35)',
+                letterSpacing: '0.06em',
+                color: '#FFFFFF',
+                lineHeight: 1.25,
               }}
             >
-              <span>OPEN REGISTRATION FORM</span>
-              <ExternalLink size={16} style={{ flexShrink: 0 }} />
-            </a>
+              UNDER MAINTENANCE
+            </h2>
+
+            <p
+              style={{
+                margin: 0,
+                maxWidth: '420px',
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+                fontSize: 'clamp(0.92rem, 1.9vw, 1.02rem)',
+                fontWeight: 500,
+                color: '#CBD5E1',
+                lineHeight: 1.6,
+              }}
+            >
+              The site is currently under maintenance for team login access. It will be available to all soon.
+            </p>
           </motion.div>
         </div>
       </div>

@@ -9,6 +9,8 @@ import { Sponsors } from './sections/Sponsors';
 import { OrganizingClubs } from './sections/OrganizingClubs';
 import { LocationMap } from './sections/LocationMap';
 import { TimelinePage } from './pages/TimelinePage';
+import { LabsPage } from './pages/LabsPage';
+import { RulesPage } from './pages/RulesPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { Footer } from './components/Footer';
@@ -63,6 +65,18 @@ export const App: React.FC = () => {
 
   const handleOpenTimeline = useCallback(() => {
     setActiveView('timeline');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenLabs = useCallback(() => {
+    setActiveView('labs');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenRules = useCallback(() => {
+    setActiveView('rules');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -142,6 +156,8 @@ export const App: React.FC = () => {
         onOpenRegister={handleOpenRegister}
         onOpenFaqs={handleOpenFaqs}
         onOpenTimeline={handleOpenTimeline}
+        onOpenLabs={handleOpenLabs}
+        onOpenRules={handleOpenRules}
       />
 
       <main style={{ position: 'relative', zIndex: 1 }}>
@@ -149,6 +165,10 @@ export const App: React.FC = () => {
           <RegisterPage onBackHome={() => handleNavigateHome('home')} />
         ) : activeView === 'timeline' ? (
           <TimelinePage onBackHome={() => handleNavigateHome('home')} />
+        ) : activeView === 'labs' ? (
+          <LabsPage />
+        ) : activeView === 'rules' ? (
+          <RulesPage />
         ) : activeView === 'faqs' ? (
           <FaqsPage
             onBackHome={() => handleNavigateHome('home')}

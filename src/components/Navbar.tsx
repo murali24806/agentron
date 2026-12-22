@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Plus, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Plus } from 'lucide-react';
 import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
-export type AppView = 'home' | 'register' | 'faqs' | 'timeline';
+export type AppView = 'home' | 'register' | 'faqs' | 'timeline' | 'labs' | 'rules';
 
 interface NavbarProps {
   activeView: AppView;
@@ -13,23 +13,29 @@ interface NavbarProps {
   onOpenRegister: () => void;
   onOpenFaqs: () => void;
   onOpenTimeline: () => void;
+  onOpenLabs: () => void;
+  onOpenRules: () => void;
 }
 
 const HOME_NAV_ITEMS = [
   { id: 'home', label: 'HOME', num: '01' },
   { id: 'timeline', label: 'TIMELINE', num: '02' },
-  { id: 'faqs', label: 'FAQS', num: '03' },
+  { id: 'labs', label: 'LABS', num: '03' },
+  { id: 'rules', label: 'RULES', num: '04' },
+  { id: 'faqs', label: 'FAQS', num: '05' },
 ];
 
 const MENU_PANEL_ID = 'agentron-slide-menu';
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeView,
-  activeSection,
+  activeSection: _activeSection,
   onNavigateHome,
   onOpenRegister,
   onOpenFaqs,
   onOpenTimeline,
+  onOpenLabs,
+  onOpenRules,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -317,6 +323,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       onOpenTimeline();
       return;
     }
+    if (id === 'labs') {
+      onOpenLabs();
+      return;
+    }
+    if (id === 'rules') {
+      onOpenRules();
+      return;
+    }
     onNavigateHome(id);
   };
 
@@ -355,31 +369,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             gap: '1rem',
           }}
         >
-          {/* Left Corner: Brand Mark (hidden at top of transparent home hero, appears with scrolled navbar or on other pages) */}
-          {(() => {
-            const showBrandLogo = scrolled || activeView !== 'home' || activeSection !== 'home';
-            return (
-              <a
-                href="#home"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleHomeNavClick('home');
-                }}
-                aria-label="AGENTRON Home"
-                aria-hidden={!showBrandLogo}
-                tabIndex={showBrandLogo ? 0 : -1}
-                style={{
-                  flexShrink: 0,
-                  opacity: showBrandLogo ? (menuOpen ? 0.65 : 1) : 0,
-                  transform: showBrandLogo ? 'translateY(0)' : 'translateY(-6px)',
-                  pointerEvents: showBrandLogo ? 'auto' : 'none',
-                  transition: 'opacity 0.25s ease, transform 0.25s ease',
-                }}
-              >
-                <AgentronLogo size="sm" />
-              </a>
-            );
-          })()}
+          {/* Left Corner: Brand Mark (always visible across all pages) */}
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              handleHomeNavClick('home');
+            }}
+            aria-label="AGENTRON Home"
+            style={{
+              flexShrink: 0,
+              opacity: menuOpen ? 0.65 : 1,
+              transition: 'opacity 0.25s ease',
+            }}
+          >
+            <AgentronLogo size="sm" />
+          </a>
 
           {/* Right Corner: Red Register Pill + Dark Navy Menu + Pill */}
           <div
@@ -417,8 +422,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 willChange: 'transform, opacity',
               }}
             >
-              <UserPlus size={14} />
-              <span>Register</span>
+              <LayoutDashboard size={14} />
+              <span>Dashboard</span>
             </button>
 
             <button
@@ -573,6 +578,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? activeView === 'faqs'
                       : item.id === 'timeline'
                       ? activeView === 'timeline'
+                      : item.id === 'labs'
+                      ? activeView === 'labs'
+                      : item.id === 'rules'
+                      ? activeView === 'rules'
                       : activeView === 'home';
                   return (
                     <li
@@ -619,8 +628,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onMouseEnter={() => soundEngine.playUiHover()}
                   className="agentron-menu-register"
                 >
-                  <UserPlus size={18} strokeWidth={2.4} />
-                  <span>REGISTER NOW</span>
+                  <LayoutDashboard size={18} strokeWidth={2.4} />
+                  <span>DASHBOARD</span>
                 </button>
               </div>
             </div>
@@ -640,8 +649,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         @media (max-width: 440px) {
           .nav-register-btn,
           .nav-menu-pill {
-            font-size: 0.78rem;
-            padding: 0.42rem 0.78rem;
+            font-size: 0.75rem;
+            padding: 0.4rem 0.72rem;
           }
         }
         .agentron-menu-layer,
