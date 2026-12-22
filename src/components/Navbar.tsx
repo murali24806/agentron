@@ -423,7 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
             >
               <LayoutDashboard size={14} />
-              <span>Dashboard</span>
+              <span>Login</span>
             </button>
 
             <button
@@ -629,7 +629,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="agentron-menu-register"
                 >
                   <LayoutDashboard size={18} strokeWidth={2.4} />
-                  <span>DASHBOARD</span>
+                  <span>LOGIN</span>
                 </button>
               </div>
             </div>
