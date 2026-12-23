@@ -1,16 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { LayoutDashboard, Plus } from 'lucide-react';
+import { LayoutDashboard, Plus, X } from 'lucide-react';
 import { AgentronLogo } from './AgentronLogo';
 import { soundEngine } from '../utils/soundEngine';
 
-export type AppView = 'home' | 'register' | 'faqs' | 'timeline' | 'labs' | 'rules';
+export type AppView =
+  | 'home'
+  | 'register'
+  | 'faqs'
+  | 'timeline'
+  | 'labs'
+  | 'rules'
+  | 'login'
+  | 'team';
 
 interface NavbarProps {
   activeView: AppView;
   activeSection: string;
   onNavigateHome: (sectionId?: string) => void;
   onOpenRegister: () => void;
+  onOpenLogin?: () => void;
   onOpenFaqs: () => void;
   onOpenTimeline: () => void;
   onOpenLabs: () => void;
@@ -32,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeSection: _activeSection,
   onNavigateHome,
   onOpenRegister,
+  onOpenLogin,
   onOpenFaqs,
   onOpenTimeline,
   onOpenLabs,
@@ -337,6 +347,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleRegisterClick = () => {
     soundEngine.playUiClick();
     if (menuOpen || isRendered) closeMenu(false);
+    if (onOpenLogin) {
+      onOpenLogin();
+      return;
+    }
     onOpenRegister();
   };
 
@@ -451,7 +465,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
-                transition: 'color 0.24s ease, border-color 0.24s ease',
+                opacity: menuOpen ? 0 : 1,
+                pointerEvents: menuOpen ? 'none' : 'auto',
+                transition: 'opacity 0.2s ease, color 0.24s ease, border-color 0.24s ease',
               }}
             >
               <span
@@ -557,21 +573,60 @@ export const Navbar: React.FC<NavbarProps> = ({
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 height: '100%',
-                padding: 'calc(var(--nav-height) + 1rem) 2rem 1.75rem 2.4rem',
-                overflow: 'hidden',
+                padding: '1.15rem 2rem 1.75rem 2.4rem',
+                overflowY: 'auto',
               }}
             >
-              {/* Stacked Bangers Comic Links */}
-              <ul
-                style={{
-                  listStyle: 'none',
-                  margin: 0,
-                  padding: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.15rem',
-                }}
-              >
+              {/* Always-Visible Top-Right Close Button Inside the Drawer */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    marginBottom: '1.25rem',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playUiClick();
+                      closeMenu(true);
+                    }}
+                    onMouseEnter={() => soundEngine.playUiHover()}
+                    aria-label="Close navigation menu"
+                    className="nav-menu-pill"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+                      fontWeight: 700,
+                      borderRadius: '9999px',
+                      color: '#7DD3FC',
+                      background: '#0B1733',
+                      border: '1px solid rgba(125, 211, 252, 0.55)',
+                      boxShadow: '0 4px 14px rgba(6, 12, 28, 0.42)',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span>Close</span>
+                    <X size={16} strokeWidth={2.5} />
+                  </button>
+                </div>
+
+                {/* Stacked Bangers Comic Links */}
+                <ul
+                  style={{
+                    listStyle: 'none',
+                    margin: 0,
+                    padding: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.15rem',
+                  }}
+                >
                 {HOME_NAV_ITEMS.map((item, idx) => {
                   const isActive =
                     item.id === 'faqs'
@@ -619,8 +674,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   );
                 })}
               </ul>
+              </div>
 
-              {/* Bottom Left Red REGISTER NOW Button */}
+              {/* Bottom Left Red LOGIN Button */}
               <div ref={panelRegisterRef} style={{ paddingTop: '1.75rem', willChange: 'transform, opacity' }}>
                 <button
                   type="button"

@@ -78,12 +78,22 @@ function createSkyCrafts(): SkyCraft[] {
   ];
 }
 
+export interface SpaceFlightBackgroundProps {
+  hideFlyers?: boolean;
+  darkOverlay?: boolean;
+}
+
 /**
  * Renders the exact illustrated Avengers Tower twilight sunset cityscape backdrop
  * layered with subtle live atmospheric animations and the 5 orbiting chibi heroes.
  */
-export const SpaceFlightBackground: React.FC = () => {
+export const SpaceFlightBackground: React.FC<SpaceFlightBackgroundProps> = ({
+  hideFlyers = false,
+  darkOverlay = false,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hideFlyersRef = useRef(hideFlyers);
+  hideFlyersRef.current = hideFlyers;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -314,52 +324,54 @@ export const SpaceFlightBackground: React.FC = () => {
         ctx.fillRect(cx - 2, cy - 1.2, 4, 2.4);
       }
 
-      // 5. Smooth flight, dynamic banking tilt & trails (auto-hides over Spider-Man / Iron Man / Ultron)
-      const baseH = Math.min(68, Math.max(46, h * 0.08));
-      for (let i = 0; i < flyers.length; i++) {
-        const f = flyers[i];
-        if (!f.loaded) continue;
+      // 5. Smooth flight, dynamic banking tilt & trails (disabled cleanly inside Team / Login panels)
+      if (!hideFlyersRef.current) {
+        const baseH = Math.min(68, Math.max(46, h * 0.08));
+        for (let i = 0; i < flyers.length; i++) {
+          const f = flyers[i];
+          if (!f.loaded) continue;
 
-        const charH = baseH * f.scale;
-        const charW = (f.img.naturalWidth / Math.max(1, f.img.naturalHeight)) * charH;
+          const charH = baseH * f.scale;
+          const charW = (f.img.naturalWidth / Math.max(1, f.img.naturalHeight)) * charH;
 
-        const nx = 0.5 + Math.sin(t * f.freqX + f.phaseX) * 0.39;
-        const ny = 0.5 + Math.sin(t * f.freqY + f.phaseY) * 0.36;
+          const nx = 0.5 + Math.sin(t * f.freqX + f.phaseX) * 0.39;
+          const ny = 0.5 + Math.sin(t * f.freqY + f.phaseY) * 0.36;
 
-        const vx = Math.cos(t * f.freqX + f.phaseX) * f.freqX;
-        const bankAngle = Math.max(-0.22, Math.min(0.22, vx * 0.95));
+          const vx = Math.cos(t * f.freqX + f.phaseX) * f.freqX;
+          const bankAngle = Math.max(-0.22, Math.min(0.22, vx * 0.95));
 
-        const cx = nx * w + state.mouseX * 10;
-        const cy = ny * h + state.mouseY * 8;
+          const cx = nx * w + state.mouseX * 10;
+          const cy = ny * h + state.mouseY * 8;
 
-        const spriteAlpha = getClearAlpha(cx, cy, charW * 0.5, charH * 0.5);
+          const spriteAlpha = getClearAlpha(cx, cy, charW * 0.5, charH * 0.5);
 
-        f.trail.push({ x: cx, y: cy });
-        if (f.trail.length > 9) f.trail.shift();
+          f.trail.push({ x: cx, y: cy });
+          if (f.trail.length > 9) f.trail.shift();
 
-        if (spriteAlpha <= 0.02) continue;
+          if (spriteAlpha <= 0.02) continue;
 
-        ctx.save();
-        ctx.globalAlpha = spriteAlpha;
+          ctx.save();
+          ctx.globalAlpha = spriteAlpha;
 
-        if (f.trail.length > 2) {
-          for (let j = 1; j < f.trail.length; j++) {
-            const p0 = f.trail[j - 1];
-            const p1 = f.trail[j];
-            const frac = j / f.trail.length;
-            ctx.strokeStyle = `rgba(253, 224, 170, ${(frac * 0.22).toFixed(3)})`;
-            ctx.lineWidth = frac * 5.5;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.stroke();
+          if (f.trail.length > 2) {
+            for (let j = 1; j < f.trail.length; j++) {
+              const p0 = f.trail[j - 1];
+              const p1 = f.trail[j];
+              const frac = j / f.trail.length;
+              ctx.strokeStyle = `rgba(253, 224, 170, ${(frac * 0.22).toFixed(3)})`;
+              ctx.lineWidth = frac * 5.5;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
           }
-        }
 
-        ctx.translate(cx, cy);
-        ctx.rotate(bankAngle);
-        ctx.drawImage(f.img, -charW * 0.5, -charH * 0.5, charW, charH);
-        ctx.restore();
+          ctx.translate(cx, cy);
+          ctx.rotate(bankAngle);
+          ctx.drawImage(f.img, -charW * 0.5, -charH * 0.5, charW, charH);
+          ctx.restore();
+        }
       }
 
       rafId = requestAnimationFrame(render);
@@ -400,6 +412,17 @@ export const SpaceFlightBackground: React.FC = () => {
           height: '100%',
         }}
       />
+      {darkOverlay && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#050C1C',
+            opacity: 0.84,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
     </div>
   );
 };

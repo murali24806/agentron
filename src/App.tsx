@@ -14,6 +14,19 @@ import { RulesPage } from './pages/RulesPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { Footer } from './components/Footer';
+import {
+  getAuthenticatedTeam,
+  logoutTeamLead,
+  useCommandCenter,
+} from './data/adminStore';
+import { TeamLoginPage } from './pages/team/TeamLoginPage';
+import { TeamLayout, type TeamTabId } from './pages/team/TeamLayout';
+import { TeamDetailsPage } from './pages/team/TeamDetailsPage';
+import { TeamProfilePage } from './pages/team/TeamProfilePage';
+import { TeamAnnouncementsPage } from './pages/team/TeamAnnouncementsPage';
+import { TeamProblemStatementsPage } from './pages/team/TeamProblemStatementsPage';
+import { TeamSubmissionsPage } from './pages/team/TeamSubmissionsPage';
+import { TeamQueryPage } from './pages/team/TeamQueryPage';
 
 const SpaceFlightBackground = lazy(() =>
   import('./components/SpaceFlightBackground')
@@ -29,13 +42,125 @@ const SECTION_ORDER = [
   'location',
 ];
 
+const TEAM_TAB_PATHS: Record<TeamTabId, string> = {
+  details: '/team/details',
+  announcements: '/team/announcements',
+  'problem-statements': '/team/problem-statements',
+  submissions: '/team/submissions',
+  query: '/team/query',
+  profile: '/team/profile',
+};
+
+interface ParsedRoute {
+  view: AppView;
+  teamTab: TeamTabId;
+}
+
+function parseRouteFromPathname(pathname: string): ParsedRoute {
+  const normalized = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+
+  if (normalized === '/login') {
+    return { view: 'login', teamTab: 'details' };
+  }
+  if (normalized === '/team' || normalized === '/team/details') {
+    return { view: 'team', teamTab: 'details' };
+  }
+  if (normalized === '/team/announcements') {
+    return { view: 'team', teamTab: 'announcements' };
+  }
+  if (normalized === '/team/problem-statements') {
+    return { view: 'team', teamTab: 'problem-statements' };
+  }
+  if (normalized === '/team/submissions') {
+    return { view: 'team', teamTab: 'submissions' };
+  }
+  if (normalized === '/team/query') {
+    return { view: 'team', teamTab: 'query' };
+  }
+  if (normalized === '/team/profile') {
+    return { view: 'team', teamTab: 'profile' };
+  }
+  if (normalized === '/timeline') {
+    return { view: 'timeline', teamTab: 'details' };
+  }
+  if (normalized === '/labs') {
+    return { view: 'labs', teamTab: 'details' };
+  }
+  if (normalized === '/rules') {
+    return { view: 'rules', teamTab: 'details' };
+  }
+  if (normalized === '/faqs') {
+    return { view: 'faqs', teamTab: 'details' };
+  }
+  if (normalized === '/register') {
+    return { view: 'register', teamTab: 'details' };
+  }
+
+  return { view: 'home', teamTab: 'details' };
+}
+
+function syncBrowserPath(path: string, replace = false) {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname === path) return;
+  if (replace) {
+    window.history.replaceState(null, '', path);
+  } else {
+    window.history.pushState(null, '', path);
+  }
+}
+
 export const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<AppView>('home');
+  const commandState = useCommandCenter();
+  const authenticatedTeam = getAuthenticatedTeam(commandState);
+
+  const initialRoute =
+    typeof window !== 'undefined'
+      ? parseRouteFromPathname(window.location.pathname)
+      : { view: 'home' as AppView, teamTab: 'details' as TeamTabId };
+
+  const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
+  const [teamTab, setTeamTab] = useState<TeamTabId>(initialRoute.teamTab);
   const [activeSection, setActiveSection] = useState<string>('home');
   const [pendingSection, setPendingSection] = useState<string | null>(null);
 
+  // Guard /team and /login routes seamlessly whenever session or path changes
+  useEffect(() => {
+    if (activeView === 'team' && !authenticatedTeam) {
+      setActiveView('login');
+      syncBrowserPath('/login', true);
+      return;
+    }
+
+    if (activeView === 'login' && authenticatedTeam) {
+      setActiveView('team');
+      setTeamTab('details');
+      syncBrowserPath('/team/details', true);
+      return;
+    }
+
+    if (
+      activeView === 'team' &&
+      authenticatedTeam &&
+      window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/team'
+    ) {
+      syncBrowserPath('/team/details', true);
+    }
+  }, [activeView, authenticatedTeam]);
+
+  // Listen to browser Back / Forward buttons
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRouteFromPathname(window.location.pathname);
+      setActiveView(next.view);
+      setTeamTab(next.teamTab);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleNavigateHome = useCallback(
     (sectionId = 'home') => {
+      syncBrowserPath('/');
       if (activeView !== 'home') {
         setActiveView('home');
         setPendingSection(sectionId);
@@ -52,30 +177,62 @@ export const App: React.FC = () => {
   );
 
   const handleOpenRegister = useCallback(() => {
+    syncBrowserPath('/register');
     setActiveView('register');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenLogin = useCallback(() => {
+    setPendingSection(null);
+    if (authenticatedTeam) {
+      syncBrowserPath('/team/details');
+      setTeamTab('details');
+      setActiveView('team');
+    } else {
+      syncBrowserPath('/login');
+      setActiveView('login');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [authenticatedTeam]);
+
+  const handleSelectTeamTab = useCallback((nextTab: TeamTabId) => {
+    setTeamTab(nextTab);
+    setActiveView('team');
+    syncBrowserPath(TEAM_TAB_PATHS[nextTab]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleTeamLogout = useCallback(() => {
+    logoutTeamLead();
+    setActiveView('login');
+    syncBrowserPath('/login');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleOpenFaqs = useCallback(() => {
+    syncBrowserPath('/faqs');
     setActiveView('faqs');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleOpenTimeline = useCallback(() => {
+    syncBrowserPath('/timeline');
     setActiveView('timeline');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleOpenLabs = useCallback(() => {
+    syncBrowserPath('/labs');
     setActiveView('labs');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleOpenRules = useCallback(() => {
+    syncBrowserPath('/rules');
     setActiveView('rules');
     setPendingSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -142,57 +299,111 @@ export const App: React.FC = () => {
     };
   }, [activeView, pendingSection]);
 
+  const isTeamOrLoginView = activeView === 'login' || activeView === 'team';
+
   return (
     <>
       <CustomCursor />
       <Suspense fallback={null}>
-        <SpaceFlightBackground />
+        <SpaceFlightBackground
+          hideFlyers={isTeamOrLoginView}
+          darkOverlay={isTeamOrLoginView}
+        />
       </Suspense>
 
-      <Navbar
-        activeView={activeView}
-        activeSection={activeSection}
-        onNavigateHome={handleNavigateHome}
-        onOpenRegister={handleOpenRegister}
-        onOpenFaqs={handleOpenFaqs}
-        onOpenTimeline={handleOpenTimeline}
-        onOpenLabs={handleOpenLabs}
-        onOpenRules={handleOpenRules}
-      />
+      {activeView === 'login' || (activeView === 'team' && !authenticatedTeam) ? (
+        <TeamLoginPage
+          onSuccess={() => {
+            setTeamTab('details');
+            setActiveView('team');
+            syncBrowserPath('/team/details');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onBackHome={() => handleNavigateHome('home')}
+        />
+      ) : activeView === 'team' && authenticatedTeam ? (
+        <TeamLayout
+          team={authenticatedTeam}
+          activeTab={teamTab}
+          onSelectTab={handleSelectTeamTab}
+          onLogout={handleTeamLogout}
+          onGoMainDashboard={() => handleNavigateHome('home')}
+        >
+          {teamTab === 'details' ? (
+            <TeamDetailsPage
+              team={authenticatedTeam}
+              onOpenProfile={() => handleSelectTeamTab('profile')}
+            />
+          ) : teamTab === 'profile' ? (
+            <TeamProfilePage team={authenticatedTeam} />
+          ) : teamTab === 'announcements' ? (
+            <TeamAnnouncementsPage announcements={commandState.announcements} />
+          ) : teamTab === 'problem-statements' ? (
+            <TeamProblemStatementsPage
+              team={authenticatedTeam}
+              locks={commandState.locks}
+            />
+          ) : teamTab === 'submissions' ? (
+            <TeamSubmissionsPage
+              team={authenticatedTeam}
+              locks={commandState.locks}
+            />
+          ) : (
+            <TeamQueryPage
+              team={authenticatedTeam}
+              queries={commandState.queries}
+            />
+          )}
+        </TeamLayout>
+      ) : (
+        <>
+          <Navbar
+            activeView={activeView}
+            activeSection={activeSection}
+            onNavigateHome={handleNavigateHome}
+            onOpenRegister={handleOpenRegister}
+            onOpenLogin={handleOpenLogin}
+            onOpenFaqs={handleOpenFaqs}
+            onOpenTimeline={handleOpenTimeline}
+            onOpenLabs={handleOpenLabs}
+            onOpenRules={handleOpenRules}
+          />
 
-      <main style={{ position: 'relative', zIndex: 1 }}>
-        {activeView === 'register' ? (
-          <RegisterPage onBackHome={() => handleNavigateHome('home')} />
-        ) : activeView === 'timeline' ? (
-          <TimelinePage onBackHome={() => handleNavigateHome('home')} />
-        ) : activeView === 'labs' ? (
-          <LabsPage />
-        ) : activeView === 'rules' ? (
-          <RulesPage />
-        ) : activeView === 'faqs' ? (
-          <FaqsPage
-            onBackHome={() => handleNavigateHome('home')}
+          <main style={{ position: 'relative', zIndex: 1 }}>
+            {activeView === 'register' ? (
+              <RegisterPage onBackHome={() => handleNavigateHome('home')} />
+            ) : activeView === 'timeline' ? (
+              <TimelinePage onBackHome={() => handleNavigateHome('home')} />
+            ) : activeView === 'labs' ? (
+              <LabsPage />
+            ) : activeView === 'rules' ? (
+              <RulesPage />
+            ) : activeView === 'faqs' ? (
+              <FaqsPage
+                onBackHome={() => handleNavigateHome('home')}
+                onOpenRegister={handleOpenRegister}
+              />
+            ) : (
+              <>
+                <Hero onOpenRegister={handleOpenRegister} />
+                <div className="section-divider" />
+                <About />
+                <div className="section-divider" />
+                <Sponsors />
+                <div className="section-divider" />
+                <OrganizingClubs />
+                <div className="section-divider" />
+                <LocationMap />
+              </>
+            )}
+          </main>
+
+          <Footer
+            onNavigateHome={handleNavigateHome}
             onOpenRegister={handleOpenRegister}
           />
-        ) : (
-          <>
-            <Hero onOpenRegister={handleOpenRegister} />
-            <div className="section-divider" />
-            <About />
-            <div className="section-divider" />
-            <Sponsors />
-            <div className="section-divider" />
-            <OrganizingClubs />
-            <div className="section-divider" />
-            <LocationMap />
-          </>
-        )}
-      </main>
-
-      <Footer
-        onNavigateHome={handleNavigateHome}
-        onOpenRegister={handleOpenRegister}
-      />
+        </>
+      )}
     </>
   );
 };
