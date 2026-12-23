@@ -48,7 +48,7 @@ export const EVENT_CONFIG = {
   supportingTagline: 'BUILD. INNOVATE. CREATE.',
 
   // Official Event Details
-  eventDatesDisplay: 'December 29th & 30th',
+  eventDatesDisplay: 'Dec 29–30, 2026',
   teamSizeDisplay: '2–4 members',
   registrationFeeDisplay: '₹1,000 per team',
   themeDisplay: 'Agentic AI',
@@ -183,7 +183,7 @@ export const EVENT_CONFIG = {
       tag: 'MAIN THEME // 02',
       title: 'Theme: Age of Agentic AI',
       summary:
-        'Calling all AI agents! Build autonomous multi-agent systems that reason, plan, invoke tools, collaborate across workflows, and ship real-world impact.',
+        'Build autonomous multi-agent systems that reason, plan, invoke tools, collaborate across workflows, and ship real-world impact.',
       meta: 'AUTONOMOUS AGENTS • TOOL USE • REAL DEMOS',
       accent: '#FACC15',
     },

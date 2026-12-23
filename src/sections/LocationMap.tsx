@@ -115,7 +115,7 @@ export const LocationMap: React.FC = () => {
           eyebrow="S.H.I.E.L.D. HQ COORDINATES"
           titlePrimary="LOCATE"
           titleAccent="THE COMPOUND"
-          subtitle={`Set coordinates to ${EVENT_CONFIG.institutionTitle} — Duvvada, Visakhapatnam.`}
+          subtitle={`${EVENT_CONFIG.institutionTitle}, Duvvada, Visakhapatnam`}
         />
 
         <motion.div
@@ -513,7 +513,7 @@ export const LocationMap: React.FC = () => {
               }}
             >
               <Navigation size={15} />
-              <span>DEPLOY QUINJET ROUTE</span>
+              <span>GET DIRECTIONS</span>
               <ExternalLink size={13} />
             </a>
           </div>

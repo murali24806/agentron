@@ -31,7 +31,7 @@ const MARVEL_MODULES: MarvelStatModule[] = [
       'Step onto campus for 24 non-stop hours of coding, architecture reviews, and live final project demos.',
     accent: '#FACC15',
     panelGrad: 'linear-gradient(145deg, #7F1D1D 0%, #3F0A0A 100%)',
-    characterSrc: '/assets/chibi-01-ironman.png',
+    characterSrc: '/assets/chibi/ironman.png',
     icon: Calendar,
   },
   {
@@ -45,7 +45,7 @@ const MARVEL_MODULES: MarvelStatModule[] = [
       'Combine full-stack coders, AI engineers, and creative UI builders into a balanced strike team.',
     accent: '#38BDF8',
     panelGrad: 'linear-gradient(145deg, #1E3A8A 0%, #0C1A42 100%)',
-    characterSrc: '/assets/chibi-02-cap.png',
+    characterSrc: '/assets/chibi/cap.png',
     icon: Users,
   },
   {
@@ -56,24 +56,24 @@ const MARVEL_MODULES: MarvelStatModule[] = [
     subLabel: 'PER TEAM',
     headline: 'ALL-INCLUSIVE SQUAD PASS',
     description:
-      'One team pass unlocks full venue entry, energized meals, midnight snacks, exclusive swags & certificates.',
+      'One pass covers venue entry, meals, midnight snacks, swag and certificates for the whole team.',
     accent: '#4ADE80',
     panelGrad: 'linear-gradient(145deg, #14532D 0%, #062815 100%)',
-    characterSrc: '/assets/chibi-08-hulk.png',
+    characterSrc: '/assets/chibi/hulk.png',
     icon: IndianRupee,
   },
   {
     id: 'theme',
-    hero: 'ULTRON PRIME',
-    code: 'AI-CORE',
+    hero: 'DOCTOR STRANGE',
+    code: 'TIME-STONE',
     title: 'AGENTIC AI',
     subLabel: 'CORE TRACK',
     headline: 'AUTONOMOUS INTELLIGENCE',
     description:
-      'Architect next-generation multi-agent systems that reason, invoke tools, collaborate, and act autonomously.',
+      'Build multi-agent systems that reason, call tools, work together and act on their own.',
     accent: '#FB7185',
     panelGrad: 'linear-gradient(145deg, #6B112B 0%, #2B0612 100%)',
-    characterSrc: '/assets/chibi-09-ultron-prime.png',
+    characterSrc: '/assets/chibi/strange.png',
     icon: Cpu,
   },
 ];

@@ -95,16 +95,6 @@ export function WordmarkFooter({
           );
           -webkit-background-clip: text;
           background-clip: text;
-          animation: footerCharFloat 3.6s ease-in-out infinite;
-          will-change: transform, opacity;
-        }
-        @keyframes footerCharFloat {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-7px);
-          }
         }
       `}</style>
 
@@ -233,9 +223,6 @@ export function WordmarkFooter({
           >
             <span
               className="footer-wordmark-char"
-              style={{
-                animationDelay: `${(idx * 0.22).toFixed(2)}s`,
-              }}
             >
               {char}
             </span>

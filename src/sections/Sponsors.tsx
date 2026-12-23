@@ -5,15 +5,6 @@ import { EVENT_CONFIG, type SponsorItem } from '../data/eventConfig';
 import { MarvelSectionHeader } from '../components/MarvelSectionHeader';
 import { soundEngine } from '../utils/soundEngine';
 
-const NANITE_SPARKS = [
-  { id: 'l1', side: 'left', x: '16%', delay: '0.45s', dur: '2.4s', size: 4 },
-  { id: 'l2', side: 'left', x: '24%', delay: '0.85s', dur: '2.7s', size: 5 },
-  { id: 'l3', side: 'left', x: '20%', delay: '1.25s', dur: '2.3s', size: 3.5 },
-  { id: 'r1', side: 'right', x: '76%', delay: '0.55s', dur: '2.5s', size: 4 },
-  { id: 'r2', side: 'right', x: '84%', delay: '0.95s', dur: '2.8s', size: 5 },
-  { id: 'r3', side: 'right', x: '80%', delay: '1.35s', dur: '2.4s', size: 3.5 },
-];
-
 interface HandSponsorOrbProps {
   sponsor: SponsorItem;
   isSelected: boolean;
@@ -76,8 +67,7 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
       }}
     >
       <div
-        className={isLeft ? 'ultron-orb-float-a' : 'ultron-orb-float-b'}
-        style={{
+                style={{
           position: 'relative',
           width: '100%',
           height: '100%',
@@ -105,8 +95,7 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
         <svg
           viewBox="0 0 120 120"
           aria-hidden="true"
-          className={isLeft ? 'ultron-spin-cw' : 'ultron-spin-ccw'}
-          style={{
+                    style={{
             position: 'absolute',
             inset: '-7%',
             width: '114%',
@@ -141,8 +130,7 @@ const HandSponsorOrb: React.FC<HandSponsorOrbProps> = ({
         <svg
           viewBox="0 0 100 100"
           aria-hidden="true"
-          className={isLeft ? 'ultron-spin-fast-ccw' : 'ultron-spin-fast-cw'}
-          style={{
+                    style={{
             position: 'absolute',
             inset: '2%',
             width: '96%',
@@ -296,54 +284,7 @@ export const Sponsors: React.FC = () => {
       }}
     >
       <style>{`
-        @keyframes ultronIdleFloat {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -8px, 0); }
-        }
-        @keyframes ultronOrbFloatA {
-          0%, 100% { transform: translate3d(0, -5px, 0); }
-          50% { transform: translate3d(0, 5px, 0); }
-        }
-        @keyframes ultronOrbFloatB {
-          0%, 100% { transform: translate3d(0, 5px, 0); }
-          50% { transform: translate3d(0, -5px, 0); }
-        }
-        @keyframes ultronSpinCw {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes ultronSpinCcw {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
-        }
-        @keyframes ultronCorePulse {
-          0%, 100% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.9); }
-          50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.22); }
-        }
-        @keyframes ultronOpticPulse {
-          0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.92); }
-          50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
-        }
-        @keyframes ultronFistGlow {
-          0%, 100% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.9); }
-          50% { opacity: 0.88; transform: translate(-50%, -50%) scale(1.18); }
-        }
-        @keyframes ultronSparkRise {
-          0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.6); }
-          40% { opacity: 0.85; transform: translate3d(0, -14px, 0) scale(1.1); }
-          100% { opacity: 0; transform: translate3d(0, -52px, 0) scale(0.4); }
-        }
-        .ultron-idle-float { animation: ultronIdleFloat 5.2s ease-in-out infinite; }
-        .ultron-orb-float-a { animation: ultronOrbFloatA 3.6s ease-in-out infinite; }
-        .ultron-orb-float-b { animation: ultronOrbFloatB 3.6s ease-in-out infinite; }
-        .ultron-spin-cw { animation: ultronSpinCw 14s linear infinite; }
-        .ultron-spin-ccw { animation: ultronSpinCcw 14s linear infinite; }
-        .ultron-spin-fast-cw { animation: ultronSpinCw 9s linear infinite; }
-        .ultron-spin-fast-ccw { animation: ultronSpinCcw 9s linear infinite; }
-        .ultron-sigil-spin { animation: ultronSpinCw 38s linear infinite; }
-        .ultron-core-pulse { animation: ultronCorePulse 2.1s ease-in-out infinite; }
-        .ultron-optic-pulse { animation: ultronOpticPulse 2.4s ease-in-out infinite; }
-        .ultron-fist-glow { animation: ultronFistGlow 2.2s ease-in-out infinite; }
+        .ultron-optic-pulse, .ultron-core-pulse { opacity: 0.7; transform: translate(-50%, -50%); }
         .ultron-stage-box {
           position: relative;
           width: 100%;
@@ -398,78 +339,7 @@ export const Sponsors: React.FC = () => {
             }}
           />
 
-          {/* Doctor-Doom / Ultron Rotating Arcane Tech Sigil behind torso */}
-          <svg
-            viewBox="0 0 400 400"
-            aria-hidden="true"
-            className="ultron-sigil-spin"
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: '50%',
-              width: 'min(48%, 420px)',
-              height: 'auto',
-              marginLeft: 'calc(min(48%, 420px) / -2)',
-              marginTop: 'calc(min(48%, 420px) / -2)',
-              opacity: isInView ? 0.36 : 0,
-              transition: 'opacity 0.45s ease 0.25s',
-              pointerEvents: 'none',
-              zIndex: 2,
-              willChange: 'transform',
-            }}
-          >
-            <circle
-              cx="200"
-              cy="200"
-              r="182"
-              fill="none"
-              stroke="#EF4444"
-              strokeWidth="1.4"
-              strokeDasharray="28 14 6 14"
-            />
-            <circle
-              cx="200"
-              cy="200"
-              r="152"
-              fill="none"
-              stroke="#38BDF8"
-              strokeWidth="1.1"
-              strokeDasharray="16 20"
-            />
-            <polygon
-              points="200,26 350,286 50,286"
-              fill="none"
-              stroke="#EF4444"
-              strokeOpacity="0.45"
-              strokeWidth="1"
-            />
-          </svg>
 
-          {/* Rising Nanite Sparks (Pure GPU CSS keyframe animation) */}
-          {isInView &&
-            NANITE_SPARKS.map((spark) => (
-              <span
-                key={spark.id}
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: spark.x,
-                  top: '34%',
-                  width: `${spark.size}px`,
-                  height: `${spark.size}px`,
-                  borderRadius: '50%',
-                  background: spark.side === 'left' ? '#EF4444' : '#38BDF8',
-                  boxShadow:
-                    spark.side === 'left'
-                      ? '0 0 8px #EF4444'
-                      : '0 0 8px #38BDF8',
-                  animation: `ultronSparkRise ${spark.dur} ease-out ${spark.delay} infinite`,
-                  pointerEvents: 'none',
-                  zIndex: 11,
-                  willChange: 'transform, opacity',
-                }}
-              />
-            ))}
 
           {/* Ultron Container: always visible, smoothly settles in -> raises arms -> idle hover */}
           <motion.div
@@ -494,8 +364,7 @@ export const Sponsors: React.FC = () => {
             }}
           >
             <div
-              className={isInView ? 'ultron-idle-float' : undefined}
-              style={{
+                            style={{
                 position: 'relative',
                 width: '100%',
                 height: '100%',
@@ -585,7 +454,7 @@ export const Sponsors: React.FC = () => {
               {/* Pulsing Left & Right Optic Glow Overlays */}
               <div
                 aria-hidden="true"
-                className={isInView ? 'ultron-optic-pulse' : undefined}
+                className="ultron-optic-pulse"
                 style={{
                   position: 'absolute',
                   left: '47.4%',
@@ -603,7 +472,7 @@ export const Sponsors: React.FC = () => {
               />
               <div
                 aria-hidden="true"
-                className={isInView ? 'ultron-optic-pulse' : undefined}
+                className="ultron-optic-pulse"
                 style={{
                   position: 'absolute',
                   left: '52.6%',
@@ -623,7 +492,7 @@ export const Sponsors: React.FC = () => {
               {/* Pulsing Chest/Torso Core Surge Overlay (GPU CSS keyframe) */}
               <div
                 aria-hidden="true"
-                className={isInView ? 'ultron-core-pulse' : undefined}
+                className="ultron-core-pulse"
                 style={{
                   position: 'absolute',
                   left: '50%',
@@ -640,57 +509,6 @@ export const Sponsors: React.FC = () => {
                 }}
               />
 
-              {/* Open Palm Summoning Energy Glows (ignite right when both arms reach top) */}
-              <motion.div
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.3 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
-                transition={
-                  isInView
-                    ? { delay: 1.2, duration: 0.38, ease: [0.22, 1, 0.36, 1] }
-                    : { duration: 0, delay: 0 }
-                }
-                className={isInView ? 'ultron-fist-glow' : undefined}
-                style={{
-                  position: 'absolute',
-                  left: '20.5%',
-                  top: '21%',
-                  width: '12%',
-                  aspectRatio: '1 / 1',
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle, rgba(255, 165, 165, 0.72) 0%, rgba(239, 68, 68, 0.42) 44%, transparent 74%)',
-                  mixBlendMode: 'screen',
-                  pointerEvents: 'none',
-                  zIndex: 7,
-                  willChange: 'transform, opacity',
-                }}
-              />
-              <motion.div
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.3 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
-                transition={
-                  isInView
-                    ? { delay: 1.2, duration: 0.38, ease: [0.22, 1, 0.36, 1] }
-                    : { duration: 0, delay: 0 }
-                }
-                className={isInView ? 'ultron-fist-glow' : undefined}
-                style={{
-                  position: 'absolute',
-                  left: '79.5%',
-                  top: '21%',
-                  width: '12%',
-                  aspectRatio: '1 / 1',
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle, rgba(165, 228, 255, 0.72) 0%, rgba(56, 189, 248, 0.42) 44%, transparent 74%)',
-                  mixBlendMode: 'screen',
-                  pointerEvents: 'none',
-                  zIndex: 7,
-                  willChange: 'transform, opacity',
-                }}
-              />
 
               {/* Subtle Vertical Energy Tether from each Open Palm into the Summoned Sponsor Orb */}
               <motion.div

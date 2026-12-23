@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({
       legalName={`${EVENT_CONFIG.eventName} • ${EVENT_CONFIG.institutionTitle}`}
       year={2026}
       description={`${EVENT_CONFIG.eventTypeTitle} hosted by ${EVENT_CONFIG.department}. Assemble your squad and ship autonomous agentic AI systems in 24 hours.`}
-      status={`Live Sprint • ${EVENT_CONFIG.eventDatesDisplay}`}
+      status={`24 hours • ${EVENT_CONFIG.eventDatesDisplay}`}
       columns={[
         {
           title: 'Navigation',
@@ -54,12 +54,12 @@ export const Footer: React.FC<FooterProps> = ({
             { label: 'Home', href: '#home' },
             { label: 'Event Details', href: '#about' },
             { label: 'Sponsors', href: '#sponsors' },
-            { label: 'Organising Clubs', href: '#organizing-clubs' },
+            { label: 'Associated Clubs', href: '#organizing-clubs' },
             { label: 'Venue Map', href: '#location' },
           ],
         },
         {
-          title: 'Command & Patrons',
+          title: 'Register & Sponsors',
           links: [
             { label: 'Register Squad', href: '#register' },
             { label: 'SRI TECH Solutions', href: '#sponsors' },
@@ -67,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({
           ],
         },
         {
-          title: 'Direct Helplines',
+          title: 'Contact',
           links: EVENT_CONFIG.contacts.map((c) => ({
             label: `${c.name.replace(/^Mr\.\s+/i, '')} (${c.phone})`,
             href: c.telHref,

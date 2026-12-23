@@ -282,7 +282,7 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({ onBackHome }) => {
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="tl-overnight-wrap"
           >
-            <span className="tl-overnight-pill">⚡ OVERNIGHT BUILD ⚡</span>
+            <span className="tl-overnight-pill">OVERNIGHT BUILD</span>
           </motion.div>
 
           <motion.div

@@ -45,13 +45,6 @@ export const LabsPage: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Ambient Marvel Comic Speed Lines (subtle background motion) */}
-      <div className="lm-bg-fx" aria-hidden="true">
-        <span className="lm-streak lm-streak-1" />
-        <span className="lm-streak lm-streak-2" />
-        <span className="lm-streak lm-streak-3" />
-      </div>
-
       <div
         className="container"
         style={{ position: 'relative', zIndex: 2, maxWidth: '800px' }}
@@ -221,7 +214,6 @@ export const LabsPage: React.FC = () => {
           <div className="lm-sheet-inner">
             <div className="lm-sheet-head">
               <span className="lm-sheet-stamp">
-                <span className="lm-pulse-dot" aria-hidden="true" />
                 <span>LABS</span>
               </span>
               <motion.div
@@ -230,11 +222,15 @@ export const LabsPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 20, delay: 0.48 }}
               >
-                <img
-                  src="/assets/avengers-peeking-labs.png"
-                  alt="Spider-Man, Iron Man, Captain America, Hulk, and Thor peeking over the line"
+                <div
                   className="lm-peeking-heroes"
-                />
+                  role="img"
+                  aria-label="Spider-Man, Iron Man, Captain America, Hulk, and Thor peeking over the line"
+                >
+                  {['spiderman', 'ironman', 'cap', 'hulk', 'thor'].map((hero) => (
+                    <img key={hero} src={`/assets/chibi/${hero}.png`} alt="" draggable={false} />
+                  ))}
+                </div>
               </motion.div>
             </div>
 
@@ -299,57 +295,6 @@ export const LabsPage: React.FC = () => {
       </div>
 
       <style>{`
-        .lm-bg-fx {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          overflow: hidden;
-          z-index: 1;
-        }
-        .lm-streak {
-          position: absolute;
-          height: 3px;
-          width: 240px;
-          background: linear-gradient(90deg, transparent, rgba(255, 221, 0, 0.55), transparent);
-          transform: rotate(-18deg);
-          opacity: 0;
-          animation: lmStreak 5.5s linear infinite;
-        }
-        .lm-streak-1 {
-          top: 18%;
-          left: -260px;
-          animation-delay: 0s;
-        }
-        .lm-streak-2 {
-          top: 52%;
-          left: -260px;
-          background: linear-gradient(90deg, transparent, rgba(226, 54, 54, 0.55), transparent);
-          animation-delay: 1.9s;
-          animation-duration: 6.2s;
-        }
-        .lm-streak-3 {
-          top: 78%;
-          left: -260px;
-          background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
-          animation-delay: 3.4s;
-          animation-duration: 5.8s;
-        }
-        @keyframes lmStreak {
-          0% {
-            transform: translateX(0) rotate(-18deg);
-            opacity: 0;
-          }
-          15% {
-            opacity: 0.9;
-          }
-          80% {
-            opacity: 0.6;
-          }
-          100% {
-            transform: translateX(calc(100vw + 520px)) rotate(-18deg);
-            opacity: 0;
-          }
-        }
         .lm-header {
           text-align: center;
           margin-bottom: 1.65rem;
@@ -614,9 +559,17 @@ export const LabsPage: React.FC = () => {
         }
         .lm-peeking-heroes {
           width: 100%;
+          aspect-ratio: 6 / 1;
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          overflow: hidden;
+        }
+        .lm-peeking-heroes img {
+          width: 19%;
           height: auto;
           display: block;
-          transform: translateY(9%);
+          filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
         }
         .lm-sheet-stamp {
           display: inline-flex;
@@ -632,24 +585,6 @@ export const LabsPage: React.FC = () => {
           letter-spacing: 0.12em;
           transform: skewX(-6deg);
           line-height: 1;
-        }
-        .lm-pulse-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #FFDD00;
-          box-shadow: 0 0 8px #FFDD00;
-          animation: lmPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes lmPulse {
-          0%, 100% {
-            transform: scale(1);
-            opacity: 1;
-          }
-          50% {
-            transform: scale(1.38);
-            opacity: 0.55;
-          }
         }
         .lm-grid {
           display: grid;

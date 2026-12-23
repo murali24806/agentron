@@ -159,10 +159,10 @@ export const SpideyWebNotice: React.FC = () => {
         }
       `}</style>
 
-      {/* Descending Upside-Down Spider-Man */}
+      {/* Spider-Man swinging down on his web */}
       <div className="spidey-drop-wrap">
         <div className="spidey-pendulum">
-          {/* Silk Web Strand extending seamlessly from top edge down above title into his hand */}
+          {/* Web strand from the top edge down to the end of his own web line */}
           <svg
             width="10"
             height="720"
@@ -170,8 +170,8 @@ export const SpideyWebNotice: React.FC = () => {
             aria-hidden="true"
             style={{
               position: 'absolute',
-              bottom: 'calc(100% - 2px)',
-              left: '50%',
+              bottom: 'calc(100% - 4px)',
+              left: '5%',
               transform: 'translateX(-50%)',
               pointerEvents: 'none',
               zIndex: 1,
@@ -196,8 +196,8 @@ export const SpideyWebNotice: React.FC = () => {
           </svg>
 
           <img
-            src="/assets/spidey-hanging.png"
-            alt="Spider-Man hanging upside down holding his web and pointing toward the notice"
+            src="/assets/chibi/spiderman.png"
+            alt="Spider-Man swinging on his web beside the notice"
             draggable={false}
             className="spidey-hero-img"
             style={{
@@ -302,7 +302,7 @@ export const SpideyWebNotice: React.FC = () => {
             </div>
 
             <p className="spidey-cloud-text">
-              Problem statements will be announced soon! Keep visiting this site for the problem statements.
+              Problem statements drop here first, closer to the event. Check back soon.
             </p>
           </div>
         </div>

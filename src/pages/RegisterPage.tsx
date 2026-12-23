@@ -193,7 +193,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onBackHome }) => {
             />
 
             <img
-              src="/assets/hulk-register.png"
+              src="/assets/chibi/hulk.png"
               alt="Hulk standing beside the dashboard maintenance card"
               draggable={false}
               style={{

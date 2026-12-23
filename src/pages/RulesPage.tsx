@@ -127,7 +127,7 @@ export const RulesPage: React.FC = () => {
             >
               <div className="rb-portrait-card">
                 <img
-                  src="/assets/thor-chibi-body.png"
+                  src="/assets/chibi/thor.png"
                   alt="Thor"
                   className="rb-portrait-img"
                 />

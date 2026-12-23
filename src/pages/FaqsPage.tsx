@@ -45,13 +45,13 @@ const FAQ_ITEMS: FaqItem[] = [
     id: 'non-stop',
     question: 'Is it really 24 hours non-stop?',
     answer:
-      'Yes! You get 24 continuous hours of building, mentor checkpoints, refreshments, and live jury demos. High-speed Wi-Fi and power strips are provided at your squad station.',
+      'Yes. You get 24 continuous hours of building, mentor checkpoints, refreshments, and live jury demos. High-speed Wi-Fi and power strips are provided at your squad station.',
   },
   {
     id: 'prizes',
     question: 'What can we win?',
     answer:
-      'Top squads win exciting cash prizes, exclusive sponsor perks, official swags, and industry jury recognition. Every team completing the sprint receives an official AGENTRON 2K26 certificate.',
+      'Top squads win cash prizes, sponsor perks, swag and industry jury recognition. Every team completing the sprint receives an official AGENTRON 2K26 certificate.',
   },
   {
     id: 'get-to-venue',
@@ -122,12 +122,12 @@ export const FaqsPage: React.FC<FaqsPageProps> = ({ onBackHome, onOpenRegister }
           <div className="faq-portrait-wrap">
             <div className="faq-portrait-card">
               <img
-                src="/assets/chibi-09-ultron-prime.png"
-                alt="Ultron Prime"
+                src="/assets/chibi/fury.png"
+                alt="Nick Fury"
                 className="faq-portrait-img"
               />
             </div>
-            <span className="faq-nameplate">ULTRON</span>
+            <span className="faq-nameplate">NICK FURY</span>
           </div>
 
           <div className="faq-speech-bubble">
@@ -135,7 +135,7 @@ export const FaqsPage: React.FC<FaqsPageProps> = ({ onBackHome, onOpenRegister }
             <span>
               GOT QUESTIONS? I&apos;VE GOT
               <br />
-              ANSWERS. TAP ONE BELOW!
+              ANSWERS. TAP ONE BELOW
             </span>
           </div>
         </div>

@@ -243,7 +243,7 @@ function createInitialTeams(): Record<string, TeamRecord> {
           role: 'Team Lead · Orchestration',
           isLead: true,
           avengerName: 'Iron Man',
-          avatarSrc: '/assets/chibi-01-ironman.png',
+          avatarSrc: '/assets/chibi/ironman.png',
         },
         {
           id: 'ag101-m2',
@@ -251,7 +251,7 @@ function createInitialTeams(): Record<string, TeamRecord> {
           role: 'AI Tooling & Reasoning',
           isLead: false,
           avengerName: 'Captain America',
-          avatarSrc: '/assets/chibi-02-cap.png',
+          avatarSrc: '/assets/chibi/cap.png',
         },
         {
           id: 'ag101-m3',
@@ -259,15 +259,15 @@ function createInitialTeams(): Record<string, TeamRecord> {
           role: 'Backend & API Agents',
           isLead: false,
           avengerName: 'Spider-Man',
-          avatarSrc: '/assets/chibi-14-spiderman.png',
+          avatarSrc: '/assets/chibi/spiderman.png',
         },
         {
           id: 'ag101-m4',
           name: 'Ananya Rao',
           role: 'Interface & Pitch Design',
           isLead: false,
-          avengerName: 'Vision',
-          avatarSrc: '/assets/vision-agent.png',
+          avengerName: 'Scarlet Witch',
+          avatarSrc: '/assets/chibi/wanda.png',
         },
       ],
       selectedProblemId: null,
@@ -292,7 +292,7 @@ function createInitialTeams(): Record<string, TeamRecord> {
           role: 'Team Lead · Agent Systems',
           isLead: true,
           avengerName: 'Hulk',
-          avatarSrc: '/assets/hulk-register.png',
+          avatarSrc: '/assets/chibi/hulk.png',
         },
         {
           id: 'ag102-m2',
@@ -300,15 +300,15 @@ function createInitialTeams(): Record<string, TeamRecord> {
           role: 'LLM Workflows & Evals',
           isLead: false,
           avengerName: 'Thor',
-          avatarSrc: '/assets/thor-chibi-body.png',
+          avatarSrc: '/assets/chibi/thor.png',
         },
         {
           id: 'ag102-m3',
           name: 'Meera Krishnan',
           role: 'Frontend & Telemetry',
           isLead: false,
-          avengerName: 'Spider-Man',
-          avatarSrc: '/assets/chibi-14-spiderman.png',
+          avengerName: 'Black Widow',
+          avatarSrc: '/assets/chibi/widow.png',
         },
       ],
       selectedProblemId: 'PS-02',
@@ -332,32 +332,32 @@ function createInitialTeams(): Record<string, TeamRecord> {
           name: 'Rohan Verma',
           role: 'Team Lead · Multi-Agent Core',
           isLead: true,
-          avengerName: 'Vision',
-          avatarSrc: '/assets/vision-agent.png',
+          avengerName: 'Doctor Strange',
+          avatarSrc: '/assets/chibi/strange.png',
         },
         {
           id: 'ag103-m2',
           name: 'Tanvi Patel',
           role: 'Memory & Vector Store',
           isLead: false,
-          avengerName: 'Iron Man',
-          avatarSrc: '/assets/chibi-01-ironman.png',
+          avengerName: 'Star-Lord',
+          avatarSrc: '/assets/chibi/starlord.png',
         },
         {
           id: 'ag103-m3',
           name: 'Arjun Menon',
           role: 'Automation Pipelines',
           isLead: false,
-          avengerName: 'Thor',
-          avatarSrc: '/assets/thor-chibi-body.png',
+          avengerName: 'Black Panther',
+          avatarSrc: '/assets/chibi/blackpanther.png',
         },
         {
           id: 'ag103-m4',
           name: 'Ishaan Gupta',
           role: 'Security & Testing',
           isLead: false,
-          avengerName: 'Captain America',
-          avatarSrc: '/assets/chibi-02-cap.png',
+          avengerName: 'Hawkeye',
+          avatarSrc: '/assets/chibi/hawkeye.png',
         },
       ],
       selectedProblemId: null,
@@ -381,16 +381,16 @@ function createInitialTeams(): Record<string, TeamRecord> {
           name: 'Sneha Reddy',
           role: 'Team Lead · Full-Stack AI',
           isLead: true,
-          avengerName: 'Captain America',
-          avatarSrc: '/assets/chibi-02-cap.png',
+          avengerName: 'Captain Marvel',
+          avatarSrc: '/assets/chibi/captainmarvel.png',
         },
         {
           id: 'ag104-m2',
           name: 'Karthikeya Rao',
           role: 'Model Inference & Tools',
           isLead: false,
-          avengerName: 'Hulk',
-          avatarSrc: '/assets/hulk-register.png',
+          avengerName: 'Groot',
+          avatarSrc: '/assets/chibi/groot.png',
         },
       ],
       selectedProblemId: 'PS-04',
@@ -467,7 +467,7 @@ function createInitialQueries(): TeamQueryRecord[] {
       message: 'Can our agent invoke local Python sandboxes during the live 3-minute demo?',
       status: 'Resolved',
       adminReply:
-        'Yes! Local runtimes and container sandboxes are permitted as long as the repo includes a setup README and live demo recording backup.',
+        'Yes. Local runtimes and container sandboxes are permitted as long as the repo includes a setup README and live demo recording backup.',
       createdAt: 'Dec 29, 10:45 AM',
       updatedAt: 'Dec 29, 11:02 AM',
     },
@@ -491,6 +491,8 @@ export function createDefaultCommandCenterState(): CommandCenterState {
   };
 }
 
+const LEGACY_AVATAR_RE = /^\/assets\/(chibi-\d+[^/]*|hulk-register|thor-chibi-body|vision-agent)\.png$/;
+
 function safeParseState(raw: string | null): CommandCenterState {
   const defaults = createDefaultCommandCenterState();
   if (!raw) return defaults;
@@ -507,10 +509,15 @@ function safeParseState(raw: string | null): CommandCenterState {
           ...team,
           members:
             Array.isArray(team.members) && team.members.length >= 2
-              ? team.members.map((m, idx) => ({
-                  ...(base?.members[idx] ?? {}),
-                  ...m,
-                }))
+              ? team.members.map((m, idx) => {
+                  const merged = { ...(base?.members[idx] ?? {}), ...m };
+                  // Older saves point at the retired chibi art; fall back to the current seed avatar.
+                  if (merged.avatarSrc && LEGACY_AVATAR_RE.test(merged.avatarSrc)) {
+                    merged.avatarSrc = base?.members[idx]?.avatarSrc ?? '/assets/chibi/ironman.png';
+                    merged.avengerName = base?.members[idx]?.avengerName ?? merged.avengerName;
+                  }
+                  return merged;
+                })
               : base?.members ?? [],
           pptSubmission: team.pptSubmission ?? base?.pptSubmission ?? createEmptySubmission(),
           driveSubmission: team.driveSubmission ?? base?.driveSubmission ?? createEmptySubmission(),

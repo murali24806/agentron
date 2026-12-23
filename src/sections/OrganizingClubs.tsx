@@ -223,8 +223,8 @@ export const OrganizingClubs: React.FC = () => {
           style={{ textAlign: 'center', marginBottom: '2.5rem' }}
         >
           <ChromeTitleText
-            primary="THE AVENGERS"
-            accent="ALLIANCE"
+            primary="ASSOCIATED"
+            accent="CLUBS"
             as="h2"
             skew
             style={{
@@ -233,23 +233,9 @@ export const OrganizingClubs: React.FC = () => {
             }}
           />
 
-          <div
-            style={{
-              display: 'inline-block',
-              padding: '0.45rem 1.05rem',
-              borderRadius: '999px',
-              background: 'rgba(12, 24, 52, 0.84)',
-              border: '1px solid rgba(125, 211, 252, 0.26)',
-              boxShadow: '0 6px 18px rgba(6, 12, 28, 0.32)',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 'clamp(0.68rem, 2vw, 0.8rem)',
-              fontWeight: 700,
-              letterSpacing: '0.07em',
-              color: '#F8FAFC',
-            }}
-          >
-            THERE ARE <span style={{ color: '#F87171' }}>0 ULTRON BOTS</span> AMONG THESE 7 STONES.
-          </div>
+          <p style={{ margin: 0, color: '#CBD5E1', fontSize: '1rem' }}>
+            The {clubs.length} student clubs at VIIT behind {EVENT_CONFIG.eventName}
+          </p>
         </motion.div>
 
         {/* 4 Top + 3 Bottom Circular Logos Arranged in Two Clean Lines */}
