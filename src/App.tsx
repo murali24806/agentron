@@ -333,6 +333,8 @@ export const App: React.FC = () => {
             <TeamDetailsPage
               team={authenticatedTeam}
               onOpenProfile={() => handleSelectTeamTab('profile')}
+              onOpenSubmissions={() => handleSelectTeamTab('submissions')}
+              onOpenProblems={() => handleSelectTeamTab('problem-statements')}
             />
           ) : teamTab === 'profile' ? (
             <TeamProfilePage team={authenticatedTeam} />
