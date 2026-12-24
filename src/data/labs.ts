@@ -77,11 +77,21 @@ export const LAB_ASSIGNMENTS: LabAssignment[] = [
   {
     id: 'lab-7',
     slotId: 'AG-107',
-    labName: 'AB_02 Lab',
+    labName: 'AB_03 Lab',
     sectorCode: 'SEC-07',
     room: 'AB Block · Ground Floor',
     teamName: 'Pending Admin Sync',
     teamLead: 'To Be Assigned',
     accent: '#38BDF8',
+  },
+  {
+    id: 'lab-8',
+    slotId: 'AG-108',
+    labName: 'AB_04 Lab',
+    sectorCode: 'SEC-08',
+    room: 'AB Block · Ground Floor',
+    teamName: 'Pending Admin Sync',
+    teamLead: 'To Be Assigned',
+    accent: '#22C55E',
   },
 ];
