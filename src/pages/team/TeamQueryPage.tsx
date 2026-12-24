@@ -25,6 +25,7 @@ const STATUS_TONE: Record<QueryStatus, string> = {
 
 export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) => {
   const [category, setCategory] = useState<QueryCategory>('Technical');
+  const [customTopic, setCustomTopic] = useState('');
   const [priority, setPriority] = useState<QueryPriority>('Normal');
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -37,12 +38,19 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     soundEngine.playUiClick();
-    const res = createTeamQuery(team.teamCode, category, priority, message);
+    const trimmedMessage = message.trim();
+    const trimmedTopic = customTopic.trim();
+    const payload =
+      category === 'Others' && trimmedTopic && trimmedMessage
+        ? `[${trimmedTopic}] ${trimmedMessage}`.slice(0, 500)
+        : message;
+    const res = createTeamQuery(team.teamCode, category, priority, payload);
     if (!res.ok) {
       setFeedback({ type: 'err', text: res.error });
       return;
     }
     setMessage('');
+    setCustomTopic('');
     setPriority('Normal');
     setFeedback({ type: 'ok', text: 'Sent to the coordinators. Replies show up on the right.' });
   };
@@ -87,7 +95,11 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
                 id="query-category"
                 className="tp-input"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as QueryCategory)}
+                onChange={(e) => {
+                  const next = e.target.value as QueryCategory;
+                  setCategory(next);
+                  if (next !== 'Others') setCustomTopic('');
+                }}
               >
                 {QUERY_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -96,6 +108,24 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
                 ))}
               </select>
             </div>
+
+            {category === 'Others' && (
+              <div className="tp-field">
+                <div className="tp-field-row">
+                  <label htmlFor="query-custom-topic">Specify topic (optional)</label>
+                  <span className="tp-meta">{customTopic.trim().length}/60</span>
+                </div>
+                <input
+                  id="query-custom-topic"
+                  type="text"
+                  className="tp-input"
+                  maxLength={60}
+                  value={customTopic}
+                  onChange={(e) => setCustomTopic(e.target.value)}
+                  placeholder="e.g. Hardware extension, Swags, Certificates"
+                />
+              </div>
+            )}
 
             <div className="tp-field">
               <span className="tp-field-label" id="query-priority-label">

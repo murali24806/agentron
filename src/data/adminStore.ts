@@ -65,7 +65,8 @@ export type QueryCategory =
   | 'Wi-Fi & Power'
   | 'Mentor Request'
   | 'Rules & Judging'
-  | 'Logistics';
+  | 'Logistics'
+  | 'Others';
 
 export type QueryPriority = 'Normal' | 'High' | 'Urgent';
 export type QueryStatus = 'Open' | 'In Progress' | 'Resolved';
@@ -203,6 +204,7 @@ export const QUERY_CATEGORIES: QueryCategory[] = [
   'Mentor Request',
   'Rules & Judging',
   'Logistics',
+  'Others',
 ];
 
 export const QUERY_PRIORITIES: QueryPriority[] = ['Normal', 'High', 'Urgent'];
