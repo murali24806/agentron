@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
-import { Bell, ChevronRight, Lock, RotateCcw, UserPlus, Zap } from 'lucide-react';
+import { Bell, ChevronRight, Lock, RotateCcw, Sparkles, UserPlus, Zap } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -364,9 +364,34 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                 willChange: 'transform, opacity',
               }}
             >
+              {/* Mjolnir Layer Beating Directly Against the Inner Wall */}
+              <motion.img
+                src="/assets/thor-chibi-hammer.png"
+                alt=""
+                aria-hidden="true"
+                animate={{
+                  rotate: phase === 'windup' ? -78 : phase === 'hit' ? 32 : 0,
+                }}
+                transition={{
+                  duration: phase === 'hit' ? 0.14 : 0.25,
+                  ease: phase === 'hit' ? [0.4, 0, 1, 1] : 'easeOut',
+                }}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  transformOrigin: '67% 62%',
+                  pointerEvents: 'none',
+                  userSelect: 'none',
+                  zIndex: 3,
+                  willChange: 'transform',
+                }}
+              />
 
               <img
-                src="/assets/chibi/thor.png"
+                src="/assets/thor-chibi-body.png"
                 alt="Chibi Thor inside announcements screen breaking the sealed wall"
                 style={{
                   position: 'relative',
@@ -485,6 +510,7 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                       gap: '0.32rem',
                     }}
                   >
+                    <Sparkles size={11} color="#05070B" />
                     {current.meta}
                   </span>
                 </div>

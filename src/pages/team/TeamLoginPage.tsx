@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldAlert, Sparkles } from 'lucide-react';
 import { AgentronLogo } from '../../components/AgentronLogo';
 import { ChromeTitleText } from '../../components/MarvelSectionHeader';
 import { authenticateTeamLead, type TeamRecord } from '../../data/adminStore';
@@ -240,7 +240,7 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
           />
 
           <img
-            src="/assets/chibi/hulk.png"
+            src="/assets/hulk-register.png"
             alt="Hulk standing beside Team Lead Login"
             draggable={false}
             style={{
@@ -290,6 +290,7 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
               marginBottom: '0.9rem',
             }}
           >
+            <Sparkles size={13} />
             <span>AGENTRON 2K26 · TEAM PORTAL</span>
           </div>
 
