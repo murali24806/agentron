@@ -42,11 +42,11 @@ interface FlyerSprite {
 }
 
 const CHARACTERS: readonly CharacterSpriteConfig[] = [
-  { scale: 1.0, src: '/assets/chibi-01-ironman.png' },
-  { scale: 1.0, src: '/assets/chibi-02-cap.png' },
-  { scale: 1.1, src: '/assets/chibi-08-hulk.png' },
-  { scale: 1.0, src: '/assets/chibi-09-ultron-prime.png' },
-  { scale: 1.0, src: '/assets/chibi-14-spiderman.png' },
+  { scale: 1.0, src: '/assets/chibi/ironman.png' },
+  { scale: 1.0, src: '/assets/chibi/cap.png' },
+  { scale: 1.1, src: '/assets/chibi/hulk.png' },
+  { scale: 1.0, src: '/assets/chibi/thor.png' },
+  { scale: 1.0, src: '/assets/chibi/spiderman.png' },
 ];
 
 function createTwilightStars(): TwilightStar[] {
