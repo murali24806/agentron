@@ -24,6 +24,14 @@ All event dates, coordinator contacts, social placeholders, tracks, and schedule
 - **Hackathon Tracks**: `src/data/tracks.ts`
 - **Schedule Milestones**: `src/data/schedule.ts`
 
+## Team dashboard and admin app
+
+The team lead dashboard (`/login`, `/team`) and the organiser app in [`admin/`](admin/) share one Firebase project on the free Spark plan.
+
+- Setup: [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)
+- Admin app, data model and local emulators: [admin/README.md](admin/README.md)
+- Admin commands from the repo root: `npm run admin:dev`, `npm run admin:build`, `npm run admin:test-rules`
+
 ## Run Locally
 
 ```bash
