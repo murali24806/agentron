@@ -40,9 +40,9 @@ export const TeamProfilePage: React.FC<TeamProfilePageProps> = ({ team }) => {
     setIsEditingNames(false);
   };
 
-  const handleSaveNames = () => {
+  const handleSaveNames = async () => {
     soundEngine.playUiClick();
-    const result = updateTeammateNames(team.teamCode, draftNames);
+    const result = await updateTeammateNames(team.teamCode, draftNames);
     if (!result.ok) {
       setEditError(result.error);
       return;

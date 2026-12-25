@@ -42,6 +42,7 @@ export const TeamSubmissionsPage: React.FC<TeamSubmissionsPageProps> = ({ team, 
   const [githubUrl, setGithubUrl] = useState(team.githubSubmission.url);
   const [pptFeedback, setPptFeedback] = useState<Feedback>(null);
   const [finalFeedback, setFinalFeedback] = useState<Feedback>(null);
+  const [saving, setSaving] = useState<'ppt' | 'final' | null>(null);
 
   useEffect(() => {
     setPptUrl(team.pptSubmission.url);
@@ -55,22 +56,24 @@ export const TeamSubmissionsPage: React.FC<TeamSubmissionsPageProps> = ({ team, 
   const finalDone =
     team.driveSubmission.status === 'Submitted' && team.githubSubmission.status === 'Submitted';
 
-  const handlePptSubmit = (e: React.FormEvent) => {
+  const handlePptSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     soundEngine.playUiClick();
     if (!isValidHttpUrl(pptUrl)) {
       setPptFeedback({ type: 'err', text: 'Enter a link that starts with https:// or http://' });
       return;
     }
-    const res = submitTeamPptLink(team.teamCode, pptUrl);
+    setSaving('ppt');
+    const res = await submitTeamPptLink(team.teamCode, pptUrl);
+    setSaving(null);
     if (!res.ok) {
       setPptFeedback({ type: 'err', text: res.error });
       return;
     }
-    setPptFeedback({ type: 'ok', text: 'Deck link saved.' });
+    setPptFeedback({ type: 'ok', text: res.queued ? 'Saved on this device. It will reach the organisers as soon as you are back online.' : 'Deck link saved.' });
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     soundEngine.playUiClick();
     if (!isValidHttpUrl(driveUrl)) {
@@ -81,12 +84,14 @@ export const TeamSubmissionsPage: React.FC<TeamSubmissionsPageProps> = ({ team, 
       setFinalFeedback({ type: 'err', text: 'Enter a GitHub link that starts with https:// or http://' });
       return;
     }
-    const res = submitTeamFinalLinks(team.teamCode, driveUrl, githubUrl);
+    setSaving('final');
+    const res = await submitTeamFinalLinks(team.teamCode, driveUrl, githubUrl);
+    setSaving(null);
     if (!res.ok) {
       setFinalFeedback({ type: 'err', text: res.error });
       return;
     }
-    setFinalFeedback({ type: 'ok', text: 'Drive and GitHub links saved.' });
+    setFinalFeedback({ type: 'ok', text: res.queued ? 'Saved on this device. It will reach the organisers as soon as you are back online.' : 'Drive and GitHub links saved.' });
   };
 
   return (
@@ -149,9 +154,9 @@ export const TeamSubmissionsPage: React.FC<TeamSubmissionsPageProps> = ({ team, 
                 </div>
               )}
               <div>
-                <button type="submit" className="tp-btn is-primary" disabled={pptLocked}>
+                <button type="submit" className="tp-btn is-primary" disabled={pptLocked || saving !== null}>
                   {pptLocked && <Lock size={14} />}
-                  <span>{pptLocked ? 'Locked by the organisers' : pptDone ? 'Update deck link' : 'Submit deck link'}</span>
+                  <span>{pptLocked ? 'Locked by the organisers' : saving === 'ppt' ? 'Saving…' : pptDone ? 'Update deck link' : 'Submit deck link'}</span>
                 </button>
               </div>
             </form>
@@ -216,9 +221,9 @@ export const TeamSubmissionsPage: React.FC<TeamSubmissionsPageProps> = ({ team, 
                 </div>
               )}
               <div>
-                <button type="submit" className="tp-btn is-primary" disabled={finalLocked}>
+                <button type="submit" className="tp-btn is-primary" disabled={finalLocked || saving !== null}>
                   {finalLocked && <Lock size={14} />}
-                  <span>{finalLocked ? 'Locked by the organisers' : finalDone ? 'Update final links' : 'Submit final links'}</span>
+                  <span>{finalLocked ? 'Locked by the organisers' : saving === 'final' ? 'Saving…' : finalDone ? 'Update final links' : 'Submit final links'}</span>
                 </button>
               </div>
             </form>

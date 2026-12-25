@@ -1,8 +1,8 @@
 import React from 'react';
 import { ArrowRight, UserCog } from 'lucide-react';
 import {
-  PROBLEM_STATEMENTS,
   TEAM_TIMELINE_MILESTONES,
+  type ProblemStatement,
   type TeamRecord,
 } from '../../data/adminStore';
 import { soundEngine } from '../../utils/soundEngine';
@@ -12,6 +12,7 @@ interface TeamDetailsPageProps {
   onOpenProfile?: () => void;
   onOpenSubmissions?: () => void;
   onOpenProblems?: () => void;
+  problems: ProblemStatement[];
 }
 
 type Tone = 'positive' | 'accent' | 'neutral';
@@ -21,8 +22,9 @@ export const TeamDetailsPage: React.FC<TeamDetailsPageProps> = ({
   onOpenProfile,
   onOpenSubmissions,
   onOpenProblems,
+  problems,
 }) => {
-  const selectedProblem = PROBLEM_STATEMENTS.find((ps) => ps.id === team.selectedProblemId);
+  const selectedProblem = problems.find((ps) => ps.id === team.selectedProblemId);
   const pptDone = team.pptSubmission.status === 'Submitted';
   const finalDone =
     team.driveSubmission.status === 'Submitted' && team.githubSubmission.status === 'Submitted';

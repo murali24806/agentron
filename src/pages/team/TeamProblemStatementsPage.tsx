@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Lock, ShieldAlert } from 'lucide-react';
 import {
-  PROBLEM_STATEMENTS,
   selectTeamProblemStatement,
   type AdminLocks,
+  type ProblemStatement,
   type TeamRecord,
 } from '../../data/adminStore';
 import { soundEngine } from '../../utils/soundEngine';
@@ -11,23 +11,28 @@ import { soundEngine } from '../../utils/soundEngine';
 interface TeamProblemStatementsPageProps {
   team: TeamRecord;
   locks: AdminLocks;
+  problems: ProblemStatement[];
+  released: boolean;
 }
 
 const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
-export const TeamProblemStatementsPage: React.FC<TeamProblemStatementsPageProps> = ({ team, locks }) => {
+export const TeamProblemStatementsPage: React.FC<TeamProblemStatementsPageProps> = ({ team, locks, problems, released }) => {
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const selectionLocked = Boolean(locks.problemSelectionLocked);
-  const activePs = PROBLEM_STATEMENTS.find((ps) => ps.id === team.selectedProblemId);
+  const [pending, setPending] = useState<string | null>(null);
+  const activePs = problems.find((ps) => ps.id === team.selectedProblemId);
 
-  const handleSelect = (psId: string) => {
+  const handleSelect = async (psId: string) => {
     soundEngine.playUiClick();
-    const res = selectTeamProblemStatement(team.teamCode, psId);
+    setPending(psId);
+    const res = await selectTeamProblemStatement(team.teamCode, psId);
+    setPending(null);
     if (!res.ok) {
       setFeedback({ type: 'err', text: res.error });
       return;
     }
-    const chosen = PROBLEM_STATEMENTS.find((p) => p.id === psId);
+    const chosen = problems.find((p) => p.id === psId);
     setFeedback({ type: 'ok', text: `You picked ${chosen?.code ?? psId}: ${chosen?.title ?? ''}.` });
   };
 
@@ -51,7 +56,7 @@ export const TeamProblemStatementsPage: React.FC<TeamProblemStatementsPageProps>
         <div style={{ minWidth: 0 }}>
           <div className="tp-label">Your pick</div>
           <div className="tp-value">
-            {activePs ? `${activePs.code} · ${activePs.title}` : 'None yet'}
+            {activePs ? `${activePs.code} · ${activePs.title}` : team.selectedProblemId ?? 'None yet'}
           </div>
         </div>
         <span className={`tp-pill ${selectionLocked ? 'is-negative' : 'is-plain'}`}>
@@ -69,8 +74,14 @@ export const TeamProblemStatementsPage: React.FC<TeamProblemStatementsPageProps>
         </div>
       )}
 
+      {!released && (
+        <div className="tp-card tp-pad tp-empty">
+          The problem statements are revealed at the kickoff on Dec 29. They will appear here the moment the organisers release them.
+        </div>
+      )}
+
       <div className="tp-grid-2">
-        {PROBLEM_STATEMENTS.map((ps, index) => {
+        {problems.map((ps, index) => {
           const isSelected = team.selectedProblemId === ps.id;
           return (
             <article
@@ -98,11 +109,13 @@ export const TeamProblemStatementsPage: React.FC<TeamProblemStatementsPageProps>
                   <button
                     type="button"
                     className="tp-btn"
-                    disabled={selectionLocked}
+                    disabled={selectionLocked || pending !== null}
                     onClick={() => handleSelect(ps.id)}
                   >
                     {selectionLocked && <Lock size={14} />}
-                    <span>{selectionLocked ? 'Locked' : activePs ? 'Switch to this' : 'Pick this'}</span>
+                    <span>
+                      {selectionLocked ? 'Locked' : pending === ps.id ? 'Saving…' : activePs ? 'Switch to this' : 'Pick this'}
+                    </span>
                   </button>
                 )}
               </div>

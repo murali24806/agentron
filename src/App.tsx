@@ -110,9 +110,6 @@ function syncBrowserPath(path: string, replace = false) {
 }
 
 export const App: React.FC = () => {
-  const commandState = useCommandCenter();
-  const authenticatedTeam = getAuthenticatedTeam(commandState);
-
   const initialRoute =
     typeof window !== 'undefined'
       ? parseRouteFromPathname(window.location.pathname)
@@ -123,8 +120,14 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [pendingSection, setPendingSection] = useState<string | null>(null);
 
+  // Firebase loads only once someone opens the team login or dashboard.
+  const commandState = useCommandCenter(activeView === 'login' || activeView === 'team');
+  const authenticatedTeam = getAuthenticatedTeam(commandState);
+  const sessionSettling = commandState.status === 'idle' || commandState.status === 'loading';
+
   // Guard /team and /login routes seamlessly whenever session or path changes
   useEffect(() => {
+    if (sessionSettling) return;
     if (activeView === 'team' && !authenticatedTeam) {
       setActiveView('login');
       syncBrowserPath('/login', true);
@@ -145,7 +148,7 @@ export const App: React.FC = () => {
     ) {
       syncBrowserPath('/team/details', true);
     }
-  }, [activeView, authenticatedTeam]);
+  }, [activeView, authenticatedTeam, sessionSettling]);
 
   // Listen to browser Back / Forward buttons
   useEffect(() => {
@@ -204,7 +207,7 @@ export const App: React.FC = () => {
   }, []);
 
   const handleTeamLogout = useCallback(() => {
-    logoutTeamLead();
+    void logoutTeamLead();
     setActiveView('login');
     syncBrowserPath('/login');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -311,7 +314,9 @@ export const App: React.FC = () => {
         />
       </Suspense>
 
-      {activeView === 'login' || (activeView === 'team' && !authenticatedTeam) ? (
+      {activeView === 'team' && !authenticatedTeam && sessionSettling ? (
+        <div className="tp-loading" role="status">Loading your team…</div>
+      ) : activeView === 'login' || (activeView === 'team' && !authenticatedTeam) ? (
         <TeamLoginPage
           onSuccess={() => {
             setTeamTab('details');
@@ -335,6 +340,7 @@ export const App: React.FC = () => {
               onOpenProfile={() => handleSelectTeamTab('profile')}
               onOpenSubmissions={() => handleSelectTeamTab('submissions')}
               onOpenProblems={() => handleSelectTeamTab('problem-statements')}
+              problems={commandState.problemStatements}
             />
           ) : teamTab === 'profile' ? (
             <TeamProfilePage team={authenticatedTeam} />
@@ -344,6 +350,8 @@ export const App: React.FC = () => {
             <TeamProblemStatementsPage
               team={authenticatedTeam}
               locks={commandState.locks}
+              problems={commandState.problemStatements}
+              released={commandState.problemsReleased}
             />
           ) : teamTab === 'submissions' ? (
             <TeamSubmissionsPage

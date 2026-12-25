@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// Agentron 2026 data rules. Shared by the public site (team leads) and the admin app (organisers).
+//
+//   teams/{teamCode}   one doc per team; leads read and update their own, staff manage all
+//   board/live         locks, deadlines, announcements, released problem statements (any signed-in user reads)
+//   secret/problems    problem statements before release (staff only)
+//   queries/{id}       help requests from leads; staff reply
+//   admins/{uid}       organisers; role is "admin" (everything) or "desk" (check-in, teams, queries)
+//
+// Spark plan: there are no Cloud Functions, so every check lives here.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function verified() { return request.auth.token.email_verified == true; }
+
+    function isStaff() { return signedIn() && exists(/databases/$(db)/documents/admins/$(uid())); }
+    function isAdmin() {
+      return isStaff() && get(/databases/$(db)/documents/admins/$(uid())).data.role == 'admin';
+    }
+
+    function board() { return get(/databases/$(db)/documents/board/live).data; }
+
+    // A lead owns a team when the team is not paused and either
+    //  - they signed in with a verified email that matches leadEmail (Google sign-in), or
+    //  - an organiser created a password login for them and stored its uid as leadUid.
+    function ownsTeam(team) {
+      return signedIn() && team.disabled != true && (
+        team.get('leadUid', null) == uid() ||
+        (verified() && team.leadEmail == myEmail())
+      );
+    }
+
+    function validLink(sub) {
+      return sub.keys().hasOnly(['url', 'submittedAt', 'status'])
+        && sub.status == 'Submitted'
+        && sub.submittedAt == request.time
+        && sub.url is string
+        && sub.url.size() <= 500
+        && sub.url.matches('^https?://[^ ]+[.][^ ]+$');
+    }
+
+    function sameMemberShape(next, prev) {
+      return next.size() == prev.size();
+    }
+
+    function leadUpdateAllowed() {
+      let next = request.resource.data;
+      let prev = resource.data;
+      let keys = next.diff(prev).affectedKeys();
+      let live = board();
+      let locks = live.locks;
+      return keys.hasOnly(['members', 'selectedProblemId', 'pptSubmission', 'driveSubmission', 'githubSubmission'])
+        && (!keys.hasAny(['members']) || sameMemberShape(next.members, prev.members))
+        && (!keys.hasAny(['selectedProblemId']) || (
+              locks.problemSelectionLocked != true
+              && live.problemsReleased == true
+              && next.selectedProblemId in live.problemIds))
+        && (!keys.hasAny(['pptSubmission']) || (
+              locks.pptSubmissionLocked != true
+              && locks.submissionsLocked != true
+              && validLink(next.pptSubmission)))
+        && (!keys.hasAny(['driveSubmission', 'githubSubmission']) || (
+              locks.finalSubmissionLocked != true
+              && locks.submissionsLocked != true
+              && validLink(next.driveSubmission)
+              && validLink(next.githubSubmission)));
+    }
+
+    match /teams/{teamCode} {
+      // Leads list with: where leadEmail == <their email> (or leadUid == <their uid>) and disabled == false.
+      allow read: if isStaff() || ownsTeam(resource.data);
+      allow create, delete: if isAdmin();
+      allow update: if isStaff() || (ownsTeam(resource.data) && leadUpdateAllowed());
+    }
+
+    match /board/live {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /secret/{docId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /queries/{queryId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'teamCode', 'teamName', 'leadName', 'authorUid', 'category', 'priority',
+             'message', 'status', 'adminReply', 'createdAt', 'updatedAt'])
+        && request.resource.data.authorUid == uid()
+        && ownsTeam(get(/databases/$(db)/documents/teams/$(request.resource.data.teamCode)).data)
+        && request.resource.data.status == 'Open'
+        && request.resource.data.adminReply == null
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.category in ['Technical', 'Wi-Fi & Power', 'Mentor Request', 'Rules & Judging', 'Logistics', 'Others']
+        && request.resource.data.priority in ['Normal', 'High', 'Urgent']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // Leads list with: where authorUid == <their uid>.
+      allow read: if isStaff() || (signedIn() && resource.data.authorUid == uid());
+      allow update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow read: if (signedIn() && adminUid == uid()) || isStaff();
+      allow write: if isAdmin() && adminUid != uid();
+    }
+  }
+}

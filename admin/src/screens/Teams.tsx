@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useState } from 'react';
+import { deleteTeam, setCheckIn, updateTeam } from '../lib/data';
+import type { BoardDoc, TeamDoc } from '../lib/types';
+import { formatStamp, isEmail } from '../lib/util';
+import { Loading, Toggle, useAction } from '../components/ui';
+
+type Filter = 'all' | 'pending' | 'checked' | 'paused' | 'no-problem';
+
+export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; board: BoardDoc | null; isAdmin: boolean; loading: boolean }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return teams.filter((t) => {
+      if (filter === 'pending' && (t.checkInStatus === 'Checked In' || t.disabled)) return false;
+      if (filter === 'checked' && t.checkInStatus !== 'Checked In') return false;
+      if (filter === 'paused' && !t.disabled) return false;
+      if (filter === 'no-problem' && (t.selectedProblemId || t.disabled)) return false;
+      if (!q) return true;
+      return [t.teamCode, t.teamName, t.leadName, t.leadEmail, t.room, t.desk, ...t.members.map((m) => m.name)]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [teams, search, filter]);
+
+  const team = teams.find((t) => t.teamCode === selected) ?? null;
+  const problemTitle = (id: string | null) => board?.problemStatements.find((p) => p.id === id)?.code ?? id ?? '—';
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Teams</h1>
+          <p className="sub">Click a team to edit its room, desk, members and access.</p>
+        </div>
+      </div>
+      <div className="split">
+        <section className="card">
+          <div className="row" style={{ marginBottom: 12 }}>
+            <input
+              className="input"
+              style={{ flex: '1 1 240px', width: 'auto' }}
+              placeholder="Search code, team, lead, member, room"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search teams"
+            />
+            <select className="input" style={{ width: 'auto' }} value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filter">
+              <option value="all">All teams</option>
+              <option value="pending">Not checked in</option>
+              <option value="checked">Checked in</option>
+              <option value="no-problem">No problem picked</option>
+              <option value="paused">Paused</option>
+            </select>
+          </div>
+          {loading ? (
+            <Loading />
+          ) : rows.length === 0 ? (
+            <div className="empty">{teams.length ? 'No teams match.' : 'No teams yet. Import them from Setup.'}</div>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Team</th>
+                    <th>Room · Desk</th>
+                    <th>Check-in</th>
+                    <th>Problem</th>
+                    <th>Deck</th>
+                    <th>Final</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((t) => (
+                    <tr
+                      key={t.teamCode}
+                      className={`clickable${t.teamCode === selected ? ' selected' : ''}`}
+                      onClick={() => setSelected(t.teamCode)}
+                    >
+                      <td className="mono">{t.teamCode}</td>
+                      <td>
+                        <strong>{t.teamName}</strong>
+                        {t.disabled && <span className="pill bad" style={{ marginLeft: 6 }}>Paused</span>}
+                        <div className="muted" style={{ fontSize: 13 }}>{t.leadName}</div>
+                      </td>
+                      <td>{[t.room, t.desk].filter(Boolean).join(' · ') || <span className="muted">—</span>}</td>
+                      <td>{t.checkInStatus === 'Checked In' ? <span className="pill ok">In</span> : <span className="pill">Pending</span>}</td>
+                      <td className="mono">{problemTitle(t.selectedProblemId)}</td>
+                      <td>{t.pptSubmission?.status === 'Submitted' ? <span className="pill ok">Yes</span> : <span className="muted">—</span>}</td>
+                      <td>{t.githubSubmission?.status === 'Submitted' ? <span className="pill ok">Yes</span> : <span className="muted">—</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        <div className="panel-sticky">
+          {team ? (
+            <TeamPanel key={team.teamCode} team={team} isAdmin={isAdmin} onClose={() => setSelected(null)} />
+          ) : (
+            <section className="card">
+              <p className="muted" style={{ margin: 0 }}>Select a team to see and edit its details.</p>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean; onClose: () => void }) {
+  const { run, busy } = useAction();
+  const [draft, setDraft] = useState(() => toDraft(team));
+  useEffect(() => setDraft(toDraft(team)), [team]);
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(team));
+  const set = (k: keyof ReturnType<typeof toDraft>, v: string) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const save = () => {
+    if (!draft.teamName.trim()) return run(async () => Promise.reject(new Error('Team name is required.')));
+    if (!isEmail(draft.leadEmail)) return run(async () => Promise.reject(new Error('Lead email is not valid.')));
+    const members = team.members.map((m) => ({ ...m, name: (draft.members[m.id] ?? m.name).trim() || m.name }));
+    const lead = members.find((m) => m.isLead);
+    if (lead) lead.name = draft.leadName.trim() || lead.name;
+    return run(
+      () =>
+        updateTeam(team.teamCode, {
+          teamName: draft.teamName.trim(),
+          leadName: draft.leadName.trim(),
+          leadEmail: draft.leadEmail.trim().toLowerCase(),
+          room: draft.room.trim(),
+          desk: draft.desk.trim(),
+          track: draft.track.trim(),
+          notes: draft.notes.trim(),
+          members,
+        }),
+      'Team saved',
+    );
+  };
+
+  return (
+    <section className="card">
+      <div className="spread" style={{ marginBottom: 10 }}>
+        <div>
+          <div className="label">{team.teamCode}</div>
+          <h2 style={{ margin: 0 }}>{team.teamName}</h2>
+        </div>
+        <button className="btn sm ghost" type="button" onClick={onClose} aria-label="Close panel">
+          Close
+        </button>
+      </div>
+
+      <div className="switch">
+        <div>
+          <h3>Checked in</h3>
+          <div className="muted" style={{ fontSize: 13 }}>
+            {team.checkInStatus === 'Checked In' ? `Since ${formatStamp(team.checkedInAt)}` : 'Not yet'}
+          </div>
+        </div>
+        <Toggle
+          tone="go"
+          label="Checked in"
+          checked={team.checkInStatus === 'Checked In'}
+          disabled={busy}
+          onChange={(v) => run(() => setCheckIn(team.teamCode, v), v ? 'Checked in' : 'Check-in undone')}
+        />
+      </div>
+      <div className="switch">
+        <div>
+          <h3>Access paused</h3>
+          <div className="muted" style={{ fontSize: 13 }}>The lead is blocked from the team dashboard.</div>
+        </div>
+        <Toggle
+          label="Access paused"
+          checked={team.disabled}
+          disabled={busy}
+          onChange={(v) => run(() => updateTeam(team.teamCode, { disabled: v }), v ? 'Access paused' : 'Access restored')}
+        />
+      </div>
+
+      <div className="stack" style={{ marginTop: 14 }}>
+        <label className="field">
+          <span>Team name</span>
+          <input className="input" value={draft.teamName} onChange={(e) => set('teamName', e.target.value)} />
+        </label>
+        <div className="grid g2" style={{ gap: 10 }}>
+          <label className="field">
+            <span>Room</span>
+            <input className="input" value={draft.room} onChange={(e) => set('room', e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Desk</span>
+            <input className="input" value={draft.desk} onChange={(e) => set('desk', e.target.value)} />
+          </label>
+        </div>
+        <label className="field">
+          <span>Lead name</span>
+          <input className="input" value={draft.leadName} onChange={(e) => set('leadName', e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Lead email (they sign in with this)</span>
+          <input className="input" type="email" value={draft.leadEmail} onChange={(e) => set('leadEmail', e.target.value)} />
+        </label>
+        <div>
+          <div className="field">
+            <span>Teammates</span>
+          </div>
+          {team.members
+            .filter((m) => !m.isLead)
+            .map((m) => (
+              <input
+                key={m.id}
+                className="input"
+                style={{ marginTop: 6 }}
+                aria-label={`Member ${m.avengerName}`}
+                value={draft.members[m.id] ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, members: { ...d.members, [m.id]: e.target.value } }))}
+              />
+            ))}
+        </div>
+        <label className="field">
+          <span>Track</span>
+          <input className="input" value={draft.track} onChange={(e) => set('track', e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Notes (organisers only)</span>
+          <textarea className="input" value={draft.notes} onChange={(e) => set('notes', e.target.value)} />
+        </label>
+        <div className="row">
+          <button className="btn primary" type="button" disabled={!dirty || busy} onClick={save}>
+            Save changes
+          </button>
+          {dirty && (
+            <button className="btn ghost" type="button" onClick={() => setDraft(toDraft(team))}>
+              Discard
+            </button>
+          )}
+        </div>
+      </div>
+
+      <h2 style={{ marginTop: 22 }}>Links</h2>
+      <dl className="kv">
+        <dt>Deck</dt>
+        <dd>{linkOrDash(team.pptSubmission?.url)}</dd>
+        <dt>Drive</dt>
+        <dd>{linkOrDash(team.driveSubmission?.url)}</dd>
+        <dt>GitHub</dt>
+        <dd>{linkOrDash(team.githubSubmission?.url)}</dd>
+        <dt>Sign-in</dt>
+        <dd>{team.leadUid ? 'Password login set up' : 'Google with lead email'}</dd>
+      </dl>
+
+      {isAdmin && (
+        <button
+          className="btn danger sm"
+          type="button"
+          style={{ marginTop: 18 }}
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Delete ${team.teamCode} · ${team.teamName}? This cannot be undone. Pausing access is usually enough.`)) {
+              run(() => deleteTeam(team.teamCode), 'Team deleted').then((ok) => ok && onClose());
+            }
+          }}
+        >
+          Delete team
+        </button>
+      )}
+    </section>
+  );
+}
+
+function linkOrDash(url?: string) {
+  if (!url || !/^https?:\/\//i.test(url)) return url ? <span className="mono">{url}</span> : <span className="muted">—</span>;
+  return (
+    <a className="link-cell" href={url} target="_blank" rel="noreferrer noopener">
+      {url}
+    </a>
+  );
+}
+
+function toDraft(t: TeamDoc) {
+  return {
+    teamName: t.teamName ?? '',
+    leadName: t.leadName ?? '',
+    leadEmail: t.leadEmail ?? '',
+    room: t.room ?? '',
+    desk: t.desk ?? '',
+    track: t.track ?? '',
+    notes: t.notes ?? '',
+    members: Object.fromEntries(t.members.filter((m) => !m.isLead).map((m) => [m.id, m.name])) as Record<string, string>,
+  };
+}

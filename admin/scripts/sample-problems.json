@@ -1,0 +1,58 @@
+[
+  {
+    "id": "PS-01",
+    "code": "PS-01",
+    "title": "Campus Incident Orchestrator",
+    "description": "Design an autonomous multi-agent triage system that ingests campus lab/hostel alerts, prioritizes urgency, dispatches response teams, and maintains live resolution timelines.",
+    "difficulty": "Intermediate",
+    "deliverables": [
+      "Prototype",
+      "GitHub Repo",
+      "PPT",
+      "3-Minute Demo"
+    ],
+    "accent": "#38BDF8"
+  },
+  {
+    "id": "PS-02",
+    "code": "PS-02",
+    "title": "Self-Healing Code Sentinel",
+    "description": "Build a developer agent pipeline that monitors failing CI/runtime logs, isolates root causes across files, drafts verified patches, and opens pull requests with test proof.",
+    "difficulty": "Advanced",
+    "deliverables": [
+      "Prototype",
+      "GitHub Repo",
+      "PPT",
+      "3-Minute Demo"
+    ],
+    "accent": "#EF4444"
+  },
+  {
+    "id": "PS-03",
+    "code": "PS-03",
+    "title": "Study Mentor Agent",
+    "description": "Create a personalized adaptive learning agent that diagnoses concept gaps, builds daily micro-plans, runs interactive quizzes, and cites verified syllabus sources.",
+    "difficulty": "Beginner-Intermediate",
+    "deliverables": [
+      "Prototype",
+      "GitHub Repo",
+      "PPT",
+      "3-Minute Demo"
+    ],
+    "accent": "#22C55E"
+  },
+  {
+    "id": "PS-04",
+    "code": "PS-04",
+    "title": "Scam Shield Agent",
+    "description": "Architect a real-time digital safety agent that inspects suspicious links, UPI requests, and phishing messages, explains risk signals clearly, and blocks malicious flows.",
+    "difficulty": "Intermediate",
+    "deliverables": [
+      "Prototype",
+      "GitHub Repo",
+      "PPT",
+      "3-Minute Demo"
+    ],
+    "accent": "#FACC15"
+  }
+]

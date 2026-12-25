@@ -29,14 +29,16 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
   const [priority, setPriority] = useState<QueryPriority>('Normal');
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [sending, setSending] = useState(false);
 
   const teamQueries = useMemo(
     () => queries.filter((q) => q.teamCode === team.teamCode),
     [queries, team.teamCode]
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     soundEngine.playUiClick();
     const trimmedMessage = message.trim();
     const trimmedTopic = customTopic.trim();
@@ -44,7 +46,9 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
       category === 'Others' && trimmedTopic && trimmedMessage
         ? `[${trimmedTopic}] ${trimmedMessage}`.slice(0, 500)
         : message;
-    const res = createTeamQuery(team.teamCode, category, priority, payload);
+    setSending(true);
+    const res = await createTeamQuery(team.teamCode, category, priority, payload);
+    setSending(false);
     if (!res.ok) {
       setFeedback({ type: 'err', text: res.error });
       return;
@@ -52,7 +56,10 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
     setMessage('');
     setCustomTopic('');
     setPriority('Normal');
-    setFeedback({ type: 'ok', text: 'Sent to the coordinators. Replies show up on the right.' });
+    setFeedback({
+      type: 'ok',
+      text: res.queued ? 'Saved on this device. It will reach the organisers as soon as you are back online.' : 'Sent to the coordinators. Replies show up on the right.',
+    });
   };
 
   return (
@@ -168,9 +175,9 @@ export const TeamQueryPage: React.FC<TeamQueryPageProps> = ({ team, queries }) =
             </div>
 
             <div>
-              <button type="submit" className="tp-btn is-primary">
+              <button type="submit" className="tp-btn is-primary" disabled={sending}>
                 <Send size={14} />
-                <span>Send query</span>
+                <span>{sending ? 'Sending…' : 'Send query'}</span>
               </button>
             </div>
           </form>

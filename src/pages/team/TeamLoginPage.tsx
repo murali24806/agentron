@@ -3,7 +3,13 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldAlert, Sparkles } from 'lucide-react';
 import { AgentronLogo } from '../../components/AgentronLogo';
 import { ChromeTitleText } from '../../components/MarvelSectionHeader';
-import { authenticateTeamLead, type TeamRecord } from '../../data/adminStore';
+import {
+  authenticateTeamLead,
+  firebaseConfigured,
+  signInTeamLeadWithGoogle,
+  type LoginResult,
+  type TeamRecord,
+} from '../../data/adminStore';
 import { soundEngine } from '../../utils/soundEngine';
 import {
   TEAM_ACCENT_BLUE,
@@ -28,19 +34,34 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'google' | 'password' | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    soundEngine.playUiClick();
-
-    const result = authenticateTeamLead(email, password);
+  const finish = (result: LoginResult) => {
+    setBusy(null);
     if (!result.ok) {
       setErrorMsg(result.error);
       return;
     }
-
     setErrorMsg(null);
     onSuccess(result.team);
+  };
+
+  const handleGoogle = async () => {
+    if (busy) return;
+    soundEngine.playUiClick();
+    setErrorMsg(null);
+    setBusy('google');
+    finish(await signInTeamLeadWithGoogle());
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    soundEngine.playUiClick();
+    setErrorMsg(null);
+    setBusy('password');
+    finish(await authenticateTeamLead(email, password));
   };
 
   return (
@@ -103,6 +124,31 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
           background-color: #EAB308 !important;
           transform: translateY(-1px);
         }
+        .team-login-alt {
+          display: block;
+          width: 100%;
+          margin-top: 0.9rem;
+          padding: 0.4rem;
+          background: none;
+          border: none;
+          color: #7DD3FC;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          font-size: 0.84rem;
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+          cursor: pointer;
+        }
+        .team-login-closed {
+          padding: 0.9rem 1rem;
+          border-radius: 10px;
+          background-color: ${TEAM_INNER_BG};
+          border: 1px solid ${TEAM_CARD_BORDER};
+          color: #E2E8F0;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          font-size: 0.9rem;
+        }
+        .team-login-submit:disabled, .team-back-btn:disabled { opacity: 0.7; }
         .team-back-btn {
           transition: border-color 0.18s ease, background-color 0.18s ease;
         }
@@ -318,7 +364,7 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
               textShadow: 'none',
             }}
           >
-            Sign in with your registered team lead email and access key to manage your squad, problem statement, submissions, and help queries.
+            Sign in with the Google account of the team lead email you registered with. From here you manage your squad, problem statement, submissions and help queries.
           </p>
 
           {errorMsg && (
@@ -344,7 +390,48 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
+          {!firebaseConfigured ? (
+            <div role="status" className="team-login-closed">
+              Team login opens closer to the event. Your registered team lead email will be your login.
+            </div>
+          ) : (
+          <>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            onMouseEnter={() => soundEngine.playUiHover()}
+            className="team-login-submit"
+            disabled={busy !== null}
+            style={{
+              width: '100%',
+              height: '46px',
+              borderRadius: '10px',
+              border: 'none',
+              backgroundColor: TEAM_ACCENT_YELLOW,
+              color: '#09132B',
+              fontFamily: "'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif",
+              fontSize: '0.88rem',
+              fontWeight: 800,
+              letterSpacing: '0.07em',
+              cursor: busy ? 'wait' : 'pointer',
+            }}
+          >
+            {busy === 'google' ? 'Checking your team…' : 'Continue with Google'}
+          </button>
+
+          {!showPasswordForm ? (
+            <button
+              type="button"
+              className="team-login-alt"
+              onClick={() => {
+                soundEngine.playUiClick();
+                setShowPasswordForm(true);
+              }}
+            >
+              No Google account? Use the password from the organisers
+            </button>
+          ) : (
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem', marginTop: '1.25rem' }}>
             <div>
               <label
                 htmlFor="team-lead-email"
@@ -463,15 +550,16 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
             <button
               type="submit"
               onMouseEnter={() => soundEngine.playUiHover()}
-              className="team-login-submit"
+              className="team-back-btn"
+              disabled={busy !== null}
               style={{
                 marginTop: '0.35rem',
                 width: '100%',
                 height: '46px',
                 borderRadius: '10px',
-                border: 'none',
-                backgroundColor: TEAM_ACCENT_YELLOW,
-                color: '#09132B',
+                border: `1px solid ${TEAM_CARD_BORDER}`,
+                backgroundColor: TEAM_INNER_BG,
+                color: '#F8FAFC',
                 fontFamily: "'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif",
                 fontSize: '0.88rem',
                 fontWeight: 800,
@@ -479,9 +567,12 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
                 cursor: 'pointer',
               }}
             >
-              Enter Mission Base
+              {busy === 'password' ? 'Signing in…' : 'Sign in with password'}
             </button>
           </form>
+          )}
+          </>
+          )}
 
           <p
             style={{
@@ -493,7 +584,7 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
               textShadow: 'none',
             }}
           >
-            Team lead credentials only · Need access help? Contact an event coordinator.
+            Team leads only · Wrong email or locked out? Find a coordinator at the help desk.
           </p>
         </div>
         </motion.div>

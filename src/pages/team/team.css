@@ -391,3 +391,16 @@ select.tp-input option { background: var(--tp-card); color: var(--tp-text); }
   .tp-title { font-size: 26px; }
   .tp-card { box-shadow: 4px 4px 0 var(--tp-ink); }
 }
+
+/* Session restore placeholder (Firebase loading) */
+.tp-loading {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: 'Russo One', 'Exo 2', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #facc15;
+}
