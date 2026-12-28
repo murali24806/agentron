@@ -12,6 +12,7 @@ import { TimelinePage } from './pages/TimelinePage';
 import { LabsPage } from './pages/LabsPage';
 import { RulesPage } from './pages/RulesPage';
 import { FaqsPage } from './pages/FaqsPage';
+import { OurTeamPage } from './pages/OurTeamPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { Footer } from './components/Footer';
 import {
@@ -92,6 +93,9 @@ function parseRouteFromPathname(pathname: string): ParsedRoute {
   }
   if (normalized === '/faqs') {
     return { view: 'faqs', teamTab: 'details' };
+  }
+  if (normalized === '/our-team' || normalized === '/teammates') {
+    return { view: 'our-team', teamTab: 'details' };
   }
   if (normalized === '/register') {
     return { view: 'register', teamTab: 'details' };
@@ -242,6 +246,13 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenOurTeam = useCallback(() => {
+    syncBrowserPath('/our-team');
+    setActiveView('our-team');
+    setPendingSection(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     if (activeView !== 'home') return;
 
@@ -374,6 +385,7 @@ export const App: React.FC = () => {
             onOpenTimeline={handleOpenTimeline}
             onOpenLabs={handleOpenLabs}
             onOpenRules={handleOpenRules}
+            onOpenOurTeam={handleOpenOurTeam}
           />
 
           <main style={{ position: 'relative', zIndex: 1 }}>
@@ -385,6 +397,8 @@ export const App: React.FC = () => {
               <LabsPage />
             ) : activeView === 'rules' ? (
               <RulesPage />
+            ) : activeView === 'our-team' ? (
+              <OurTeamPage onBackHome={() => handleNavigateHome('home')} />
             ) : activeView === 'faqs' ? (
               <FaqsPage
                 onBackHome={() => handleNavigateHome('home')}

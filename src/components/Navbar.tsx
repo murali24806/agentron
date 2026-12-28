@@ -11,6 +11,7 @@ export type AppView =
   | 'timeline'
   | 'labs'
   | 'rules'
+  | 'our-team'
   | 'login'
   | 'team';
 
@@ -24,6 +25,7 @@ interface NavbarProps {
   onOpenTimeline: () => void;
   onOpenLabs: () => void;
   onOpenRules: () => void;
+  onOpenOurTeam: () => void;
 }
 
 const HOME_NAV_ITEMS = [
@@ -32,6 +34,7 @@ const HOME_NAV_ITEMS = [
   { id: 'labs', label: 'LABS', num: '03' },
   { id: 'rules', label: 'RULES', num: '04' },
   { id: 'faqs', label: 'FAQS', num: '05' },
+  { id: 'our-team', label: 'OUR TEAM', num: '06' },
 ];
 
 const MENU_PANEL_ID = 'agentron-slide-menu';
@@ -46,6 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenTimeline,
   onOpenLabs,
   onOpenRules,
+  onOpenOurTeam,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -339,6 +343,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
     if (id === 'rules') {
       onOpenRules();
+      return;
+    }
+    if (id === 'our-team') {
+      onOpenOurTeam();
       return;
     }
     onNavigateHome(id);
@@ -637,6 +645,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? activeView === 'labs'
                       : item.id === 'rules'
                       ? activeView === 'rules'
+                      : item.id === 'our-team'
+                      ? activeView === 'our-team'
                       : activeView === 'home';
                   return (
                     <li
