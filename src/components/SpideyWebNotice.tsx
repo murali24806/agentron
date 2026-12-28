@@ -302,7 +302,7 @@ export const SpideyWebNotice: React.FC = () => {
             </div>
 
             <p className="spidey-cloud-text">
-              Problem statements will be announced soon! Keep visiting this site for the problem statements.
+              Tracks are live: Citizen Governance & Revenue, Frontline Public Departments, and an Open Wildcard. Build Telugu + English voice AI!
             </p>
           </div>
         </div>

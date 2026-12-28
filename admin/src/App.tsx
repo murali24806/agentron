@@ -11,19 +11,19 @@ import { CheckIn } from './screens/CheckIn';
 import { Submissions } from './screens/Submissions';
 import { Queries } from './screens/Queries';
 import { Announcements } from './screens/Announcements';
-import { Problems } from './screens/Problems';
+import { Tracks } from './screens/Tracks';
 import { Setup } from './screens/Setup';
 
-type ScreenId = 'overview' | 'teams' | 'checkin' | 'submissions' | 'queries' | 'announcements' | 'problems' | 'setup';
+type ScreenId = 'overview' | 'teams' | 'checkin' | 'tracks' | 'submissions' | 'queries' | 'announcements' | 'setup';
 
 const SCREENS: { id: ScreenId; label: string; adminOnly?: boolean }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'checkin', label: 'Check-in desk' },
   { id: 'teams', label: 'Teams' },
+  { id: 'tracks', label: 'Tracks' },
   { id: 'queries', label: 'Queries' },
-  { id: 'submissions', label: 'Submissions' },
+  { id: 'submissions', label: 'Submission forms' },
   { id: 'announcements', label: 'Announcements', adminOnly: true },
-  { id: 'problems', label: 'Problem statements', adminOnly: true },
   { id: 'setup', label: 'Setup & import', adminOnly: true },
 ];
 
@@ -130,11 +130,11 @@ function Console({ staff }: { staff: StaffDoc }) {
           )}
           {current === 'overview' && <Overview {...common} queries={queries.data} onGo={go} />}
           {current === 'checkin' && <CheckIn teams={teams.data} loading={teams.loading} />}
-          {current === 'teams' && <Teams {...common} loading={teams.loading} />}
+          {current === 'teams' && <Teams teams={teams.data} isAdmin={isAdmin} loading={teams.loading} />}
+          {current === 'tracks' && <Tracks teams={teams.data} board={board.data} />}
           {current === 'queries' && <Queries queries={queries.data} loading={queries.loading} error={queries.error} />}
-          {current === 'submissions' && <Submissions {...common} />}
+          {current === 'submissions' && <Submissions board={board.data} isAdmin={isAdmin} />}
           {current === 'announcements' && <Announcements board={board.data} />}
-          {current === 'problems' && <Problems board={board.data} teams={teams.data} />}
           {current === 'setup' && <Setup board={board.data} teams={teams.data} me={staff} />}
         </main>
       </div>

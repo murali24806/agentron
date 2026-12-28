@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { deleteTeam, setCheckIn, updateTeam } from '../lib/data';
-import type { BoardDoc, TeamDoc } from '../lib/types';
+import { TRACKS, trackTitle, type TeamDoc } from '../lib/types';
 import { formatStamp, isEmail } from '../lib/util';
 import { Loading, Toggle, useAction } from '../components/ui';
 
-type Filter = 'all' | 'pending' | 'checked' | 'paused' | 'no-problem';
+type Filter = 'all' | 'pending' | 'checked' | 'paused' | 'no-track';
 
-export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; board: BoardDoc | null; isAdmin: boolean; loading: boolean }) {
+export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: boolean; loading: boolean }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
@@ -17,7 +17,7 @@ export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; bo
       if (filter === 'pending' && (t.checkInStatus === 'Checked In' || t.disabled)) return false;
       if (filter === 'checked' && t.checkInStatus !== 'Checked In') return false;
       if (filter === 'paused' && !t.disabled) return false;
-      if (filter === 'no-problem' && (t.selectedProblemId || t.disabled)) return false;
+      if (filter === 'no-track' && (trackTitle(t.trackId) || t.disabled)) return false;
       if (!q) return true;
       return [t.teamCode, t.teamName, t.leadName, t.leadEmail, t.room, t.desk, ...t.members.map((m) => m.name)]
         .join(' ')
@@ -27,7 +27,6 @@ export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; bo
   }, [teams, search, filter]);
 
   const team = teams.find((t) => t.teamCode === selected) ?? null;
-  const problemTitle = (id: string | null) => board?.problemStatements.find((p) => p.id === id)?.code ?? id ?? '—';
 
   return (
     <>
@@ -52,7 +51,7 @@ export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; bo
               <option value="all">All teams</option>
               <option value="pending">Not checked in</option>
               <option value="checked">Checked in</option>
-              <option value="no-problem">No problem picked</option>
+              <option value="no-track">No track picked</option>
               <option value="paused">Paused</option>
             </select>
           </div>
@@ -69,9 +68,7 @@ export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; bo
                     <th>Team</th>
                     <th>Room · Desk</th>
                     <th>Check-in</th>
-                    <th>Problem</th>
-                    <th>Deck</th>
-                    <th>Final</th>
+                    <th>Track</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -89,9 +86,7 @@ export function Teams({ teams, board, isAdmin, loading }: { teams: TeamDoc[]; bo
                       </td>
                       <td>{[t.room, t.desk].filter(Boolean).join(' · ') || <span className="muted">—</span>}</td>
                       <td>{t.checkInStatus === 'Checked In' ? <span className="pill ok">In</span> : <span className="pill">Pending</span>}</td>
-                      <td className="mono">{problemTitle(t.selectedProblemId)}</td>
-                      <td>{t.pptSubmission?.status === 'Submitted' ? <span className="pill ok">Yes</span> : <span className="muted">—</span>}</td>
-                      <td>{t.githubSubmission?.status === 'Submitted' ? <span className="pill ok">Yes</span> : <span className="muted">—</span>}</td>
+                      <td>{trackTitle(t.trackId) || <span className="muted">—</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -135,7 +130,7 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
           leadEmail: draft.leadEmail.trim().toLowerCase(),
           room: draft.room.trim(),
           desk: draft.desk.trim(),
-          track: draft.track.trim(),
+          trackId: draft.trackId || null,
           notes: draft.notes.trim(),
           members,
         }),
@@ -224,8 +219,13 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
             ))}
         </div>
         <label className="field">
-          <span>Track</span>
-          <input className="input" value={draft.track} onChange={(e) => set('track', e.target.value)} />
+          <span>Track (the lead normally picks this)</span>
+          <select className="input" value={draft.trackId} onChange={(e) => set('trackId', e.target.value)}>
+            <option value="">Not picked</option>
+            {TRACKS.map((t) => (
+              <option key={t.id} value={t.id}>{t.code} · {t.title}</option>
+            ))}
+          </select>
         </label>
         <label className="field">
           <span>Notes (organisers only)</span>
@@ -243,14 +243,8 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
         </div>
       </div>
 
-      <h2 style={{ marginTop: 22 }}>Links</h2>
+      <h2 style={{ marginTop: 22 }}>Access</h2>
       <dl className="kv">
-        <dt>Deck</dt>
-        <dd>{linkOrDash(team.pptSubmission?.url)}</dd>
-        <dt>Drive</dt>
-        <dd>{linkOrDash(team.driveSubmission?.url)}</dd>
-        <dt>GitHub</dt>
-        <dd>{linkOrDash(team.githubSubmission?.url)}</dd>
         <dt>Sign-in</dt>
         <dd>{team.leadUid ? 'Password login set up' : 'Google with lead email'}</dd>
       </dl>
@@ -274,15 +268,6 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
   );
 }
 
-function linkOrDash(url?: string) {
-  if (!url || !/^https?:\/\//i.test(url)) return url ? <span className="mono">{url}</span> : <span className="muted">—</span>;
-  return (
-    <a className="link-cell" href={url} target="_blank" rel="noreferrer noopener">
-      {url}
-    </a>
-  );
-}
-
 function toDraft(t: TeamDoc) {
   return {
     teamName: t.teamName ?? '',
@@ -290,7 +275,7 @@ function toDraft(t: TeamDoc) {
     leadEmail: t.leadEmail ?? '',
     room: t.room ?? '',
     desk: t.desk ?? '',
-    track: t.track ?? '',
+    trackId: trackTitle(t.trackId) ? (t.trackId as string) : '',
     notes: t.notes ?? '',
     members: Object.fromEntries(t.members.filter((m) => !m.isLead).map((m) => [m.id, m.name])) as Record<string, string>,
   };

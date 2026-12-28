@@ -1,18 +1,14 @@
 import React from 'react';
 import { ArrowRight, UserCog } from 'lucide-react';
-import {
-  TEAM_TIMELINE_MILESTONES,
-  type ProblemStatement,
-  type TeamRecord,
-} from '../../data/adminStore';
+import { TEAM_TIMELINE_MILESTONES, type TeamRecord } from '../../data/adminStore';
+import { trackById } from '../../data/tracks';
 import { soundEngine } from '../../utils/soundEngine';
 
 interface TeamDetailsPageProps {
   team: TeamRecord;
   onOpenProfile?: () => void;
   onOpenSubmissions?: () => void;
-  onOpenProblems?: () => void;
-  problems: ProblemStatement[];
+  onOpenTracks?: () => void;
 }
 
 type Tone = 'positive' | 'accent' | 'neutral';
@@ -21,13 +17,9 @@ export const TeamDetailsPage: React.FC<TeamDetailsPageProps> = ({
   team,
   onOpenProfile,
   onOpenSubmissions,
-  onOpenProblems,
-  problems,
+  onOpenTracks,
 }) => {
-  const selectedProblem = problems.find((ps) => ps.id === team.selectedProblemId);
-  const pptDone = team.pptSubmission.status === 'Submitted';
-  const finalDone =
-    team.driveSubmission.status === 'Submitted' && team.githubSubmission.status === 'Submitted';
+  const track = trackById(team.trackId);
   const checkedIn = team.checkInStatus === 'Checked In';
 
   const checklist: Array<{
@@ -44,30 +36,30 @@ export const TeamDetailsPage: React.FC<TeamDetailsPageProps> = ({
       tone: checkedIn ? 'positive' : 'neutral',
     },
     {
-      label: 'Pick a problem statement',
-      detail: selectedProblem ? `${selectedProblem.code} · ${selectedProblem.title}` : 'One per team.',
-      status: selectedProblem ? 'Done' : 'To do',
-      tone: selectedProblem ? 'positive' : 'accent',
-      action: selectedProblem ? undefined : { label: 'Choose', onClick: onOpenProblems },
+      label: 'Pick a track',
+      detail: track ? `${track.code} · ${track.title}` : 'One per team.',
+      status: track ? 'Done' : 'To do',
+      tone: track ? 'positive' : 'accent',
+      action: track ? undefined : { label: 'Choose', onClick: onOpenTracks },
     },
     {
-      label: 'Round 1 deck',
-      detail: 'Due Dec 29, 6:00 PM',
-      status: pptDone ? 'Submitted' : 'To do',
-      tone: pptDone ? 'positive' : 'accent',
-      action: pptDone ? undefined : { label: 'Submit', onClick: onOpenSubmissions },
+      label: 'Round 1 · Idea deck',
+      detail: 'Submission form · due Dec 29, 6:00 PM',
+      status: 'Form',
+      tone: 'neutral',
+      action: { label: 'Open', onClick: onOpenSubmissions },
     },
     {
-      label: 'Final Drive and GitHub links',
-      detail: 'Due Dec 30, 5:00 AM',
-      status: finalDone ? 'Submitted' : 'To do',
-      tone: finalDone ? 'positive' : pptDone ? 'accent' : 'neutral',
-      action: finalDone || !pptDone ? undefined : { label: 'Submit', onClick: onOpenSubmissions },
+      label: 'Round 2 · Final prototype',
+      detail: 'Submission form · due Dec 30, 5:00 AM',
+      status: 'Form',
+      tone: 'neutral',
+      action: { label: 'Open', onClick: onOpenSubmissions },
     },
   ];
 
   const facts = [
-    { label: 'Track', value: team.track },
+    { label: 'Track', value: track ? track.title : 'Not picked yet' },
     { label: 'Room', value: team.room },
     { label: 'Desk', value: team.desk },
     { label: 'Members', value: `${team.members.length} of 4` },

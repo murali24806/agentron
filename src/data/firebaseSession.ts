@@ -22,15 +22,9 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { getFirebase } from './firebaseApp';
-import type {
-  AdminLocks,
-  CommandCenterState,
-  ProblemStatement,
-  StoreAnnouncement,
-  SubmissionEntry,
-  TeamQueryRecord,
-  TeamRecord,
-} from './adminStore';
+import { DEFAULT_DEADLINES, DEFAULT_FORMS, isValidHttpUrl } from './adminStore';
+import type { AdminLocks, CommandCenterState, StoreAnnouncement, TeamQueryRecord, TeamRecord } from './adminStore';
+import { trackById } from './tracks';
 
 type Patch = (patch: Partial<CommandCenterState>) => void;
 
@@ -46,32 +40,23 @@ function stamp(ts: Timestamp | null | undefined): string {
   return ts && typeof ts.toDate === 'function' ? STAMP.format(ts.toDate()) : '';
 }
 
-function toSubmission(raw: DocumentData | undefined): SubmissionEntry {
-  if (!raw || raw.status !== 'Submitted') return { url: raw?.url ?? '', submittedAt: null, status: 'Not Submitted' };
-  return { url: raw.url ?? '', submittedAt: stamp(raw.submittedAt) || 'just now', status: 'Submitted' };
-}
-
 function toTeam(raw: DocumentData): TeamRecord {
   return {
     teamCode: raw.teamCode,
     teamName: raw.teamName ?? '',
     leadName: raw.leadName ?? '',
     leadEmail: raw.leadEmail ?? '',
-    track: raw.track ?? 'Agentic AI',
+    trackId: trackById(raw.trackId) ? raw.trackId : null,
     room: raw.room || 'Assigned at check-in',
     desk: raw.desk || '—',
     checkInStatus: raw.checkInStatus === 'Checked In' ? 'Checked In' : 'Pending',
     disabled: raw.disabled === true,
     members: Array.isArray(raw.members) ? raw.members : [],
-    selectedProblemId: raw.selectedProblemId ?? null,
-    pptSubmission: toSubmission(raw.pptSubmission),
-    driveSubmission: toSubmission(raw.driveSubmission),
-    githubSubmission: toSubmission(raw.githubSubmission),
   };
 }
 
 const DEFAULT_LOCKS: AdminLocks = {
-  problemSelectionLocked: false,
+  trackSelectionLocked: false,
   pptSubmissionLocked: false,
   finalSubmissionLocked: false,
   submissionsLocked: false,
@@ -138,10 +123,12 @@ export function start(patch: Patch) {
             announcements: Array.isArray(raw.announcements)
               ? (raw.announcements as StoreAnnouncement[]).filter((a) => a.published !== false)
               : [],
-            problemStatements: raw.problemsReleased === true && Array.isArray(raw.problemStatements)
-              ? (raw.problemStatements as ProblemStatement[])
-              : [],
-            problemsReleased: raw.problemsReleased === true,
+            // Only ever open web links, whatever ends up in the board doc; fall back to the default forms.
+            forms: {
+              ppt: isValidHttpUrl(raw.forms?.ppt ?? '') ? raw.forms.ppt.trim() : DEFAULT_FORMS.ppt,
+              final: isValidHttpUrl(raw.forms?.final ?? '') ? raw.forms.final.trim() : DEFAULT_FORMS.final,
+            },
+            deadlines: { ...DEFAULT_DEADLINES, ...(raw.deadlines ?? {}) },
           });
           settle(latestTeam);
         },
@@ -212,10 +199,6 @@ async function commit(write: Promise<unknown>): Promise<'saved' | 'queued'> {
 
 export async function updateTeam(teamCode: string, fields: Record<string, unknown>) {
   return commit(updateDoc(doc(getFirebase().db, 'teams', teamCode), fields));
-}
-
-export function linkPayload(url: string) {
-  return { url, submittedAt: serverTimestamp(), status: 'Submitted' };
 }
 
 export async function addQuery(fields: Omit<TeamQueryRecord, 'id' | 'createdAt' | 'updatedAt' | 'adminReply' | 'status'>) {

@@ -17,7 +17,7 @@ import './team.css';
 export type TeamTabId =
   | 'details'
   | 'announcements'
-  | 'problem-statements'
+  | 'tracks'
   | 'submissions'
   | 'query'
   | 'profile';
@@ -30,7 +30,7 @@ export const TEAM_TABS: Array<{
 }> = [
   { id: 'details', label: 'Team details', path: '/team/details', icon: Users },
   { id: 'announcements', label: 'Announcements', path: '/team/announcements', icon: Megaphone },
-  { id: 'problem-statements', label: 'Problem statements', path: '/team/problem-statements', icon: Target },
+  { id: 'tracks', label: 'Tracks', path: '/team/tracks', icon: Target },
   { id: 'submissions', label: 'Submissions', path: '/team/submissions', icon: UploadCloud },
   { id: 'query', label: 'Raise a query', path: '/team/query', icon: MessageSquarePlus },
   { id: 'profile', label: 'Profile', path: '/team/profile', icon: UserCog },

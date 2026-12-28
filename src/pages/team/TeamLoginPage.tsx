@@ -364,7 +364,7 @@ export const TeamLoginPage: React.FC<TeamLoginPageProps> = ({
               textShadow: 'none',
             }}
           >
-            Sign in with the Google account of the team lead email you registered with. From here you manage your squad, problem statement, submissions and help queries.
+            Sign in with the Google account of the team lead email you registered with. From here you manage your squad, your track, the submission forms and help queries.
           </p>
 
           {errorMsg && (

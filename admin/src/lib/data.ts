@@ -18,11 +18,11 @@ import {
 import { getFirebase } from './firebase';
 import {
   DEFAULT_DEADLINES,
+  DEFAULT_FORMS,
   DEFAULT_LOCKS,
   type Announcement,
   type BoardDoc,
   type Locks,
-  type ProblemStatement,
   type QueryDoc,
   type QueryStatus,
   type StaffDoc,
@@ -96,19 +96,6 @@ export function useBoard(): Loadable<BoardDoc | null> {
   );
 }
 
-export function useDraftProblems(): Loadable<ProblemStatement[]> {
-  return useLive<ProblemStatement[]>(
-    (set, fail) =>
-      onSnapshot(
-        doc(getFirebase().db, 'secret', 'problems'),
-        (snap) => set(snap.exists() ? ((snap.data().items as ProblemStatement[]) ?? []) : []),
-        fail,
-      ),
-    [],
-    [],
-  );
-}
-
 export function useQueries(): Loadable<QueryDoc[]> {
   return useLive<QueryDoc[]>(
     (set, fail) =>
@@ -145,9 +132,7 @@ function normaliseBoard(raw: DocumentData): BoardDoc {
     locks: { ...DEFAULT_LOCKS, ...(raw.locks ?? {}) },
     deadlines: { ...DEFAULT_DEADLINES, ...(raw.deadlines ?? {}) },
     announcements: Array.isArray(raw.announcements) ? raw.announcements : [],
-    problemStatements: Array.isArray(raw.problemStatements) ? raw.problemStatements : [],
-    problemIds: Array.isArray(raw.problemIds) ? raw.problemIds : [],
-    problemsReleased: raw.problemsReleased === true,
+    forms: { ppt: raw.forms?.ppt || DEFAULT_FORMS.ppt, final: raw.forms?.final || DEFAULT_FORMS.final },
   };
 }
 
@@ -163,9 +148,7 @@ export async function initialiseBoard(): Promise<'created' | 'exists'> {
     locks: DEFAULT_LOCKS,
     deadlines: DEFAULT_DEADLINES,
     announcements: [],
-    problemStatements: [],
-    problemIds: [],
-    problemsReleased: false,
+    forms: DEFAULT_FORMS,
     updatedAt: serverTimestamp(),
   };
   await setDoc(boardRef(), fresh);
@@ -186,26 +169,8 @@ export function saveAnnouncements(announcements: Announcement[]) {
   return updateDoc(boardRef(), { announcements, updatedAt: serverTimestamp() });
 }
 
-export function saveDraftProblems(items: ProblemStatement[]) {
-  return setDoc(doc(db(), 'secret', 'problems'), { items, updatedAt: serverTimestamp() });
-}
-
-export function releaseProblems(items: ProblemStatement[]) {
-  return updateDoc(boardRef(), {
-    problemStatements: items,
-    problemIds: items.map((p) => p.id),
-    problemsReleased: true,
-    updatedAt: serverTimestamp(),
-  });
-}
-
-export function withdrawProblems() {
-  return updateDoc(boardRef(), {
-    problemStatements: [],
-    problemIds: [],
-    problemsReleased: false,
-    updatedAt: serverTimestamp(),
-  });
+export function updateForms(forms: BoardDoc['forms']) {
+  return updateDoc(boardRef(), { forms, updatedAt: serverTimestamp() });
 }
 
 export function updateTeam(teamCode: string, patch: Partial<TeamDoc>) {
@@ -245,11 +210,10 @@ export function removeStaff(uid: string) {
 }
 
 export async function exportBackup(): Promise<string> {
-  const [teams, queries, board, secret] = await Promise.all([
+  const [teams, queries, board] = await Promise.all([
     getDocs(collection(db(), 'teams')),
     getDocs(collection(db(), 'queries')),
     getDoc(boardRef()),
-    getDoc(doc(db(), 'secret', 'problems')),
   ]);
   const plain = (v: unknown): unknown =>
     JSON.parse(
@@ -263,7 +227,6 @@ export async function exportBackup(): Promise<string> {
     {
       exportedAt: new Date().toISOString(),
       board: plain(board.data() ?? null),
-      draftProblems: plain(secret.data() ?? null),
       teams: teams.docs.map((d) => plain(d.data())),
       queries: queries.docs.map((d) => plain({ id: d.id, ...d.data() })),
     },

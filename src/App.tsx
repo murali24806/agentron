@@ -24,7 +24,7 @@ import { TeamLayout, type TeamTabId } from './pages/team/TeamLayout';
 import { TeamDetailsPage } from './pages/team/TeamDetailsPage';
 import { TeamProfilePage } from './pages/team/TeamProfilePage';
 import { TeamAnnouncementsPage } from './pages/team/TeamAnnouncementsPage';
-import { TeamProblemStatementsPage } from './pages/team/TeamProblemStatementsPage';
+import { TeamTracksPage } from './pages/team/TeamTracksPage';
 import { TeamSubmissionsPage } from './pages/team/TeamSubmissionsPage';
 import { TeamQueryPage } from './pages/team/TeamQueryPage';
 
@@ -45,7 +45,7 @@ const SECTION_ORDER = [
 const TEAM_TAB_PATHS: Record<TeamTabId, string> = {
   details: '/team/details',
   announcements: '/team/announcements',
-  'problem-statements': '/team/problem-statements',
+  tracks: '/team/tracks',
   submissions: '/team/submissions',
   query: '/team/query',
   profile: '/team/profile',
@@ -68,8 +68,9 @@ function parseRouteFromPathname(pathname: string): ParsedRoute {
   if (normalized === '/team/announcements') {
     return { view: 'team', teamTab: 'announcements' };
   }
-  if (normalized === '/team/problem-statements') {
-    return { view: 'team', teamTab: 'problem-statements' };
+  // Old bookmarks from when the event had problem statements land on the tracks page.
+  if (normalized === '/team/tracks' || normalized === '/team/problem-statements') {
+    return { view: 'team', teamTab: 'tracks' };
   }
   if (normalized === '/team/submissions') {
     return { view: 'team', teamTab: 'submissions' };
@@ -339,24 +340,20 @@ export const App: React.FC = () => {
               team={authenticatedTeam}
               onOpenProfile={() => handleSelectTeamTab('profile')}
               onOpenSubmissions={() => handleSelectTeamTab('submissions')}
-              onOpenProblems={() => handleSelectTeamTab('problem-statements')}
-              problems={commandState.problemStatements}
+              onOpenTracks={() => handleSelectTeamTab('tracks')}
             />
           ) : teamTab === 'profile' ? (
             <TeamProfilePage team={authenticatedTeam} />
           ) : teamTab === 'announcements' ? (
             <TeamAnnouncementsPage announcements={commandState.announcements} />
-          ) : teamTab === 'problem-statements' ? (
-            <TeamProblemStatementsPage
-              team={authenticatedTeam}
-              locks={commandState.locks}
-              problems={commandState.problemStatements}
-              released={commandState.problemsReleased}
-            />
+          ) : teamTab === 'tracks' ? (
+            <TeamTracksPage team={authenticatedTeam} locks={commandState.locks} />
           ) : teamTab === 'submissions' ? (
             <TeamSubmissionsPage
               team={authenticatedTeam}
               locks={commandState.locks}
+              forms={commandState.forms}
+              deadlines={commandState.deadlines}
             />
           ) : (
             <TeamQueryPage

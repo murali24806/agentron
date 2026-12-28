@@ -10,22 +10,21 @@ Runs on the free Spark plan. There are no Cloud Functions, so all access control
 
 | Screen | Who | What |
 | --- | --- | --- |
-| Overview | all | Live counts, the four submission locks, deadlines |
+| Overview | all | Live counts, the track and form locks, deadlines |
 | Check-in desk | all | Search a team or person, then check them in with one click |
-| Teams | all | Edit room, desk, names and lead email; pause access; see links |
+| Teams | all | Edit room, desk, names, lead email and track; pause access |
+| Tracks | all | Teams per track, who has not picked yet; CSV export |
 | Queries | all | Help requests, sorted by urgency; reply and resolve |
-| Submissions | all | Deck, Drive and GitHub links with late flags; CSV export for judges |
+| Submission forms | all (admins edit) | The Round 1 and Round 2 form links teams see (defaults built in), plus a cutoff checklist |
 | Announcements | admin | Post, pin, hide and edit posts on every team's dashboard |
-| Problem statements | admin | Draft privately, then release to teams |
 | Setup & import | admin | Create the live board, set deadlines, import the Google Form CSV, create password logins for leads, manage organisers, download a backup |
 
 ## Data
 
 | Path | Contents |
 | --- | --- |
-| `teams/{teamCode}` | One doc per team. Leads update only members' names, their problem pick and their links. Submission times come from the server. |
-| `board/live` | Locks, deadlines, announcements and released problem statements. Any signed-in user can read it. |
-| `secret/problems` | Draft problem statements. Organisers only. |
+| `teams/{teamCode}` | One doc per team. Leads update only members' names and their track (`trackId`, one of three fixed ids). |
+| `board/live` | Locks, deadlines, announcements and the submission form links. Any signed-in user can read it. |
 | `queries/{id}` | Help requests. A lead creates and reads their own; staff reply. |
 | `admins/{uid}` | Organisers. `role` is `admin` (everything) or `desk` (check-in, teams, queries). |
 
@@ -55,7 +54,7 @@ npm run test:rules           # starts a Firestore emulator and runs the rules te
 ## Spark limits to keep in mind
 
 - **Quotas:** 50k document reads and 20k writes a day. They reset at midnight Pacific, which is 1:30 PM IST. Live listeners only re-read the documents that changed, and both apps use the offline cache.
-- **No file uploads:** Cloud Storage needs the Blaze plan, so submissions are links (Slides, Drive, GitHub).
+- **No file uploads:** Cloud Storage needs the Blaze plan, so teams submit through the Round 1 and Round 2 forms instead.
 - **Account creation:** about 100 new accounts per hour from one IP. This only matters if you create many password logins at once.
 
 ## Deploy

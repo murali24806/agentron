@@ -122,17 +122,17 @@ Add every other organiser from **Setup & import → Organisers**:
 The real project must start empty. Here is what to check.
 
 - **Never run `npm run seed` against the real project.** It only writes demo teams to the local emulators (it connects to `127.0.0.1`), but the rule is simple: the seed is for local testing only.
-- **The site has no built-in teams any more.** The old hardcoded lead passwords and the AG-101…104 demo teams were removed when the dashboard moved to Firebase. Announcements and problem statements now come only from the live board.
+- **The site has no built-in teams any more.** The old hardcoded lead passwords and the AG-101…104 demo teams were removed when the dashboard moved to Firebase. Announcements and the submission form links now come only from the live board. The three tracks are fixed in the code.
 - **Old browser data is ignored.** Anyone who used the old dashboard has a leftover `agentron_command_center_v2` entry in localStorage. Nothing reads it.
 - In the admin app, open **Setup & import** and click **Create live board**. This writes `board/live` with:
   - every lock open
-  - the default deadlines (Round 1 deck: Dec 29, 6:00 PM IST; final links: Dec 30, 5:00 AM IST)
+  - the default deadlines (Round 1 deck: Dec 29, 6:00 PM IST; final prototype: Dec 30, 5:00 AM IST)
   - no announcements
-  - no problem statements
+  - no form links (teams see "Opens soon" until you add them)
 - Check **Firestore → Data**. It should hold only:
   - `admins`: the organisers you added
   - `board/live`: as above
-  - no `teams`, `queries` or `secret` collections yet
+  - no `teams` or `queries` collections yet
 - If you tested anything against the real project, delete those test documents before handing over.
 
 Then hand over for the team import (next section).
@@ -152,7 +152,7 @@ The sheet needs one row per team, with these columns. Any header names work, bec
 
 1. In Excel, go to **File → Save As → CSV UTF-8 (Comma delimited)**. In Google Sheets, use **File → Download → CSV**.
 2. Choose the file. The app guesses the columns; check the three dropdowns and tick the member columns.
-3. Leave the code prefix `AG-` and first number `101` unless you want something else.
+3. If the sheet has a **Team code** column (for example `AG001`), pick it so the codes match the printed bench labels. Otherwise the app numbers teams `AG001`, `AG002` … in sheet order, the same as the label generator.
 4. Read the preview. Rows are skipped, with the reason shown, when:
    - the email is malformed
    - the email appears twice in the file
@@ -167,17 +167,18 @@ For a lead with no Google account, open **Setup → Password login for a lead**,
 
 1. **Lead login:** sign in on the site's `/login` with a lead's Google account from the sheet. You should land on that team's dashboard.
 2. **Wrong email:** sign in with a Google account that is not in the sheet. You should see "No team is registered with …" and be signed out.
-3. **Submission:** submit a test deck link from the lead's dashboard. It appears under **Submissions** in the admin app within seconds. Afterwards, either have the lead submit their real link over it, or reset `pptSubmission` on that team's document in the Firestore console.
+3. **Track and forms:** pick a track on the lead's **Tracks** page; it shows under **Tracks** in the admin app within seconds. Then check the lead's **Submissions** page shows the Round 1 and Round 2 forms, each with an **Open the form** button and its QR code. The two forms are built in as defaults; replace them under **Submission forms** only if they change.
 4. **Query:** raise a query, reply from **Queries**, and confirm the reply appears on the team's page.
-5. **Lock:** flip the **Round 1 deck** lock on **Overview**. The lead's submit button changes to "Locked by the organisers". Flip it back.
+5. **Lock:** flip the **Round 1 deck form** lock on **Overview**. The lead's deck button changes to "Closed by the organisers". Flip it back.
 
 ## On the event days
 
-- **Locks are manual.** Flip them at each cutoff from **Overview**.
-- **Problem statements:** at kickoff, write them under **Problem statements**, click **Save drafts**, then **Release to teams**.
+- **Locks are manual.** Flip them at each cutoff from **Overview**. A form lock only hides the link and QR on the dashboard, so also close the form itself at the same time.
+- **Tracks:** teams pick one of the three tracks themselves. Lock **Track selection** when picks should be final; the **Tracks** screen lists who has not picked yet.
+- **Submission forms:** the Round 1 and Round 2 forms (QR images in `public/assets/submissions/`) should ask for the team code, so the judges can match each entry.
 - **Backups:** download one from **Setup → Backup** before each cutoff.
 - **Free quota:** 50k reads and 20k writes a day, resetting at 1:30 PM IST. That is plenty for a few hundred teams. You can check usage under **Firestore → Usage**.
-- **No file uploads.** File storage needs the paid plan, so teams submit Slides, Drive and GitHub links.
+- **No file uploads on the site.** Teams submit through the Round 1 and Round 2 forms, so any file upload happens there.
 
 ## Troubleshooting
 

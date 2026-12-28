@@ -42,9 +42,9 @@ const EVENT_FACTS: EventFact[] = [
   {
     id: 'theme',
     hero: 'Doctor Strange',
-    label: 'Track',
-    figure: 'Agentic AI',
-    line: 'Multi-agent systems that reason, call tools, work together and act on their own.',
+    label: 'Tracks',
+    figure: '3 tracks',
+    line: 'Telugu + English voice AI agents for citizen governance and frontline public departments, plus an open wildcard.',
     characterSrc: '/assets/chibi/strange.png',
   },
 ];

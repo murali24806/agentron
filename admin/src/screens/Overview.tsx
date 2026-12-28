@@ -1,12 +1,12 @@
 import { updateLocks } from '../lib/data';
-import type { BoardDoc, Locks, QueryDoc, TeamDoc } from '../lib/types';
+import { trackTitle, type BoardDoc, type Locks, type QueryDoc, type TeamDoc } from '../lib/types';
 import { Toggle, useAction } from '../components/ui';
 
 const LOCK_ROWS: { key: keyof Locks; title: string; detail: string }[] = [
-  { key: 'problemSelectionLocked', title: 'Problem selection', detail: 'Teams can no longer pick or switch a problem statement.' },
-  { key: 'pptSubmissionLocked', title: 'Round 1 deck', detail: 'Close the PPT link at the 6:00 PM cutoff on Dec 29.' },
-  { key: 'finalSubmissionLocked', title: 'Final prototype', detail: 'Close Drive and GitHub links at 5:00 AM on Dec 30.' },
-  { key: 'submissionsLocked', title: 'All submissions', detail: 'Emergency stop for every submission at once.' },
+  { key: 'trackSelectionLocked', title: 'Track selection', detail: 'Teams can no longer pick or switch their track.' },
+  { key: 'pptSubmissionLocked', title: 'Round 1 form', detail: 'Hides the deck form link at the 6:00 PM cutoff on Dec 29. Also close the form itself.' },
+  { key: 'finalSubmissionLocked', title: 'Round 2 form', detail: 'Hides the Round 2 form link at 5:00 AM on Dec 30. Also close the form itself.' },
+  { key: 'submissionsLocked', title: 'All submission forms', detail: 'Emergency stop: hides both form links at once.' },
 ];
 
 const IST = new Intl.DateTimeFormat('en-IN', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
@@ -22,23 +22,19 @@ export function Overview({
   board: BoardDoc | null;
   queries: QueryDoc[];
   isAdmin: boolean;
-  onGo: (id: 'checkin' | 'queries' | 'submissions' | 'teams') => void;
+  onGo: (id: 'checkin' | 'queries' | 'submissions' | 'teams' | 'tracks') => void;
 }) {
   const { run, busy } = useAction();
   const active = teams.filter((t) => !t.disabled);
   const total = active.length;
   const checkedIn = active.filter((t) => t.checkInStatus === 'Checked In').length;
-  const picked = active.filter((t) => t.selectedProblemId).length;
-  const decks = active.filter((t) => t.pptSubmission?.status === 'Submitted').length;
-  const finals = active.filter((t) => t.driveSubmission?.status === 'Submitted' && t.githubSubmission?.status === 'Submitted').length;
+  const picked = active.filter((t) => trackTitle(t.trackId)).length;
   const open = queries.filter((q) => q.status !== 'Resolved');
   const urgent = open.filter((q) => q.priority === 'Urgent').length;
 
   const stats = [
     { label: 'Checked in', n: checkedIn, of: total, go: 'checkin' as const },
-    { label: 'Problem picked', n: picked, of: total, go: 'teams' as const },
-    { label: 'Round 1 decks', n: decks, of: total, go: 'submissions' as const },
-    { label: 'Final links', n: finals, of: total, go: 'submissions' as const },
+    { label: 'Track picked', n: picked, of: total, go: 'tracks' as const },
   ];
 
   return (
@@ -57,7 +53,7 @@ export function Overview({
         </button>
       </div>
 
-      <div className="grid g4">
+      <div className="grid g2">
         {stats.map((s) => (
           <button key={s.label} type="button" className="stat" style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit' }} onClick={() => onGo(s.go)}>
             <div className="label">{s.label}</div>
@@ -106,15 +102,12 @@ export function Overview({
             <dl className="kv">
               <dt>Round 1 deck</dt>
               <dd>{IST.format(new Date(board.deadlines.ppt))} IST</dd>
-              <dt>Final links</dt>
+              <dt>Final prototype</dt>
               <dd>{IST.format(new Date(board.deadlines.final))} IST</dd>
-              <dt>Problems</dt>
+              <dt>Forms</dt>
               <dd>
-                {board.problemsReleased ? (
-                  <span className="pill ok">Released · {board.problemStatements.length}</span>
-                ) : (
-                  <span className="pill warn">Not released</span>
-                )}
+                <span className={`pill ${board.forms.ppt ? 'ok' : 'warn'}`}>Deck {board.forms.ppt ? 'set' : 'not set'}</span>{' '}
+                <span className={`pill ${board.forms.final ? 'ok' : 'warn'}`}>Final {board.forms.final ? 'set' : 'not set'}</span>
               </dd>
               <dt>Posts</dt>
               <dd>{board.announcements.filter((a) => a.published).length} live announcements</dd>
@@ -123,7 +116,7 @@ export function Overview({
             <p className="muted">No board yet.</p>
           )}
           <p className="muted" style={{ fontSize: 13, marginBottom: 0, marginTop: 14 }}>
-            Locks are not automatic. Flip them at each cutoff; late submissions are flagged against these times.
+            Locks are not automatic. Flip them at each cutoff, and close each form itself at the same time.
           </p>
         </section>
       </div>

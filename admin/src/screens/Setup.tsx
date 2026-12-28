@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { createLeadPasswordLogin } from '../lib/firebase';
 import { exportBackup, initialiseBoard, removeStaff, updateDeadlines, updateTeam, upsertStaff, useStaffList, writeTeams } from '../lib/data';
-import { AVATARS, emptyLink, type BoardDoc, type StaffDoc, type StaffRole, type TeamDoc, type TeamMember } from '../lib/types';
+import { AVATARS, type BoardDoc, type StaffDoc, type StaffRole, type TeamDoc, type TeamMember } from '../lib/types';
 import { download, isEmail, parseCsv } from '../lib/util';
 import { useAction } from '../components/ui';
 
@@ -20,7 +20,7 @@ export function Setup({ board, teams, me }: { board: BoardDoc | null; teams: Tea
         {!board && (
           <section className="card">
             <h2>1 · Create the live board</h2>
-            <p className="muted">Holds locks, deadlines, announcements and released problem statements. Safe to press once.</p>
+            <p className="muted">Holds locks, deadlines, announcements and the submission form links. Safe to press once.</p>
             <button className="btn primary" type="button" disabled={busy} onClick={() => run(() => initialiseBoard(), 'Live board created')}>
               Create live board
             </button>
@@ -35,7 +35,7 @@ export function Setup({ board, teams, me }: { board: BoardDoc | null; teams: Tea
         <section className="card">
           <h2>Backup</h2>
           <p className="muted">
-            Downloads every team, query, the live board and draft problem statements as JSON. Take one before each cutoff.
+            Downloads every team, query and the live board as JSON. Take one before each cutoff.
           </p>
           <button
             className="btn"
@@ -72,14 +72,14 @@ function Deadlines({ board }: { board: BoardDoc }) {
   return (
     <section className="card">
       <h2>Deadlines (IST)</h2>
-      <p className="muted">Used to flag late submissions. Locks are still flipped by hand on the Overview.</p>
+      <p className="muted">Shown as the due times on each team's Submissions page. Locks are still flipped by hand on the Overview.</p>
       <div className="grid g2" style={{ maxWidth: 560 }}>
         <label className="field">
           <span>Round 1 deck</span>
           <input className="input" type="datetime-local" value={ppt} onChange={(e) => setPpt(e.target.value)} />
         </label>
         <label className="field">
-          <span>Final links</span>
+          <span>Final prototype</span>
           <input className="input" type="datetime-local" value={fin} onChange={(e) => setFin(e.target.value)} />
         </label>
       </div>
@@ -96,7 +96,7 @@ function Deadlines({ board }: { board: BoardDoc }) {
   );
 }
 
-type Mapping = { teamName: number; leadName: number; leadEmail: number; members: number[] };
+type Mapping = { teamCode: number; teamName: number; leadName: number; leadEmail: number; members: number[] };
 
 function guess(headers: string[], ...words: string[]) {
   return headers.findIndex((h) => words.every((w) => h.toLowerCase().includes(w)));
@@ -105,9 +105,10 @@ function guess(headers: string[], ...words: string[]) {
 function ImportTeams({ teams }: { teams: TeamDoc[] }) {
   const { run, busy } = useAction();
   const [rows, setRows] = useState<string[][]>([]);
-  const [map, setMap] = useState<Mapping>({ teamName: -1, leadName: -1, leadEmail: -1, members: [] });
-  const [prefix, setPrefix] = useState('AG-');
-  const [start, setStart] = useState(101);
+  const [map, setMap] = useState<Mapping>({ teamCode: -1, teamName: -1, leadName: -1, leadEmail: -1, members: [] });
+  // Same scheme as the bench labels (tools/bench-labels): AG001, AG002 ...
+  const [prefix, setPrefix] = useState('AG');
+  const [start, setStart] = useState(1);
 
   const headers = rows[0] ?? [];
   const body = rows.slice(1);
@@ -118,6 +119,7 @@ function ImportTeams({ teams }: { teams: TeamDoc[] }) {
     const h = parsed[0] ?? [];
     const memberCols = h.map((x, i) => (/member|teammate/i.test(x) && /name/i.test(x) ? i : -1)).filter((i) => i >= 0);
     setMap({
+      teamCode: h.findIndex((x) => /^\s*team\s*(code|no\.?|number|id)\s*$/i.test(x)),
       teamName: guess(h, 'team', 'name'),
       leadName: Math.max(guess(h, 'lead', 'name'), guess(h, 'leader', 'name')),
       leadEmail: Math.max(guess(h, 'lead', 'email'), guess(h, 'leader', 'mail'), guess(h, 'email')),
@@ -131,8 +133,9 @@ function ImportTeams({ teams }: { teams: TeamDoc[] }) {
     const usedCodes = new Set(teams.map((t) => t.teamCode));
     let next = start;
     const nextCode = () => {
-      while (usedCodes.has(`${prefix}${next}`)) next++;
-      const code = `${prefix}${next}`;
+      const fmt = (n: number) => `${prefix}${String(n).padStart(3, '0')}`;
+      while (usedCodes.has(fmt(next))) next++;
+      const code = fmt(next);
       usedCodes.add(code);
       return code;
     };
@@ -147,6 +150,9 @@ function ImportTeams({ teams }: { teams: TeamDoc[] }) {
       if (!isEmail(leadEmail)) return skipped.push({ row: idx + 2, reason: `bad email “${leadEmail}”` });
       if (existingEmails.has(leadEmail)) return skipped.push({ row: idx + 2, reason: `${leadEmail} already has a team` });
       if (seen.has(leadEmail)) return skipped.push({ row: idx + 2, reason: `${leadEmail} appears twice in the file` });
+      const sheetCode = map.teamCode >= 0 ? (r[map.teamCode] ?? '').trim().toUpperCase().replace(/\s+/g, '') : '';
+      if (sheetCode && usedCodes.has(sheetCode)) return skipped.push({ row: idx + 2, reason: `team code ${sheetCode} is already taken` });
+      if (sheetCode) usedCodes.add(sheetCode);
       seen.add(leadEmail);
       const others = map.members.map((c) => (r[c] ?? '').trim()).filter(Boolean).slice(0, 3);
       const offset = (ready.length * 3) % AVATARS.length;
@@ -158,22 +164,18 @@ function ImportTeams({ teams }: { teams: TeamDoc[] }) {
         ...AVATARS[(offset + i) % AVATARS.length],
       }));
       ready.push({
-        teamCode: nextCode(),
+        teamCode: sheetCode || nextCode(),
         teamName,
         leadName,
         leadEmail,
         leadUid: null,
-        track: 'Agentic AI',
+        trackId: null,
         room: '',
         desk: '',
         checkInStatus: 'Pending',
         checkedInAt: null,
         disabled: false,
         members,
-        selectedProblemId: null,
-        pptSubmission: emptyLink(),
-        driveSubmission: emptyLink(),
-        githubSubmission: emptyLink(),
         notes: '',
       });
     });
@@ -203,7 +205,8 @@ function ImportTeams({ teams }: { teams: TeamDoc[] }) {
 
       {headers.length > 0 && (
         <>
-          <div className="grid g3" style={{ marginTop: 14 }}>
+          <div className="grid g4" style={{ marginTop: 14 }}>
+            {colSelect(map.teamCode, (v) => setMap((m) => ({ ...m, teamCode: v })), 'Team code column (optional)')}
             {colSelect(map.teamName, (v) => setMap((m) => ({ ...m, teamName: v })), 'Team name column')}
             {colSelect(map.leadName, (v) => setMap((m) => ({ ...m, leadName: v })), 'Lead name column')}
             {colSelect(map.leadEmail, (v) => setMap((m) => ({ ...m, leadEmail: v })), 'Lead email column')}

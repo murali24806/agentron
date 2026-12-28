@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Pencil, ShieldAlert } from 'lucide-react';
 import { updateTeammateNames, type TeamRecord } from '../../data/adminStore';
+import { trackById } from '../../data/tracks';
 import { soundEngine } from '../../utils/soundEngine';
 
 interface TeamProfilePageProps {
@@ -57,7 +58,7 @@ export const TeamProfilePage: React.FC<TeamProfilePageProps> = ({ team }) => {
     { label: 'Team', value: team.teamName },
     { label: 'Team code', value: team.teamCode },
     { label: 'Lead email', value: team.leadEmail },
-    { label: 'Track', value: team.track },
+    { label: 'Track', value: trackById(team.trackId)?.title ?? 'Not picked yet' },
     { label: 'Room', value: team.room },
     { label: 'Desk', value: team.desk },
   ];

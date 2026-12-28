@@ -14,41 +14,38 @@ export interface TeamMember {
   avatarSrc: string;
 }
 
-export interface LinkSubmission {
-  url: string;
-  submittedAt: Timestamp | null;
-  status: 'Not Submitted' | 'Submitted';
-}
-
 export interface TeamDoc {
   teamCode: string;
   teamName: string;
   leadName: string;
   leadEmail: string;
   leadUid: string | null;
-  track: string;
+  /** One of TRACKS, picked by the lead on their dashboard; null until then. */
+  trackId: string | null;
   room: string;
   desk: string;
   checkInStatus: CheckInStatus;
   checkedInAt: Timestamp | null;
   disabled: boolean;
   members: TeamMember[];
-  selectedProblemId: string | null;
-  pptSubmission: LinkSubmission;
-  driveSubmission: LinkSubmission;
-  githubSubmission: LinkSubmission;
   notes?: string;
 }
 
-export interface ProblemStatement {
+export interface Track {
   id: string;
   code: string;
   title: string;
-  description: string;
-  difficulty: 'Beginner-Intermediate' | 'Intermediate' | 'Advanced';
-  deliverables: string[];
   accent: string;
 }
+
+// Same ids as ../src/data/tracks.ts and TRACK_IDS in firestore.rules.
+export const TRACKS: Track[] = [
+  { id: 'citizen-governance', code: 'Track 01', title: 'Citizen Governance & Revenue', accent: '#38BDF8' },
+  { id: 'frontline-departments', code: 'Track 02', title: 'Frontline Public Departments', accent: '#22C55E' },
+  { id: 'open-wildcard', code: 'Wildcard', title: 'Open Wildcard', accent: '#FACC15' },
+];
+
+export const trackTitle = (id: string | null | undefined) => TRACKS.find((t) => t.id === id)?.title ?? '';
 
 export type AnnouncementCategory = 'Theme' | 'Check-In' | 'Evaluation' | 'Submission' | 'Admin Dispatch';
 
@@ -66,7 +63,7 @@ export interface Announcement {
 }
 
 export interface Locks {
-  problemSelectionLocked: boolean;
+  trackSelectionLocked: boolean;
   pptSubmissionLocked: boolean;
   finalSubmissionLocked: boolean;
   submissionsLocked: boolean;
@@ -76,9 +73,8 @@ export interface BoardDoc {
   locks: Locks;
   deadlines: { ppt: string; final: string };
   announcements: Announcement[];
-  problemStatements: ProblemStatement[];
-  problemIds: string[];
-  problemsReleased: boolean;
+  /** Submission form links shown on every team's Submissions page. */
+  forms: { ppt: string; final: string };
 }
 
 export type QueryCategory = 'Technical' | 'Wi-Fi & Power' | 'Mentor Request' | 'Rules & Judging' | 'Logistics' | 'Others';
@@ -109,7 +105,6 @@ export interface StaffDoc {
   role: StaffRole;
 }
 
-export const DIFFICULTIES: ProblemStatement['difficulty'][] = ['Beginner-Intermediate', 'Intermediate', 'Advanced'];
 export const ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = ['Theme', 'Check-In', 'Evaluation', 'Submission', 'Admin Dispatch'];
 export const QUERY_STATUSES: QueryStatus[] = ['Open', 'In Progress', 'Resolved'];
 
@@ -135,13 +130,16 @@ export const DEFAULT_DEADLINES = {
   final: '2026-12-30T05:00:00+05:30',
 };
 
+// Same links as DEFAULT_FORMS in ../src/data/adminStore.ts (the site falls back to them too).
+export const DEFAULT_FORMS: BoardDoc['forms'] = {
+  ppt: 'https://script.google.com/macros/s/AKfycbzFrs1pkfZiMHs6786fkP1s3wuVYDxEfr_Kt0S5ZMxSZD_ca7e9Jf1LX6I8U-69oJt_/exec',
+  final: 'https://script.google.com/macros/s/AKfycbyNQNyoL2cJwLfse7KT8QAZmPE11h2W8mDL4QGJlMlDo8oYOWE7G24hYJsQA89MOJ1Vrw/exec',
+};
+
 export const DEFAULT_LOCKS: Locks = {
-  problemSelectionLocked: false,
+  trackSelectionLocked: false,
   pptSubmissionLocked: false,
   finalSubmissionLocked: false,
   submissionsLocked: false,
 };
 
-export function emptyLink(): LinkSubmission {
-  return { url: '', submittedAt: null, status: 'Not Submitted' };
-}

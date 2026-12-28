@@ -3,8 +3,7 @@ rules_version = '2';
 // Agentron 2026 data rules. Shared by the public site (team leads) and the admin app (organisers).
 //
 //   teams/{teamCode}   one doc per team; leads read and update their own, staff manage all
-//   board/live         locks, deadlines, announcements, released problem statements (any signed-in user reads)
-//   secret/problems    problem statements before release (staff only)
+//   board/live         locks, deadlines, announcements, Google Form links (any signed-in user reads)
 //   queries/{id}       help requests from leads; staff reply
 //   admins/{uid}       organisers; role is "admin" (everything) or "desk" (check-in, teams, queries)
 //
@@ -34,40 +33,23 @@ service cloud.firestore {
       );
     }
 
-    function validLink(sub) {
-      return sub.keys().hasOnly(['url', 'submittedAt', 'status'])
-        && sub.status == 'Submitted'
-        && sub.submittedAt == request.time
-        && sub.url is string
-        && sub.url.size() <= 500
-        && sub.url.matches('^https?://[^ ]+[.][^ ]+$');
-    }
+    // Same ids as TRACKS in src/data/tracks.ts and admin/src/lib/types.ts.
+    function trackIds() { return ['citizen-governance', 'frontline-departments', 'open-wildcard']; }
 
     function sameMemberShape(next, prev) {
       return next.size() == prev.size();
     }
 
+    // Leads change only teammates' names and their track. Submissions go through Google Forms.
     function leadUpdateAllowed() {
       let next = request.resource.data;
       let prev = resource.data;
       let keys = next.diff(prev).affectedKeys();
-      let live = board();
-      let locks = live.locks;
-      return keys.hasOnly(['members', 'selectedProblemId', 'pptSubmission', 'driveSubmission', 'githubSubmission'])
+      return keys.hasOnly(['members', 'trackId'])
         && (!keys.hasAny(['members']) || sameMemberShape(next.members, prev.members))
-        && (!keys.hasAny(['selectedProblemId']) || (
-              locks.problemSelectionLocked != true
-              && live.problemsReleased == true
-              && next.selectedProblemId in live.problemIds))
-        && (!keys.hasAny(['pptSubmission']) || (
-              locks.pptSubmissionLocked != true
-              && locks.submissionsLocked != true
-              && validLink(next.pptSubmission)))
-        && (!keys.hasAny(['driveSubmission', 'githubSubmission']) || (
-              locks.finalSubmissionLocked != true
-              && locks.submissionsLocked != true
-              && validLink(next.driveSubmission)
-              && validLink(next.githubSubmission)));
+        && (!keys.hasAny(['trackId']) || (
+              board().locks.get('trackSelectionLocked', false) != true
+              && next.trackId in trackIds()));
     }
 
     match /teams/{teamCode} {
@@ -79,11 +61,6 @@ service cloud.firestore {
 
     match /board/live {
       allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-
-    match /secret/{docId} {
-      allow read: if isStaff();
       allow write: if isAdmin();
     }
 

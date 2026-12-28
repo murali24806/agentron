@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { trackById } from './tracks';
 
 // Team-lead data layer. Data lives in Firestore (see admin/ in this repo for the rules and the
 // organiser app). Firebase itself is loaded on demand from ./firebaseSession, only on /login and /team.
@@ -15,37 +16,18 @@ export interface TeamMember {
   avatarSrc: string;
 }
 
-export interface SubmissionEntry {
-  url: string;
-  submittedAt: string | null;
-  status: 'Not Submitted' | 'Submitted';
-}
-
 export interface TeamRecord {
   teamCode: string;
   teamName: string;
   leadName: string;
   leadEmail: string;
-  track: string;
+  /** One of TRACKS (src/data/tracks.ts), picked by the lead; null until they pick. */
+  trackId: string | null;
   room: string;
   desk: string;
   checkInStatus: CheckInStatus;
   disabled: boolean;
   members: TeamMember[];
-  selectedProblemId: string | null;
-  pptSubmission: SubmissionEntry;
-  driveSubmission: SubmissionEntry;
-  githubSubmission: SubmissionEntry;
-}
-
-export interface ProblemStatement {
-  id: string;
-  code: string;
-  title: string;
-  description: string;
-  difficulty: 'Beginner-Intermediate' | 'Intermediate' | 'Advanced';
-  deliverables: string[];
-  accent: string;
 }
 
 export interface StoreAnnouncement {
@@ -87,7 +69,7 @@ export interface TeamQueryRecord {
 }
 
 export interface AdminLocks {
-  problemSelectionLocked: boolean;
+  trackSelectionLocked: boolean;
   pptSubmissionLocked: boolean;
   finalSubmissionLocked: boolean;
   submissionsLocked?: boolean;
@@ -102,10 +84,33 @@ export interface CommandCenterState {
   announcements: StoreAnnouncement[];
   queries: TeamQueryRecord[];
   locks: AdminLocks;
-  problemStatements: ProblemStatement[];
-  problemsReleased: boolean;
+  /** Submission form links set by the organisers; teams submit there, not on this site. */
+  forms: SubmissionForms;
+  deadlines: { ppt: string; final: string };
   error: string | null;
 }
+
+export interface SubmissionForms {
+  ppt: string;
+  final: string;
+}
+
+// The organisers' submission forms. The admin app can replace them on the live board; until it
+// does, these are what teams see. Each has a printed QR in public/assets/submissions/.
+export const DEFAULT_FORMS: SubmissionForms = {
+  ppt: 'https://script.google.com/macros/s/AKfycbzFrs1pkfZiMHs6786fkP1s3wuVYDxEfr_Kt0S5ZMxSZD_ca7e9Jf1LX6I8U-69oJt_/exec',
+  final: 'https://script.google.com/macros/s/AKfycbyNQNyoL2cJwLfse7KT8QAZmPE11h2W8mDL4QGJlMlDo8oYOWE7G24hYJsQA89MOJ1Vrw/exec',
+};
+
+export const FORM_QR: Record<string, string> = {
+  [DEFAULT_FORMS.ppt]: '/assets/submissions/round-1-form-qr.jpeg',
+  [DEFAULT_FORMS.final]: '/assets/submissions/round-2-form-qr.jpeg',
+};
+
+export const DEFAULT_DEADLINES = {
+  ppt: '2026-12-29T18:00:00+05:30',
+  final: '2026-12-30T05:00:00+05:30',
+};
 
 export interface ScheduleMilestone {
   day: 'Dec 29' | 'Dec 30';
@@ -134,14 +139,14 @@ export const TEAM_TIMELINE_MILESTONES: ScheduleMilestone[] = [
     day: 'Dec 29',
     time: '6:30 PM',
     title: 'Idea Evaluation',
-    detail: 'Round-1 architecture review with panel mentors (submit PPT link by 6:00 PM).',
+    detail: 'Round-1 architecture review with panel mentors (submit your deck on the Round 1 form by 6:00 PM).',
     accent: '#22C55E',
   },
   {
     day: 'Dec 30',
     time: '5:00 AM',
     title: 'Prototype Submission',
-    detail: 'Lock final Drive demo & GitHub repository links inside Submission Portal.',
+    detail: 'Submit your final demo and GitHub repository on the Round 2 form.',
     accent: '#EF4444',
   },
   {
@@ -184,13 +189,13 @@ let state: CommandCenterState = {
   announcements: [],
   queries: [],
   locks: {
-    problemSelectionLocked: false,
+    trackSelectionLocked: false,
     pptSubmissionLocked: false,
     finalSubmissionLocked: false,
     submissionsLocked: false,
   },
-  problemStatements: [],
-  problemsReleased: false,
+  forms: DEFAULT_FORMS,
+  deadlines: DEFAULT_DEADLINES,
   error: null,
 };
 
@@ -337,14 +342,12 @@ export function updateTeammateNames(teamCode: string, draftNames: Record<string,
   );
 }
 
-export function selectTeamProblemStatement(teamCode: string, problemId: string): Promise<ActionResult> {
-  if (state.locks.problemSelectionLocked) {
-    return Promise.resolve({ ok: false, error: 'Problem statement selection is locked by the organisers.' });
+export function selectTeamTrack(teamCode: string, trackId: string): Promise<ActionResult> {
+  if (state.locks.trackSelectionLocked) {
+    return Promise.resolve({ ok: false, error: 'Track selection is locked by the organisers.' });
   }
-  if (!state.problemStatements.some((ps) => ps.id === problemId)) {
-    return Promise.resolve({ ok: false, error: 'That problem statement is not available.' });
-  }
-  return guarded(teamCode, (m) => m.updateTeam(teamCode, { selectedProblemId: problemId }));
+  if (!trackById(trackId)) return Promise.resolve({ ok: false, error: 'That track is not available.' });
+  return guarded(teamCode, (m) => m.updateTeam(teamCode, { trackId }));
 }
 
 export function isValidHttpUrl(value: string): boolean {
@@ -356,28 +359,6 @@ export function isValidHttpUrl(value: string): boolean {
   } catch {
     return false;
   }
-}
-
-export function submitTeamPptLink(teamCode: string, pptUrlInput: string): Promise<ActionResult> {
-  if (state.locks.submissionsLocked || state.locks.pptSubmissionLocked) {
-    return Promise.resolve({ ok: false, error: 'Deck submissions are closed.' });
-  }
-  const url = pptUrlInput.trim();
-  if (!isValidHttpUrl(url)) return Promise.resolve({ ok: false, error: 'Enter a valid http:// or https:// link.' });
-  return guarded(teamCode, (m) => m.updateTeam(teamCode, { pptSubmission: m.linkPayload(url) }));
-}
-
-export function submitTeamFinalLinks(teamCode: string, driveUrlInput: string, githubUrlInput: string): Promise<ActionResult> {
-  if (state.locks.submissionsLocked || state.locks.finalSubmissionLocked) {
-    return Promise.resolve({ ok: false, error: 'Final submissions are closed.' });
-  }
-  const drive = driveUrlInput.trim();
-  const github = githubUrlInput.trim();
-  if (!isValidHttpUrl(drive)) return Promise.resolve({ ok: false, error: 'Enter a valid Google Drive link (https://...).' });
-  if (!isValidHttpUrl(github)) return Promise.resolve({ ok: false, error: 'Enter a valid GitHub link (https://...).' });
-  return guarded(teamCode, (m) =>
-    m.updateTeam(teamCode, { driveSubmission: m.linkPayload(drive), githubSubmission: m.linkPayload(github) }),
-  );
 }
 
 export function createTeamQuery(
