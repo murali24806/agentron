@@ -370,6 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           top: 0,
           zIndex: 90,
           height: 'var(--nav-height)',
+          pointerEvents: menuOpen ? 'none' : 'auto',
           background: scrolled && !menuOpen ? 'rgba(11, 24, 52, 0.86)' : 'transparent',
           backdropFilter: scrolled && !menuOpen ? 'blur(14px)' : 'none',
           WebkitBackdropFilter: scrolled && !menuOpen ? 'blur(14px)' : 'none',
@@ -525,7 +526,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 85,
+            zIndex: 120,
             pointerEvents: 'auto',
           }}
         >
