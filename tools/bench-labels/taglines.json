@@ -1,0 +1,506 @@
+{
+ "AG-001": {
+  "team": "AI ALPHA SQUAD",
+  "line": "Alpha Squad, suits on. Code like Stark."
+ },
+ "AG-002": {
+  "team": "THUNDER CODERS",
+  "line": "Thunder Coders? Hulk brings the smash."
+ },
+ "AG-003": {
+  "team": "NYXORA",
+  "line": "Nyxora, spin a web of agents."
+ },
+ "AG-004": {
+  "team": "Agent zero",
+  "line": "Agent Zero to cosmic hero."
+ },
+ "AG-005": {
+  "team": "jcsp- phoenix",
+  "line": "The phoenix rises. Groot grows."
+ },
+ "AG-006": {
+  "team": "AI rangers",
+  "line": "Rangers, hold the line till dawn."
+ },
+ "AG-007": {
+  "team": "Qubrix",
+  "line": "Qubrix: quiet, precise, lethal code."
+ },
+ "AG-008": {
+  "team": "JOVIS (Journey of Voice Intelligence Systems)",
+  "line": "Strange saw one future: JOVIS wins."
+ },
+ "AG-009": {
+  "team": "Half byte",
+  "line": "Half a byte, full chaos magic."
+ },
+ "AG-010": {
+  "team": "Tech Titans",
+  "line": "Fury's file says: Titans, deploy."
+ },
+ "AG-011": {
+  "team": "Nikithas team",
+  "line": "Nikitha's team, worthy of the hammer."
+ },
+ "AG-012": {
+  "team": "NEURO",
+  "line": "Neuro never misses a target."
+ },
+ "AG-013": {
+  "team": "EPOCH INTELLIGENCE",
+  "line": "Epoch: built on vibranium logic."
+ },
+ "AG-014": {
+  "team": "NEXUS",
+  "line": "Nexus, press play on the mixtape."
+ },
+ "AG-015": {
+  "team": "Knight Riders",
+  "line": "Knight Riders, the suit drives itself."
+ },
+ "AG-016": {
+  "team": "Straw Hat",
+  "line": "Straw Hat crew, smash every bug."
+ },
+ "AG-017": {
+  "team": "Nexora",
+  "line": "Nexora, your spidey-sense says ship."
+ },
+ "AG-018": {
+  "team": "Quantum crew",
+  "line": "Quantum Crew, powered by photon blasts."
+ },
+ "AG-019": {
+  "team": "SYNOVA",
+  "line": "Synova grows one branch at a time."
+ },
+ "AG-020": {
+  "team": "Forge",
+  "line": "Forge it behind a shield of tests."
+ },
+ "AG-021": {
+  "team": "Tech Titans",
+  "line": "Titans, Widow's got your backlog."
+ },
+ "AG-022": {
+  "team": "Next gen",
+  "line": "Next Gen, open a portal to v2."
+ },
+ "AG-023": {
+  "team": "Syntax Squad",
+  "line": "Syntax Squad rewrites reality."
+ },
+ "AG-024": {
+  "team": "VOIDX",
+  "line": "VoidX: classified. Fury approved."
+ },
+ "AG-025": {
+  "team": "VoxNova",
+  "line": "VoxNova, a voice like thunder."
+ },
+ "AG-026": {
+  "team": "VYBE team",
+  "line": "VYBE checks out. Bullseye."
+ },
+ "AG-027": {
+  "team": "Ai boys",
+  "line": "AI Boys, Wakanda-grade builds."
+ },
+ "AG-028": {
+  "team": "Hackoholics",
+  "line": "Hackoholics: one more song, one more commit."
+ },
+ "AG-029": {
+  "team": "NOVA",
+  "line": "NOVA, arc reactor fully charged."
+ },
+ "AG-030": {
+  "team": "CodeNova",
+  "line": "CodeNova: always angry at bugs."
+ },
+ "AG-031": {
+  "team": "Tokenizers",
+  "line": "Tokenizers swing token by token."
+ },
+ "AG-032": {
+  "team": "Logicore",
+  "line": "Logicore lights up like a photon."
+ },
+ "AG-033": {
+  "team": "Hackpulse core",
+  "line": "Hackpulse: Groot feels the beat."
+ },
+ "AG-034": {
+  "team": "HACK TITANS",
+  "line": "Hack Titans, first in, last to log off."
+ },
+ "AG-035": {
+  "team": "Forger",
+  "line": "Forger: every line forged in secret."
+ },
+ "AG-036": {
+  "team": "QUANTUM QUARKS",
+  "line": "Quantum Quarks bend time for the demo."
+ },
+ "AG-037": {
+  "team": "Omnivoca",
+  "line": "Omnivoca speaks in hex magic."
+ },
+ "AG-038": {
+  "team": "VoxFusion",
+  "line": "VoxFusion, the Director is listening."
+ },
+ "AG-039": {
+  "team": "ZENITH",
+  "line": "Zenith: straight to the top of Asgard."
+ },
+ "AG-040": {
+  "team": "Compass crew",
+  "line": "Compass Crew always finds the target."
+ },
+ "AG-041": {
+  "team": "Nova Tech",
+  "line": "Nova Tech, claws out for the demo."
+ },
+ "AG-042": {
+  "team": "TEAM NEXORA",
+  "line": "Nexora, guardians of the codebase."
+ },
+ "AG-043": {
+  "team": "Tech Titans",
+  "line": "Titans, Stark Industries is hiring."
+ },
+ "AG-044": {
+  "team": "Technova",
+  "line": "Technova, smash the backlog."
+ },
+ "AG-045": {
+  "team": "Echomind",
+  "line": "Echomind, your friendly agent stack."
+ },
+ "AG-046": {
+  "team": "Quantum crew",
+  "line": "Quantum Crew, binary mode: on."
+ },
+ "AG-047": {
+  "team": "Code catalysts",
+  "line": "Code Catalysts: small seed, big tree."
+ },
+ "AG-048": {
+  "team": "TEAM ZERO",
+  "line": "Team Zero: zero bugs, full shield."
+ },
+ "AG-049": {
+  "team": "Talk Tech",
+  "line": "Talk Tech: Widow gets them talking."
+ },
+ "AG-050": {
+  "team": "NXT GEN",
+  "line": "NXT GEN, the Time Stone says ship."
+ },
+ "AG-051": {
+  "team": "A.Priya",
+  "line": "A.Priya's team, casting spells in Python."
+ },
+ "AG-052": {
+  "team": "Ai pioneers",
+  "line": "AI Pioneers, the Initiative is on."
+ },
+ "AG-053": {
+  "team": "Ctrl Freaks",
+  "line": "Ctrl Freaks: Ctrl + Thunder."
+ },
+ "AG-054": {
+  "team": "Team AI",
+  "line": "Team AI, eyes on the target."
+ },
+ "AG-055": {
+  "team": "VOXNEXUS",
+  "line": "VoxNexus speaks fluent vibranium."
+ },
+ "AG-056": {
+  "team": "PHANTOMS",
+  "line": "Phantoms, legendary outlaws of code."
+ },
+ "AG-057": {
+  "team": "Autonox",
+  "line": "Autonox, JARVIS would be proud."
+ },
+ "AG-058": {
+  "team": "THE GEMZ CODERS",
+  "line": "Gemz Coders: gems with Hulk strength."
+ },
+ "AG-059": {
+  "team": "HAKK TEACH WARRIORS",
+  "line": "Warriors, web-slinging through bugs."
+ },
+ "AG-060": {
+  "team": "BUG SLAYERS",
+  "line": "Bug Slayers, photon-blast every bug."
+ },
+ "AG-061": {
+  "team": "Axiom",
+  "line": "Axiom: rooted in pure logic."
+ },
+ "AG-062": {
+  "team": "Quad X",
+  "line": "Quad X: four shields, one mission."
+ },
+ "AG-063": {
+  "team": "Team Elite",
+  "line": "Team Elite, the red ledger is clean."
+ },
+ "AG-064": {
+  "team": "MSD",
+  "line": "MSD: Masters of Sorcery and Deploys."
+ },
+ "AG-065": {
+  "team": "Ai Sigma Squad",
+  "line": "Sigma Squad, chaos magic on standby."
+ },
+ "AG-066": {
+  "team": "Cognify",
+  "line": "Cognify, Fury has an eye on you."
+ },
+ "AG-067": {
+  "team": "Apex Builders",
+  "line": "Apex Builders, worthy of Mjolnir."
+ },
+ "AG-068": {
+  "team": "Maximilian",
+  "line": "Maximilian: maximum accuracy."
+ },
+ "AG-069": {
+  "team": "Kairos",
+  "line": "Kairos: the right moment is now."
+ },
+ "AG-070": {
+  "team": "TRIVEERA",
+  "line": "Triveera: three heroes, one mixtape."
+ },
+ "AG-071": {
+  "team": "NEXORA",
+  "line": "Nexora, Mark 85 of your agent."
+ },
+ "AG-072": {
+  "team": "NEURIX",
+  "line": "Neurix: big brain, bigger smash."
+ },
+ "AG-073": {
+  "team": "AgentX4",
+  "line": "AgentX4: four agents, one web."
+ },
+ "AG-074": {
+  "team": "Team Pheonixx",
+  "line": "Pheonixx rises with cosmic fire."
+ },
+ "AG-075": {
+  "team": "TEAM AGENTRA",
+  "line": "Agentra grows agents from seeds."
+ },
+ "AG-076": {
+  "team": "Team NOVA",
+  "line": "Team NOVA, assemble at dawn."
+ },
+ "AG-077": {
+  "team": "Veltrix",
+  "line": "Veltrix moves silent, ships loud."
+ },
+ "AG-078": {
+  "team": "Stark Coders",
+  "line": "Stark Coders? Strange approves."
+ },
+ "AG-079": {
+  "team": "NonSync",
+  "line": "NonSync: async magic unleashed."
+ },
+ "AG-080": {
+  "team": "Project -k",
+  "line": "Project K: a top-secret S.H.I.E.L.D. file."
+ },
+ "AG-081": {
+  "team": "Quadcore",
+  "line": "Quadcore: four cores of thunder."
+ },
+ "AG-082": {
+  "team": "CHITTI – The Bot",
+  "line": "Chitti, the bot that never misses."
+ },
+ "AG-083": {
+  "team": "Cyber sparks",
+  "line": "Cyber Sparks, kinetic energy stored."
+ },
+ "AG-084": {
+  "team": "Team Elite",
+  "line": "Team Elite, dance-off ready."
+ },
+ "AG-085": {
+  "team": "PARTH X",
+  "line": "Parth X, the Mark X suit."
+ },
+ "AG-086": {
+  "team": "Avengersz",
+  "line": "Avengersz, Hulk is on your team."
+ },
+ "AG-087": {
+  "team": "DOOMSDAY",
+  "line": "Doomsday? Spidey says not today."
+ },
+ "AG-088": {
+  "team": "SONIQ",
+  "line": "Soniq, faster than a photon."
+ },
+ "AG-089": {
+  "team": "ReZolvers AI",
+  "line": "ReZolvers, Groot resolves too."
+ },
+ "AG-090": {
+  "team": "The Mavericks",
+  "line": "Mavericks, Cap trusts your instincts."
+ },
+ "AG-091": {
+  "team": "Code renegades",
+  "line": "Renegades with Widow-level stealth."
+ },
+ "AG-092": {
+  "team": "Pheonix",
+  "line": "The phoenix rises through the portal."
+ },
+ "AG-093": {
+  "team": "404 TEAM NAME NOT FOUND",
+  "line": "404? Wanda can conjure a name."
+ },
+ "AG-094": {
+  "team": "Elite Force",
+  "line": "Elite Force, the Initiative is yours."
+ },
+ "AG-095": {
+  "team": "Hack Vengers",
+  "line": "Hack Vengers, bring the lightning."
+ },
+ "AG-096": {
+  "team": "Code Titans",
+  "line": "Code Titans, an arrow in every function."
+ },
+ "AG-097": {
+  "team": "Quad squad",
+  "line": "Quad Squad, claws out."
+ },
+ "AG-098": {
+  "team": "Techies",
+  "line": "Techies, Star-Lord's got the playlist."
+ },
+ "AG-099": {
+  "team": "ASYNC ASTRA",
+  "line": "Async Astra, repulsors on await."
+ },
+ "AG-100": {
+  "team": "Team NDG",
+  "line": "Team NDG: smash, deploy, repeat."
+ },
+ "AG-101": {
+  "team": "Toofan",
+  "line": "Toofan swings in like a storm."
+ },
+ "AG-102": {
+  "team": "Cybrats",
+  "line": "Cybrats, go binary."
+ },
+ "AG-103": {
+  "team": "Orbit",
+  "line": "Orbit: Groot has been to space too."
+ },
+ "AG-104": {
+  "team": "Mars",
+  "line": "Mission Mars, Cap on point."
+ },
+ "AG-105": {
+  "team": "ZeroIQ",
+  "line": "ZeroIQ? Widow's file says full IQ."
+ },
+ "AG-106": {
+  "team": "UltronX",
+  "line": "UltronX, Strange is watching you."
+ },
+ "AG-107": {
+  "team": "AgentForge",
+  "line": "AgentForge: agents from scarlet magic."
+ },
+ "AG-108": {
+  "team": "Team Pixels",
+  "line": "Team Pixels, one eye on every pixel."
+ },
+ "AG-109": {
+  "team": "OpenMic",
+  "line": "OpenMic: drop the hammer."
+ },
+ "AG-110": {
+  "team": "CodeCrafters",
+  "line": "CodeCrafters, crafted with precision."
+ },
+ "AG-111": {
+  "team": "Team Pixels",
+  "line": "Team Pixels in vibranium HD."
+ },
+ "AG-112": {
+  "team": "Team Agentics",
+  "line": "Agentics, shipping from Knowhere."
+ },
+ "AG-113": {
+  "team": "Codesters",
+  "line": "Codesters, genius-level builds."
+ },
+ "AG-114": {
+  "team": "Innonexus",
+  "line": "Innonexus: the strongest ideas win."
+ },
+ "AG-115": {
+  "team": "Agent Siri-ous",
+  "line": "Agent Siri-ous, seriously spidey."
+ },
+ "AG-116": {
+  "team": "Keyboard smashers",
+  "line": "Keyboard Smashers, smash with photons."
+ },
+ "AG-117": {
+  "team": "Guardians of galaxy",
+  "line": "Guardians, Groot reporting for duty."
+ },
+ "AG-118": {
+  "team": "Team Pioneers",
+  "line": "Pioneers, lead like the First Avenger."
+ },
+ "AG-119": {
+  "team": "Beatrix",
+  "line": "Beatrix: every mission completed."
+ },
+ "AG-120": {
+  "team": "QuadraAI",
+  "line": "QuadraAI: four agents, infinite futures."
+ },
+ "AG-121": {
+  "team": "Thor",
+  "line": "Team Thor? Wanda brings the magic."
+ },
+ "AG-122": {
+  "team": "APXGP Rookies",
+  "line": "APXGP Rookies? Fury sees veterans."
+ },
+ "AG-123": {
+  "team": "Debuggers",
+  "line": "Debuggers, thunder hits every bug."
+ },
+ "AG-124": {
+  "team": "The Untitled",
+  "line": "The Untitled: unnamed, never missing."
+ },
+ "AG-125": {
+  "team": "Asgard vox",
+  "line": "Asgard Vox meets Wakanda tech."
+ },
+ "AG-126": {
+  "team": "Syncode",
+  "line": "Syncode, in sync like a mixtape."
+ }
+}
