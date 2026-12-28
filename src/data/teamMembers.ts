@@ -77,11 +77,11 @@ export const TEAM_MEMBERS: TeamMemberProfile[] = [
   makeMember('tm-murali', 'WD // 01', 'Murali', 'Web Dev', 'Web Dev & Designing', '#15803D', 1),
   makeMember('tm-deekshith', 'WD // 02', 'Deekshith', 'Web Dev', 'Web Dev & Designing', '#0D9488', 2),
   makeMember('tm-bhanu', 'WD // 03', 'Bhanu Prakash', 'Web Dev', 'Web Dev & Designing', '#4D7C0F', 3),
-  makeMember('tm-santosh', 'WD // 04', 'Santosh', 'Designer', 'Web Dev & Designing', '#DC2626', 4, '/assets/team/santosh.png'),
+  makeMember('tm-santosh', 'WD // 04', 'Santosh', 'Designer', 'Web Dev & Designing', '#DC2626', 4),
 
-  // 2. Sponsors
-  makeMember('tm-sampath', 'SP // 01', 'Sampath', 'Sponsor', 'Sponsors', '#EA580C', 3),
-  makeMember('tm-anjan', 'SP // 02', 'Anjan', 'Sponsor', 'Sponsors', '#1D4ED8', 2),
+  // 2. Core Team
+  makeMember('tm-sampath', 'CR // 01', 'Sampath', 'Core Team', 'Sponsors', '#EA580C', 3),
+  makeMember('tm-anjan', 'CR // 02', 'Anjan', 'Core Team', 'Sponsors', '#1D4ED8', 2),
 
   // 3. Technical
   makeMember('tm-yugandhar', 'TC // 01', 'Yugandhar', 'Technical', 'Technical', '#7C3AED', 4),
@@ -124,7 +124,7 @@ export const TEAM_BLOCKS: TeamBlockConfig[] = [
   },
   {
     id: 'block-sponsors',
-    title: 'SPONSORS TEAM',
+    title: 'CORE TEAM',
     span: 'half',
     theme: {
       sheetBg: '#FFDD00',
