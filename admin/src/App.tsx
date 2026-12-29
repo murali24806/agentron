@@ -204,14 +204,20 @@ function EmulatorSignIn({ onError }: { onError: (msg: string) => void }) {
 
 function NotStaff({ uid, email, error, meta }: { uid: string; email: string; error: string | null; meta?: string }) {
   const projectId = getFirebase().auth.app.options.projectId ?? '(unset)';
+  const [copied, setCopied] = useState(false);
+  const copyUid = () => {
+    void navigator.clipboard?.writeText(uid).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    });
+  };
   return (
     <div className="center-screen">
       <div className="card">
         <h1 style={{ fontSize: 22 }}>Not on the organiser list</h1>
         <p className="sub">
-          {email || 'This account'} is signed in but has no organiser record. An admin can add you from Setup, or, for the very
-          first admin, create the document <span className="mono">admins/{uid}</span> in the Firebase console with{' '}
-          <span className="mono">role: "admin"</span>.
+          {email || 'This account'} is signed in but has no organiser record. Send the User ID below to an admin to add you
+          under Setup → Organisers, or create <span className="mono">admins/{uid}</span> in Firebase Console.
         </p>
         {error && (
           <div className="notice bad" style={{ marginTop: 14 }}>
@@ -219,7 +225,12 @@ function NotStaff({ uid, email, error, meta }: { uid: string; email: string; err
           </div>
         )}
         <div className="notice" style={{ marginTop: 14 }}>
-          <div className="label">Your user ID</div>
+          <div className="spread" style={{ marginBottom: 4 }}>
+            <div className="label">Your Firebase User ID</div>
+            <button className="btn sm" type="button" onClick={copyUid}>
+              {copied ? 'Copied' : 'Copy ID'}
+            </button>
+          </div>
           <div className="mono" style={{ userSelect: 'all', wordBreak: 'break-all' }}>{uid}</div>
           <div className="mono" style={{ marginTop: 8, fontSize: 11, opacity: 0.8 }}>
             project={projectId} · status={meta || 'pending'}

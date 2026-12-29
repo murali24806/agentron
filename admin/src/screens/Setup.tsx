@@ -173,19 +173,21 @@ function Staff({ me }: { me: StaffDoc }) {
     <section className="card">
       <h2>Organisers</h2>
       <p className="muted">
-        A new organiser signs in once to see their user ID on the “not on the list” screen, then sends it to you. Desk staff can check
-        teams in, edit rooms and answer queries. Admins can do everything.
+        A new organiser signs in once to see their <strong>Firebase User ID</strong> on the “not on the list” screen, clicks{' '}
+        <strong>Copy ID</strong>, and sends it to you (do not use a college roll number). Desk staff can check teams in, edit
+        rooms and answer queries. Admins can do everything.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Name</th><th>Email</th><th>Role</th><th /></tr>
+            <tr><th>Name</th><th>Email</th><th>Firebase User ID</th><th>Role</th><th /></tr>
           </thead>
           <tbody>
             {staff.data.map((s) => (
               <tr key={s.uid}>
                 <td>{s.name || '—'}</td>
                 <td className="mono">{s.email}</td>
+                <td className="mono">{s.uid}</td>
                 <td><span className={`pill ${s.role === 'admin' ? 'info' : ''}`}>{s.role}</span></td>
                 <td style={{ textAlign: 'right' }}>
                   {s.uid !== me.uid && (
@@ -200,7 +202,15 @@ function Staff({ me }: { me: StaffDoc }) {
         </table>
       </div>
       <div className="grid g4" style={{ marginTop: 14, alignItems: 'end' }}>
-        <label className="field"><span>User ID</span><input className="input mono" value={form.uid} onChange={(e) => setForm({ ...form, uid: e.target.value.trim() })} /></label>
+        <label className="field">
+          <span>Firebase User ID (28 chars)</span>
+          <input
+            className="input mono"
+            placeholder="Paste UID from their login screen"
+            value={form.uid}
+            onChange={(e) => setForm({ ...form, uid: e.target.value.trim() })}
+          />
+        </label>
         <label className="field"><span>Email</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label className="field"><span>Name</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
         <label className="field">
@@ -215,7 +225,7 @@ function Staff({ me }: { me: StaffDoc }) {
         className="btn primary"
         type="button"
         style={{ marginTop: 12 }}
-        disabled={busy || form.uid.length < 10 || !isEmail(form.email)}
+        disabled={busy || form.uid.length < 20 || !isEmail(form.email)}
         onClick={async () => {
           if (await run(() => upsertStaff(form.uid, form.email, form.name, form.role), 'Organiser added')) setForm({ uid: '', email: '', name: '', role: 'desk' });
         }}
