@@ -256,7 +256,7 @@ function waitForSettled(): Promise<CommandCenterState> {
         status: 'no-team',
         error: state.error || 'Timed out checking your team on the server. Check your Wi-Fi and try again.',
       });
-    }, 15000);
+    }, 10000);
     listeners.add(check);
   });
 }
@@ -285,10 +285,12 @@ async function finishSignIn(signIn: () => Promise<void>): Promise<LoginResult> {
     await signIn();
   } catch (e) {
     if (!m.hasSignedInUser()) patchState({ status: 'signed-out', team: null });
-    else await m.ensureLoaded();
+    else await Promise.race([m.ensureLoaded(), new Promise<void>((r) => setTimeout(r, 8000))]);
     return { ok: false, error: authErrorText(e) };
   }
-  if (state.status === 'loading') await m.ensureLoaded();
+  if (state.status === 'loading') {
+    await Promise.race([m.ensureLoaded(), new Promise<void>((r) => setTimeout(r, 10000))]);
+  }
   const settled = await waitForSettled();
   if (settled.status === 'ready' && settled.team) return { ok: true, team: settled.team };
   const email = settled.authEmail;

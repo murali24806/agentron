@@ -24,7 +24,6 @@ import {
   where,
   type DocumentData,
   type Query,
-  type QuerySnapshot,
   type Timestamp,
 } from 'firebase/firestore';
 import { getFirebase } from './firebaseApp';
@@ -94,13 +93,112 @@ function applyBoard(raw: DocumentData, patch: Patch) {
   });
 }
 
-async function fetchTeamOnce(teamQuery: Query<DocumentData>): Promise<QuerySnapshot<DocumentData>> {
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const id = window.setTimeout(() => reject(new Error(`${label} timed out. Check your Wi-Fi and try again.`)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(id);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(id);
+        reject(err);
+      },
+    );
+  });
+}
+
+function fromFsValue(v: Record<string, unknown> | undefined): unknown {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('arrayValue' in v) {
+    const arr = (v.arrayValue as { values?: Record<string, unknown>[] } | undefined)?.values ?? [];
+    return arr.map((item) => fromFsValue(item));
+  }
+  if ('mapValue' in v) {
+    const fields = (v.mapValue as { fields?: Record<string, Record<string, unknown>> } | undefined)?.fields ?? {};
+    const out: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(fields)) out[k] = fromFsValue(val);
+    return out;
+  }
+  return null;
+}
+
+async function fetchTeamViaRest(user: User, projectId: string): Promise<TeamRecord | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 7000);
   try {
-    return await getDocsFromServer(teamQuery);
+    const token = await user.getIdToken();
+    const useEmail = Boolean(user.emailVerified && user.email);
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents:runQuery`,
+      {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'teams' }],
+            where: {
+              compositeFilter: {
+                op: 'AND',
+                filters: [
+                  {
+                    fieldFilter: {
+                      field: { fieldPath: useEmail ? 'leadEmail' : 'leadUid' },
+                      op: 'EQUAL',
+                      value: { stringValue: useEmail ? user.email!.toLowerCase() : user.uid },
+                    },
+                  },
+                  {
+                    fieldFilter: {
+                      field: { fieldPath: 'disabled' },
+                      op: 'EQUAL',
+                      value: { booleanValue: false },
+                    },
+                  },
+                ],
+              },
+            },
+            limit: 1,
+          },
+        }),
+      },
+    );
+    if (!res.ok) throw new Error(`Server returned ${res.status} while checking your team.`);
+    const rows = (await res.json()) as Array<{ document?: { fields?: Record<string, Record<string, unknown>> } }>;
+    const docFields = rows.find((r) => r.document?.fields)?.document?.fields;
+    if (!docFields) return null;
+    const raw: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(docFields)) raw[k] = fromFsValue(val);
+    return toTeam(raw);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function fetchTeamOnce(teamQuery: Query<DocumentData>, user: User, projectId: string): Promise<TeamRecord | null> {
+  try {
+    const snap = await withTimeout(getDocsFromServer(teamQuery), 6000, 'Checking your team');
+    return snap.empty ? null : toTeam(snap.docs[0].data({ serverTimestamps: 'estimate' }));
   } catch (err) {
+    // Campus/mobile Wi-Fi often blocks Firestore WebChannel; fall back to local cache then plain HTTPS REST.
+    const cached = await getDocs(teamQuery).catch(() => null);
+    if (cached && !cached.empty) return toTeam(cached.docs[0].data({ serverTimestamps: 'estimate' }));
+    if (projectId && projectId !== 'demo-agentron') {
+      return await fetchTeamViaRest(user, projectId);
+    }
     const code = (err as { code?: string })?.code ?? '';
     if (code === 'unavailable' || code === 'failed-precondition') {
-      return await getDocs(teamQuery);
+      return null;
     }
     throw err;
   }
@@ -112,6 +210,7 @@ export function hasSignedInUser(): boolean {
 
 async function loadUser(user: User | null, patch: Patch) {
   const { db } = getFirebase();
+  const projectId = db.app.options.projectId ?? '';
   const run = ++authRun;
   stopAll();
   current = user;
@@ -130,21 +229,23 @@ async function loadUser(user: User | null, patch: Patch) {
 
   const boardDocRef = doc(db, 'board', 'live');
 
+  let loadedTeam: TeamRecord | null = null;
   try {
-    const [teamSnap, boardSnap] = await Promise.all([
-      fetchTeamOnce(teamQuery),
-      getDocFromServer(boardDocRef).catch(() => getDoc(boardDocRef).catch(() => null)),
+    const [team, boardSnap] = await Promise.all([
+      fetchTeamOnce(teamQuery, user, projectId),
+      withTimeout(getDocFromServer(boardDocRef), 4500, 'board').catch(() => getDoc(boardDocRef).catch(() => null)),
     ]);
     if (run !== authRun) return;
+    loadedTeam = team;
 
     applyBoard(boardSnap?.exists() ? boardSnap.data() : {}, patch);
 
-    if (teamSnap.empty) {
+    if (!team) {
       patch({ status: 'no-team', team: null, error: null });
     } else {
       patch({
         status: 'ready',
-        team: toTeam(teamSnap.docs[0].data({ serverTimestamps: 'estimate' })),
+        team,
         error: null,
       });
     }
@@ -167,7 +268,7 @@ async function loadUser(user: User | null, patch: Patch) {
         }
       },
       (err) => {
-        if (run === authRun) patch({ status: 'no-team', team: null, error: err.message });
+        if (run === authRun && !loadedTeam) patch({ status: 'no-team', team: null, error: err.message });
       },
     ),
   );
