@@ -12,6 +12,10 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  getDocsFromServer,
   limit,
   onSnapshot,
   query,
@@ -19,6 +23,8 @@ import {
   updateDoc,
   where,
   type DocumentData,
+  type Query,
+  type QuerySnapshot,
   type Timestamp,
 } from 'firebase/firestore';
 import { getFirebase } from './firebaseApp';
@@ -64,110 +70,173 @@ const DEFAULT_LOCKS: AdminLocks = {
 
 let current: User | null = null;
 let stopData: (() => void)[] = [];
+let authRun = 0;
+let activePatch: Patch | null = null;
+let inflightLoad: Promise<void> | null = null;
 
 function stopAll() {
   stopData.forEach((fn) => fn());
   stopData = [];
 }
 
-export function start(patch: Patch) {
-  const { auth, db } = getFirebase();
+function applyBoard(raw: DocumentData, patch: Patch) {
+  patch({
+    locks: { ...DEFAULT_LOCKS, ...(raw.locks ?? {}) },
+    announcements: Array.isArray(raw.announcements)
+      ? (raw.announcements as StoreAnnouncement[]).filter((a) => a.published !== false)
+      : [],
+    // Only ever open web links, whatever ends up in the board doc; fall back to the default forms.
+    forms: {
+      ppt: isValidHttpUrl(raw.forms?.ppt ?? '') ? raw.forms.ppt.trim() : DEFAULT_FORMS.ppt,
+      final: isValidHttpUrl(raw.forms?.final ?? '') ? raw.forms.final.trim() : DEFAULT_FORMS.final,
+    },
+    deadlines: { ...DEFAULT_DEADLINES, ...(raw.deadlines ?? {}) },
+  });
+}
 
-  onAuthStateChanged(auth, (user) => {
-    stopAll();
-    current = user;
-    if (!user) {
-      patch({ status: 'signed-out', authEmail: null, team: null, queries: [], error: null });
-      return;
+async function fetchTeamOnce(teamQuery: Query<DocumentData>): Promise<QuerySnapshot<DocumentData>> {
+  try {
+    return await getDocsFromServer(teamQuery);
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'unavailable' || code === 'failed-precondition') {
+      return await getDocs(teamQuery);
     }
-    patch({ status: 'loading', authEmail: user.email, error: null });
+    throw err;
+  }
+}
 
-    // Google accounts come back verified and match on leadEmail. Password logins made by an
-    // organiser are unverified and match on leadUid instead. The rules enforce the same split.
-    const teams = collection(db, 'teams');
-    const teamQuery = user.emailVerified && user.email
-      ? query(teams, where('leadEmail', '==', user.email.toLowerCase()), where('disabled', '==', false), limit(1))
-      : query(teams, where('leadUid', '==', user.uid), where('disabled', '==', false), limit(1));
+export function hasSignedInUser(): boolean {
+  return current !== null;
+}
 
-    let boardReady = false;
-    let teamResolved = false;
-    const settle = (team: TeamRecord | null) => {
-      if (!teamResolved) return;
-      if (!team) patch({ status: 'no-team', team: null });
-      else if (boardReady) patch({ status: 'ready', team });
-      else patch({ team });
-    };
+async function loadUser(user: User | null, patch: Patch) {
+  const { db } = getFirebase();
+  const run = ++authRun;
+  stopAll();
+  current = user;
+  if (!user) {
+    patch({ status: 'signed-out', authEmail: null, team: null, queries: [], error: null });
+    return;
+  }
+  patch({ status: 'loading', authEmail: user.email, error: null });
 
-    let latestTeam: TeamRecord | null = null;
+  // Google accounts come back verified and match on leadEmail. Password logins made by an
+  // organiser are unverified and match on leadUid instead. The rules enforce the same split.
+  const teams = collection(db, 'teams');
+  const teamQuery = user.emailVerified && user.email
+    ? query(teams, where('leadEmail', '==', user.email.toLowerCase()), where('disabled', '==', false), limit(1))
+    : query(teams, where('leadUid', '==', user.uid), where('disabled', '==', false), limit(1));
 
-    stopData.push(
-      onSnapshot(
-        teamQuery,
-        (snap) => {
-          teamResolved = true;
-          latestTeam = snap.empty ? null : toTeam(snap.docs[0].data({ serverTimestamps: 'estimate' }));
-          settle(latestTeam);
-        },
-        (err) => patch({ status: 'no-team', team: null, error: err.message }),
-      ),
-    );
+  const boardDocRef = doc(db, 'board', 'live');
 
-    stopData.push(
-      onSnapshot(
-        doc(db, 'board', 'live'),
-        (snap) => {
-          const raw = snap.data() ?? {};
-          boardReady = true;
-          patch({
-            locks: { ...DEFAULT_LOCKS, ...(raw.locks ?? {}) },
-            announcements: Array.isArray(raw.announcements)
-              ? (raw.announcements as StoreAnnouncement[]).filter((a) => a.published !== false)
-              : [],
-            // Only ever open web links, whatever ends up in the board doc; fall back to the default forms.
-            forms: {
-              ppt: isValidHttpUrl(raw.forms?.ppt ?? '') ? raw.forms.ppt.trim() : DEFAULT_FORMS.ppt,
-              final: isValidHttpUrl(raw.forms?.final ?? '') ? raw.forms.final.trim() : DEFAULT_FORMS.final,
-            },
-            deadlines: { ...DEFAULT_DEADLINES, ...(raw.deadlines ?? {}) },
-          });
-          settle(latestTeam);
-        },
-        (err) => {
-          boardReady = true;
-          patch({ error: err.message });
-          settle(latestTeam);
-        },
-      ),
-    );
+  try {
+    const [teamSnap, boardSnap] = await Promise.all([
+      fetchTeamOnce(teamQuery),
+      getDocFromServer(boardDocRef).catch(() => getDoc(boardDocRef).catch(() => null)),
+    ]);
+    if (run !== authRun) return;
 
-    stopData.push(
-      onSnapshot(
-        query(collection(db, 'queries'), where('authorUid', '==', user.uid)),
-        (snap) => {
-          const rows = snap.docs.map((d) => {
-            const raw = d.data({ serverTimestamps: 'estimate' });
-            const sortKey = (raw.createdAt as Timestamp | null)?.toMillis?.() ?? Date.now();
-            const record: TeamQueryRecord = {
-              id: d.id,
-              teamCode: raw.teamCode,
-              teamName: raw.teamName,
-              leadName: raw.leadName,
-              category: raw.category,
-              priority: raw.priority,
-              message: raw.message,
-              status: raw.status,
-              adminReply: raw.adminReply ?? null,
-              createdAt: stamp(raw.createdAt),
-              updatedAt: stamp(raw.updatedAt),
-            };
-            return { record, sortKey };
-          });
-          rows.sort((a, b) => b.sortKey - a.sortKey);
-          patch({ queries: rows.map((r) => r.record) });
-        },
-        () => patch({ queries: [] }),
-      ),
-    );
+    applyBoard(boardSnap?.exists() ? boardSnap.data() : {}, patch);
+
+    if (teamSnap.empty) {
+      patch({ status: 'no-team', team: null, error: null });
+    } else {
+      patch({
+        status: 'ready',
+        team: toTeam(teamSnap.docs[0].data({ serverTimestamps: 'estimate' })),
+        error: null,
+      });
+    }
+  } catch (err) {
+    if (run !== authRun) return;
+    const msg = err instanceof Error ? err.message : String(err);
+    patch({ status: 'no-team', team: null, error: msg });
+    return;
+  }
+
+  stopData.push(
+    onSnapshot(
+      teamQuery,
+      (snap) => {
+        if (run !== authRun) return;
+        if (!snap.empty) {
+          patch({ status: 'ready', team: toTeam(snap.docs[0].data({ serverTimestamps: 'estimate' })) });
+        } else if (!snap.metadata.fromCache) {
+          patch({ status: 'no-team', team: null });
+        }
+      },
+      (err) => {
+        if (run === authRun) patch({ status: 'no-team', team: null, error: err.message });
+      },
+    ),
+  );
+
+  stopData.push(
+    onSnapshot(
+      boardDocRef,
+      (snap) => {
+        if (run === authRun && snap.exists()) applyBoard(snap.data(), patch);
+      },
+      (err) => {
+        if (run === authRun) patch({ error: err.message });
+      },
+    ),
+  );
+
+  stopData.push(
+    onSnapshot(
+      query(collection(db, 'queries'), where('authorUid', '==', user.uid)),
+      (snap) => {
+        if (run !== authRun) return;
+        const rows = snap.docs.map((d) => {
+          const raw = d.data({ serverTimestamps: 'estimate' });
+          const sortKey = (raw.createdAt as Timestamp | null)?.toMillis?.() ?? Date.now();
+          const record: TeamQueryRecord = {
+            id: d.id,
+            teamCode: raw.teamCode,
+            teamName: raw.teamName,
+            leadName: raw.leadName,
+            category: raw.category,
+            priority: raw.priority,
+            message: raw.message,
+            status: raw.status,
+            adminReply: raw.adminReply ?? null,
+            createdAt: stamp(raw.createdAt),
+            updatedAt: stamp(raw.updatedAt),
+          };
+          return { record, sortKey };
+        });
+        rows.sort((a, b) => b.sortKey - a.sortKey);
+        patch({ queries: rows.map((r) => r.record) });
+      },
+      () => {
+        if (run === authRun) patch({ queries: [] });
+      },
+    ),
+  );
+}
+
+export async function ensureLoaded() {
+  if (inflightLoad) {
+    await inflightLoad;
+    return;
+  }
+  if (activePatch) await startUserLoad(getFirebase().auth.currentUser, activePatch);
+}
+
+function startUserLoad(user: User | null, patch: Patch): Promise<void> {
+  const task = loadUser(user, patch).finally(() => {
+    if (inflightLoad === task) inflightLoad = null;
+  });
+  inflightLoad = task;
+  return task;
+}
+
+export function start(patch: Patch) {
+  activePatch = patch;
+  onAuthStateChanged(getFirebase().auth, (user) => {
+    void startUserLoad(user, patch);
   });
 }
 

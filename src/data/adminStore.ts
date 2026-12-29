@@ -239,13 +239,26 @@ export function getAuthenticatedTeam(s: CommandCenterState): TeamRecord | null {
 }
 
 function waitForSettled(): Promise<CommandCenterState> {
+  if (state.status === 'ready' || state.status === 'no-team') {
+    return Promise.resolve(state);
+  }
   return new Promise((resolve) => {
+    let timer = 0;
     const check = () => {
-      if (state.status === 'ready' || state.status === 'no-team' || state.status === 'signed-out') {
+      if (state.status === 'ready' || state.status === 'no-team') {
+        window.clearTimeout(timer);
         listeners.delete(check);
         resolve(state);
       }
     };
+    timer = window.setTimeout(() => {
+      listeners.delete(check);
+      resolve({
+        ...state,
+        status: 'no-team',
+        error: state.error || 'Timed out checking your team on the server. Check your Wi-Fi and try again.',
+      });
+    }, 15000);
     listeners.add(check);
   });
 }
@@ -269,15 +282,23 @@ function authErrorText(e: unknown): string {
 async function finishSignIn(signIn: () => Promise<void>): Promise<LoginResult> {
   if (!firebaseConfigured) return { ok: false, error: 'Team login is not open yet.' };
   const m = await session();
+  patchState({ status: 'loading', error: null });
   try {
     await signIn();
   } catch (e) {
+    if (!m.hasSignedInUser()) patchState({ status: 'signed-out', team: null });
+    else await m.ensureLoaded();
     return { ok: false, error: authErrorText(e) };
   }
+  if (state.status === 'loading') await m.ensureLoaded();
   const settled = await waitForSettled();
   if (settled.status === 'ready' && settled.team) return { ok: true, team: settled.team };
   const email = settled.authEmail;
+  const err = settled.error;
   await m.signOutLead();
+  if (err && /timed out|permission|offline|network/i.test(err)) {
+    return { ok: false, error: err };
+  }
   return {
     ok: false,
     error: email
