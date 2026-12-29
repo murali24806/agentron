@@ -105,6 +105,7 @@ export interface StaffDoc {
   email: string;
   name: string;
   role: StaffRole;
+  source?: 'uid' | 'invite';
 }
 
 export const ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = ['Theme', 'Check-In', 'Evaluation', 'Submission', 'Admin Dispatch'];

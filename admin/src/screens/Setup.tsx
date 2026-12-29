@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createLeadPasswordLogin } from '../lib/firebase';
-import { exportBackup, initialiseBoard, removeStaff, updateDeadlines, updateTeam, upsertStaff, useStaffList } from '../lib/data';
+import { exportBackup, initialiseBoard, inviteStaffByEmail, removeStaff, updateDeadlines, updateTeam, useStaffList } from '../lib/data';
 import type { BoardDoc, StaffDoc, StaffRole, TeamDoc } from '../lib/types';
 import { download, isEmail } from '../lib/util';
 import { ImportTeamsCard } from '../components/ImportTeamsCard';
@@ -167,52 +167,69 @@ function LeadLogins({ teams }: { teams: TeamDoc[] }) {
 function Staff({ me }: { me: StaffDoc }) {
   const staff = useStaffList(true);
   const { run, busy } = useAction();
-  const [form, setForm] = useState({ uid: '', email: '', name: '', role: 'desk' as StaffRole });
+  const [form, setForm] = useState({ email: '', name: '', role: 'desk' as StaffRole });
 
   return (
     <section className="card">
       <h2>Organisers</h2>
       <p className="muted">
-        A new organiser signs in once to see their <strong>Firebase User ID</strong> on the “not on the list” screen, clicks{' '}
-        <strong>Copy ID</strong>, and sends it to you (do not use a college roll number). Desk staff can check teams in, edit
-        rooms and answer queries. Admins can do everything.
+        Add any coordinator or desk volunteer by their Google email — they can sign in right away without needing a User ID.
+        Desk staff can check teams in, edit rooms and answer queries. Admins can do everything.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Name</th><th>Email</th><th>Firebase User ID</th><th>Role</th><th /></tr>
+            <tr><th>Name</th><th>Email</th><th>Access</th><th>Role</th><th /></tr>
           </thead>
           <tbody>
-            {staff.data.map((s) => (
-              <tr key={s.uid}>
-                <td>{s.name || '—'}</td>
-                <td className="mono">{s.email}</td>
-                <td className="mono">{s.uid}</td>
-                <td><span className={`pill ${s.role === 'admin' ? 'info' : ''}`}>{s.role}</span></td>
-                <td style={{ textAlign: 'right' }}>
-                  {s.uid !== me.uid && (
-                    <button className="btn sm danger" type="button" disabled={busy} onClick={() => window.confirm(`Remove ${s.email}?`) && run(() => removeStaff(s.uid), 'Removed')}>
-                      Remove
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {staff.data.map((s) => {
+              const isMe = s.uid === me.uid || s.email.toLowerCase() === me.email.toLowerCase();
+              return (
+                <tr key={`${s.source ?? 'uid'}:${s.uid || s.email}`}>
+                  <td>{s.name || '—'}</td>
+                  <td className="mono">{s.email}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>
+                    {s.source === 'invite' ? 'Email invite' : s.uid}
+                  </td>
+                  <td><span className={`pill ${s.role === 'admin' ? 'info' : ''}`}>{s.role}</span></td>
+                  <td style={{ textAlign: 'right' }}>
+                    {!isMe && (
+                      <button
+                        className="btn sm danger"
+                        type="button"
+                        disabled={busy}
+                        onClick={() => window.confirm(`Remove ${s.email}?`) && run(() => removeStaff(s), 'Removed')}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <div className="grid g4" style={{ marginTop: 14, alignItems: 'end' }}>
+      <div className="grid g3" style={{ marginTop: 14, alignItems: 'end' }}>
         <label className="field">
-          <span>Firebase User ID (28 chars)</span>
+          <span>Google Email</span>
           <input
-            className="input mono"
-            placeholder="Paste UID from their login screen"
-            value={form.uid}
-            onChange={(e) => setForm({ ...form, uid: e.target.value.trim() })}
+            className="input"
+            type="email"
+            placeholder="volunteer@gmail.com"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
         </label>
-        <label className="field"><span>Email</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-        <label className="field"><span>Name</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label className="field">
+          <span>Name</span>
+          <input
+            className="input"
+            placeholder="Full name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+        </label>
         <label className="field">
           <span>Role</span>
           <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })}>
@@ -225,9 +242,11 @@ function Staff({ me }: { me: StaffDoc }) {
         className="btn primary"
         type="button"
         style={{ marginTop: 12 }}
-        disabled={busy || form.uid.length < 20 || !isEmail(form.email)}
+        disabled={busy || !isEmail(form.email)}
         onClick={async () => {
-          if (await run(() => upsertStaff(form.uid, form.email, form.name, form.role), 'Organiser added')) setForm({ uid: '', email: '', name: '', role: 'desk' });
+          if (await run(() => inviteStaffByEmail(form.email, form.name, form.role), 'Organiser added')) {
+            setForm({ email: '', name: '', role: 'desk' });
+          }
         }}
       >
         Add organiser

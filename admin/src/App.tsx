@@ -43,7 +43,7 @@ export function App() {
 
 function Gate() {
   const user = useAuthUser();
-  const staff = useStaffRecord(user?.uid ?? null);
+  const staff = useStaffRecord(user?.uid ?? null, user?.email, user?.emailVerified);
 
   if (user === undefined) return <div className="center-screen"><Loading what="Checking sign-in" /></div>;
   if (!user) return <SignIn />;
@@ -216,8 +216,8 @@ function NotStaff({ uid, email, error, meta }: { uid: string; email: string; err
       <div className="card">
         <h1 style={{ fontSize: 22 }}>Not on the organiser list</h1>
         <p className="sub">
-          {email || 'This account'} is signed in but has no organiser record. Send the User ID below to an admin to add you
-          under Setup → Organisers, or create <span className="mono">admins/{uid}</span> in Firebase Console.
+          {email || 'This account'} is signed in but has no organiser record. Ask an admin to add your email under
+          Setup → Organisers, or send them the User ID below.
         </p>
         {error && (
           <div className="notice bad" style={{ marginTop: 14 }}>

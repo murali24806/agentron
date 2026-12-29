@@ -154,4 +154,21 @@ describe('organisers', () => {
     await assertFails(setDoc(doc(desk(), 'board/public'), { announcements: [{ title: 'desk' }] }));
     await assertSucceeds(setDoc(doc(admin(), 'board/public'), { announcements: [{ title: 'ok' }] }));
   });
+  test('email-invited desk staff work without a UID entry, and verified email is required', async () => {
+    await seed((db) => setDoc(doc(db, 'staffInvites/invited@x.com'), { email: 'invited@x.com', name: 'Invited', role: 'desk' }));
+    const invited = env.authenticatedContext('any-random-uid', { email: 'Invited@x.com', email_verified: true }).firestore();
+    const unverified = env.authenticatedContext('other-random-uid', { email: 'invited@x.com', email_verified: false }).firestore();
+
+    await assertSucceeds(getDoc(doc(invited, 'staffInvites/invited@x.com')));
+    await assertSucceeds(updateDoc(doc(invited, 'teams/AG-102'), { checkInStatus: 'Checked In' }));
+    await assertFails(updateDoc(doc(invited, 'board/live'), { 'locks.pptSubmissionLocked': true }));
+    await assertFails(setDoc(doc(invited, 'staffInvites/hacker@x.com'), { email: 'hacker@x.com', name: 'H', role: 'admin' }));
+
+    await assertFails(getDocs(collection(unverified, 'teams')));
+    await assertFails(updateDoc(doc(unverified, 'teams/AG-102'), { checkInStatus: 'Checked In' }));
+
+    await assertSucceeds(setDoc(doc(admin(), 'staffInvites/newdesk@x.com'), { email: 'newdesk@x.com', name: 'New', role: 'desk' }));
+    await assertFails(setDoc(doc(admin(), 'staffInvites/admin@x.com'), { email: 'admin@x.com', name: 'Self', role: 'desk' }));
+    await assertFails(getDoc(doc(other(), 'staffInvites/invited@x.com')));
+  });
 });

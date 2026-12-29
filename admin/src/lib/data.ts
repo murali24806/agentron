@@ -53,8 +53,13 @@ function useLive<T>(subscribe: (set: (v: T) => void, fail: (e: Error) => void) =
   return state;
 }
 
-export function useStaffRecord(uid: string | null): Loadable<StaffDoc | null> & { meta?: string } {
+export function useStaffRecord(
+  uid: string | null,
+  email?: string | null,
+  emailVerified?: boolean,
+): Loadable<StaffDoc | null> & { meta?: string } {
   const [meta, setMeta] = useState<string>('');
+  const cleanEmail = email?.trim().toLowerCase() ?? '';
   const state = useLive<StaffDoc | null>(
     (set, fail) => {
       if (!uid) {
@@ -63,33 +68,65 @@ export function useStaffRecord(uid: string | null): Loadable<StaffDoc | null> & 
         return () => {};
       }
       const { db } = getFirebase();
-      const ref = doc(db, 'admins', uid);
+      const uidRef = doc(db, 'admins', uid);
+      const inviteRef = cleanEmail && emailVerified ? doc(db, 'staffInvites', cleanEmail) : null;
       let active = true;
-      let unsub: (() => void) | null = null;
+      let unsubUid: (() => void) | null = null;
+      let unsubInvite: (() => void) | null = null;
+      let uidRecord: StaffDoc | null = null;
+      let inviteRecord: StaffDoc | null = null;
 
-      getDocFromServer(ref)
-        .then((fresh) => {
+      const emit = (source: string) => {
+        if (!active) return;
+        setMeta(`${source}:uid=${Boolean(uidRecord)},invite=${Boolean(inviteRecord)}`);
+        set(uidRecord ?? inviteRecord);
+      };
+
+      Promise.all([
+        getDocFromServer(uidRef),
+        inviteRef ? getDocFromServer(inviteRef) : Promise.resolve(null),
+      ])
+        .then(([uidFresh, inviteFresh]) => {
           if (!active) return;
-          setMeta(`server:exists=${fresh.exists()}`);
-          if (fresh.exists()) {
-            set({ uid, ...(fresh.data() as Omit<StaffDoc, 'uid'>) });
-          } else {
-            set(null);
-          }
-          unsub = onSnapshot(
-            ref,
+          uidRecord = uidFresh.exists()
+            ? { uid, ...(uidFresh.data() as Omit<StaffDoc, 'uid'>), source: 'uid' }
+            : null;
+          inviteRecord = inviteFresh?.exists()
+            ? { uid, ...(inviteFresh.data() as Omit<StaffDoc, 'uid'>), source: 'invite' }
+            : null;
+          emit('server');
+
+          unsubUid = onSnapshot(
+            uidRef,
             (snap) => {
               if (!active) return;
               if (snap.exists()) {
-                setMeta(`live:exists=true(cache=${snap.metadata.fromCache})`);
-                set({ uid, ...(snap.data() as Omit<StaffDoc, 'uid'>) });
+                uidRecord = { uid, ...(snap.data() as Omit<StaffDoc, 'uid'>), source: 'uid' };
+                emit(`live(cache=${snap.metadata.fromCache})`);
               } else if (!snap.metadata.fromCache) {
-                setMeta('live:exists=false(server)');
-                set(null);
+                uidRecord = null;
+                emit('live(server)');
               }
             },
             fail,
           );
+
+          if (inviteRef) {
+            unsubInvite = onSnapshot(
+              inviteRef,
+              (snap) => {
+                if (!active) return;
+                if (snap.exists()) {
+                  inviteRecord = { uid, ...(snap.data() as Omit<StaffDoc, 'uid'>), source: 'invite' };
+                  emit(`live(cache=${snap.metadata.fromCache})`);
+                } else if (!snap.metadata.fromCache) {
+                  inviteRecord = null;
+                  emit('live(server)');
+                }
+              },
+              fail,
+            );
+          }
         })
         .catch((err) => {
           if (!active) return;
@@ -100,11 +137,12 @@ export function useStaffRecord(uid: string | null): Loadable<StaffDoc | null> & 
 
       return () => {
         active = false;
-        unsub?.();
+        unsubUid?.();
+        unsubInvite?.();
       };
     },
     null,
-    [uid],
+    [uid, cleanEmail, Boolean(emailVerified)],
   );
   return { ...state, meta };
 }
@@ -155,11 +193,34 @@ export function useStaffList(enabled: boolean): Loadable<StaffDoc[]> {
         set([]);
         return () => {};
       }
-      return onSnapshot(
-        collection(getFirebase().db, 'admins'),
-        (snap) => set(snap.docs.map((d) => ({ ...(d.data() as Omit<StaffDoc, 'uid'>), uid: d.id }))),
+      const firestore = getFirebase().db;
+      let uidRows: StaffDoc[] | null = null;
+      let inviteRows: StaffDoc[] | null = null;
+      const emit = () => {
+        if (uidRows !== null && inviteRows !== null) {
+          set([...uidRows, ...inviteRows]);
+        }
+      };
+      const u1 = onSnapshot(
+        collection(firestore, 'admins'),
+        (snap) => {
+          uidRows = snap.docs.map((d) => ({ ...(d.data() as Omit<StaffDoc, 'uid'>), uid: d.id, source: 'uid' as const }));
+          emit();
+        },
         fail,
       );
+      const u2 = onSnapshot(
+        collection(firestore, 'staffInvites'),
+        (snap) => {
+          inviteRows = snap.docs.map((d) => ({ ...(d.data() as Omit<StaffDoc, 'uid'>), uid: d.id, source: 'invite' as const }));
+          emit();
+        },
+        fail,
+      );
+      return () => {
+        u1();
+        u2();
+      };
     },
     [],
     [enabled],
@@ -274,12 +335,20 @@ export function replyToQuery(id: string, adminReply: string | null, status: Quer
   return updateDoc(doc(db(), 'queries', id), { adminReply, status, updatedAt: serverTimestamp() });
 }
 
+export function inviteStaffByEmail(email: string, name: string, role: StaffRole) {
+  const cleanEmail = email.trim().toLowerCase();
+  return setDoc(doc(db(), 'staffInvites', cleanEmail), { email: cleanEmail, name: name.trim(), role });
+}
+
 export function upsertStaff(uid: string, email: string, name: string, role: StaffRole) {
   return setDoc(doc(db(), 'admins', uid), { email: email.trim().toLowerCase(), name: name.trim(), role });
 }
 
-export function removeStaff(uid: string) {
-  return deleteDoc(doc(db(), 'admins', uid));
+export function removeStaff(staff: Pick<StaffDoc, 'uid' | 'email' | 'source'>) {
+  if (staff.source === 'invite') {
+    return deleteDoc(doc(db(), 'staffInvites', staff.email.trim().toLowerCase()));
+  }
+  return deleteDoc(doc(db(), 'admins', staff.uid));
 }
 
 export async function exportBackup(): Promise<string> {
