@@ -176,9 +176,7 @@ export const QUERY_CATEGORIES: QueryCategory[] = [
 
 export const QUERY_PRIORITIES: QueryPriority[] = ['Normal', 'High', 'Urgent'];
 
-const env = import.meta.env;
-export const firebaseConfigured =
-  Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID) || env.VITE_USE_EMULATORS === 'true';
+export const firebaseConfigured = true;
 
 // ---------- store ----------
 
@@ -276,7 +274,7 @@ function authErrorText(e: unknown): string {
   }
   if (code === 'auth/too-many-requests') return 'Too many attempts. Wait a minute and try again.';
   if (code === 'auth/network-request-failed') return 'No connection. Check the Wi-Fi and try again.';
-  return 'Could not sign in. Try again or ask a coordinator.';
+  return code ? `Could not sign in (${code}). Try again or ask a coordinator.` : 'Could not sign in. Try again or ask a coordinator.';
 }
 
 async function finishSignIn(signIn: () => Promise<void>): Promise<LoginResult> {
