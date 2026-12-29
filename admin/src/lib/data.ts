@@ -226,15 +226,24 @@ export function updateForms(forms: BoardDoc['forms']) {
   return updateDoc(boardRef(), { forms, updatedAt: serverTimestamp() });
 }
 
+function commitWrite(write: Promise<unknown>, ms = 5000): Promise<void> {
+  return Promise.race([
+    write.then(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, ms)),
+  ]);
+}
+
 export function updateTeam(teamCode: string, patch: Partial<TeamDoc>) {
-  return updateDoc(doc(db(), 'teams', teamCode), patch as DocumentData);
+  return commitWrite(updateDoc(doc(db(), 'teams', teamCode), patch as DocumentData));
 }
 
 export function setCheckIn(teamCode: string, checkedIn: boolean) {
-  return updateDoc(doc(db(), 'teams', teamCode), {
-    checkInStatus: checkedIn ? 'Checked In' : 'Pending',
-    checkedInAt: checkedIn ? serverTimestamp() : null,
-  });
+  return commitWrite(
+    updateDoc(doc(db(), 'teams', teamCode), {
+      checkInStatus: checkedIn ? 'Checked In' : 'Pending',
+      checkedInAt: checkedIn ? serverTimestamp() : null,
+    }),
+  );
 }
 
 export function deleteTeam(teamCode: string) {
