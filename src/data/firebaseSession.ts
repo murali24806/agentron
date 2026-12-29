@@ -29,7 +29,7 @@ import {
 import { getFirebase } from './firebaseApp';
 import { DEFAULT_DEADLINES, DEFAULT_FORMS, isValidHttpUrl } from './adminStore';
 import type { AdminLocks, CommandCenterState, StoreAnnouncement, TeamQueryRecord, TeamRecord } from './adminStore';
-import { trackById } from './tracks';
+import { trackById, trackHasDepartment } from './tracks';
 
 type Patch = (patch: Partial<CommandCenterState>) => void;
 
@@ -46,12 +46,19 @@ function stamp(ts: Timestamp | null | undefined): string {
 }
 
 function toTeam(raw: DocumentData): TeamRecord {
+  const trackId = trackById(raw.trackId) ? raw.trackId : null;
+  const problemStatement =
+    typeof raw.problemStatement === 'string' && trackHasDepartment(trackId, raw.problemStatement)
+      ? raw.problemStatement
+      : null;
   return {
     teamCode: raw.teamCode,
     teamName: raw.teamName ?? '',
     leadName: raw.leadName ?? '',
     leadEmail: raw.leadEmail ?? '',
-    trackId: trackById(raw.trackId) ? raw.trackId : null,
+    trackId,
+    problemStatement,
+    problemStatementFinalized: Boolean(raw.problemStatementFinalized && trackId && problemStatement),
     room: raw.room || 'Assigned at check-in',
     desk: raw.desk || '—',
     checkInStatus: raw.checkInStatus === 'Checked In' ? 'Checked In' : 'Pending',

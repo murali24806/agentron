@@ -22,6 +22,8 @@ export interface TeamDoc {
   leadUid: string | null;
   /** One of TRACKS, picked by the lead on their dashboard; null until then. */
   trackId: string | null;
+  problemStatement?: string | null;
+  problemStatementFinalized?: boolean;
   room: string;
   desk: string;
   checkInStatus: CheckInStatus;
@@ -105,6 +107,9 @@ export const TRACKS: Track[] = [
 ];
 
 export const trackTitle = (id: string | null | undefined) => TRACKS.find((t) => t.id === id)?.title ?? '';
+
+export const trackDepartments = (id: string | null | undefined): string[] =>
+  TRACKS.find((t) => t.id === id)?.departments ?? [];
 
 export type AnnouncementCategory = 'Theme' | 'Check-In' | 'Evaluation' | 'Submission' | 'Admin Dispatch';
 

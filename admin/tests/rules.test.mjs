@@ -100,6 +100,16 @@ describe('team leads', () => {
     await assertFails(getDocs(collection(lead(), 'admins')));
     await assertFails(updateDoc(doc(lead(), 'board/live'), { 'locks.pptSubmissionLocked': false }));
   });
+  test('pick a track, select a problem statement, and lock changes once finalized', async () => {
+    await assertSucceeds(updateDoc(doc(lead(), 'teams/AG-101'), { trackId: 'citizen-governance', problemStatement: 'Finance', problemStatementFinalized: false }));
+    await assertFails(updateDoc(doc(lead(), 'teams/AG-101'), { trackId: 'citizen-governance', problemStatement: null, problemStatementFinalized: true }));
+    await assertSucceeds(updateDoc(doc(lead(), 'teams/AG-101'), { trackId: 'citizen-governance', problemStatement: 'Revenue', problemStatementFinalized: true }));
+    await assertFails(updateDoc(doc(lead(), 'teams/AG-101'), { problemStatement: 'Law' }));
+    await assertFails(updateDoc(doc(lead(), 'teams/AG-101'), { problemStatementFinalized: false }));
+    await assertFails(updateDoc(doc(lead(), 'teams/AG-101'), { trackId: 'open-wildcard' }));
+    await assertSucceeds(updateDoc(doc(desk(), 'teams/AG-101'), { problemStatementFinalized: false }));
+    await assertSucceeds(updateDoc(doc(lead(), 'teams/AG-101'), { problemStatement: 'Law', problemStatementFinalized: true }));
+  });
 });
 
 describe('queries', () => {

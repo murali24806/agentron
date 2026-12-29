@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { trackById } from './tracks';
+import { trackById, trackHasDepartment } from './tracks';
 
 // Team-lead data layer. Data lives in Firestore (see admin/ in this repo for the rules and the
 // organiser app). Firebase itself is loaded on demand from ./firebaseSession, only on /login and /team.
@@ -23,6 +23,8 @@ export interface TeamRecord {
   leadEmail: string;
   /** One of TRACKS (src/data/tracks.ts), picked by the lead; null until they pick. */
   trackId: string | null;
+  problemStatement: string | null;
+  problemStatementFinalized: boolean;
   room: string;
   desk: string;
   checkInStatus: CheckInStatus;
@@ -367,8 +369,56 @@ export function selectTeamTrack(teamCode: string, trackId: string): Promise<Acti
   if (state.locks.trackSelectionLocked) {
     return Promise.resolve({ ok: false, error: 'Track selection is locked by the organisers.' });
   }
+  if (state.team?.problemStatementFinalized) {
+    return Promise.resolve({ ok: false, error: 'Your problem statement is finalized. Ask an organiser to unlock it before switching tracks.' });
+  }
   if (!trackById(trackId)) return Promise.resolve({ ok: false, error: 'That track is not available.' });
-  return guarded(teamCode, (m) => m.updateTeam(teamCode, { trackId }));
+  const keepProblem = trackHasDepartment(trackId, state.team?.problemStatement);
+  return guarded(teamCode, (m) =>
+    m.updateTeam(teamCode, {
+      trackId,
+      problemStatement: keepProblem ? state.team?.problemStatement ?? null : null,
+      problemStatementFinalized: false,
+    }),
+  );
+}
+
+export function selectProblemStatement(teamCode: string, problemStatement: string): Promise<ActionResult> {
+  if (state.locks.trackSelectionLocked) {
+    return Promise.resolve({ ok: false, error: 'Track and problem statement selection is locked by the organisers.' });
+  }
+  if (state.team?.problemStatementFinalized) {
+    return Promise.resolve({ ok: false, error: 'Your problem statement is already finalized.' });
+  }
+  if (!state.team?.trackId || !trackHasDepartment(state.team.trackId, problemStatement)) {
+    return Promise.resolve({ ok: false, error: 'Select a valid problem statement from your chosen track.' });
+  }
+  return guarded(teamCode, (m) =>
+    m.updateTeam(teamCode, {
+      problemStatement,
+      problemStatementFinalized: false,
+    }),
+  );
+}
+
+export function finalizeProblemStatement(teamCode: string, problemStatement: string): Promise<ActionResult> {
+  if (state.locks.trackSelectionLocked) {
+    return Promise.resolve({ ok: false, error: 'Track and problem statement selection is locked by the organisers.' });
+  }
+  if (state.team?.problemStatementFinalized) {
+    return Promise.resolve({ ok: false, error: 'Your problem statement is already finalized.' });
+  }
+  const trackId = state.team?.trackId;
+  if (!trackId || !trackHasDepartment(trackId, problemStatement)) {
+    return Promise.resolve({ ok: false, error: 'Pick a track and problem statement before finalizing.' });
+  }
+  return guarded(teamCode, (m) =>
+    m.updateTeam(teamCode, {
+      trackId,
+      problemStatement,
+      problemStatementFinalized: true,
+    }),
+  );
 }
 
 export function isValidHttpUrl(value: string): boolean {

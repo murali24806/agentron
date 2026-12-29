@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { deleteTeam, setCheckIn, updateTeam } from '../lib/data';
-import { TRACKS, trackTitle, type TeamDoc } from '../lib/types';
+import { TRACKS, trackDepartments, trackTitle, type TeamDoc } from '../lib/types';
 import { formatStamp, isEmail } from '../lib/util';
 import { downloadTeamsXlsx } from '../lib/sheetImport';
 import { ImportTeamsCard } from '../components/ImportTeamsCard';
@@ -22,7 +22,17 @@ export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: 
       if (filter === 'paused' && !t.disabled) return false;
       if (filter === 'no-track' && (trackTitle(t.trackId) || t.disabled)) return false;
       if (!q) return true;
-      return [t.teamCode, t.teamName, t.leadName, t.leadEmail, t.room, t.desk, ...t.members.map((m) => m.name)]
+      return [
+        t.teamCode,
+        t.teamName,
+        t.leadName,
+        t.leadEmail,
+        t.room,
+        t.desk,
+        trackTitle(t.trackId),
+        t.problemStatement ?? '',
+        ...t.members.map((m) => m.name),
+      ]
         .join(' ')
         .toLowerCase()
         .includes(q);
@@ -96,7 +106,7 @@ export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: 
                     <th>Team</th>
                     <th>Room · Desk</th>
                     <th>Check-in</th>
-                    <th>Track</th>
+                    <th>Track &amp; Problem statement</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -114,7 +124,23 @@ export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: 
                       </td>
                       <td>{[t.room, t.desk].filter(Boolean).join(' · ') || <span className="muted">—</span>}</td>
                       <td>{t.checkInStatus === 'Checked In' ? <span className="pill ok">In</span> : <span className="pill">Pending</span>}</td>
-                      <td>{trackTitle(t.trackId) || <span className="muted">—</span>}</td>
+                      <td>
+                        {trackTitle(t.trackId) ? (
+                          <div>
+                            <div>{trackTitle(t.trackId)}</div>
+                            {t.problemStatement && (
+                              <div className="muted" style={{ fontSize: 12 }}>
+                                {t.problemStatement}{' '}
+                                <span className={`pill ${t.problemStatementFinalized ? 'ok' : 'warn'}`} style={{ marginLeft: 4 }}>
+                                  {t.problemStatementFinalized ? 'Finalized' : 'Draft'}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -142,7 +168,8 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
   useEffect(() => setDraft(toDraft(team)), [team]);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(team));
-  const set = (k: keyof ReturnType<typeof toDraft>, v: string) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = <K extends keyof ReturnType<typeof toDraft>>(k: K, v: ReturnType<typeof toDraft>[K]) =>
+    setDraft((d) => ({ ...d, [k]: v }));
 
   const save = () => {
     if (!draft.teamName.trim()) return run(async () => Promise.reject(new Error('Team name is required.')));
@@ -150,6 +177,9 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
     const members = team.members.map((m) => ({ ...m, name: (draft.members[m.id] ?? m.name).trim() || m.name }));
     const lead = members.find((m) => m.isLead);
     if (lead) lead.name = draft.leadName.trim() || lead.name;
+    const validProblem = trackDepartments(draft.trackId).includes(draft.problemStatement)
+      ? draft.problemStatement
+      : null;
     return run(
       () =>
         updateTeam(team.teamCode, {
@@ -159,6 +189,8 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
           room: draft.room.trim(),
           desk: draft.desk.trim(),
           trackId: draft.trackId || null,
+          problemStatement: validProblem,
+          problemStatementFinalized: Boolean(draft.trackId && validProblem && draft.problemStatementFinalized),
           notes: draft.notes.trim(),
           members,
         }),
@@ -248,13 +280,65 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
         </div>
         <label className="field">
           <span>Track (the lead normally picks this)</span>
-          <select className="input" value={draft.trackId} onChange={(e) => set('trackId', e.target.value)}>
+          <select
+            className="input"
+            value={draft.trackId}
+            onChange={(e) => {
+              const nextTrack = e.target.value;
+              const keepProblem = trackDepartments(nextTrack).includes(draft.problemStatement);
+              setDraft((d) => ({
+                ...d,
+                trackId: nextTrack,
+                problemStatement: keepProblem ? d.problemStatement : '',
+                problemStatementFinalized: keepProblem ? d.problemStatementFinalized : false,
+              }));
+            }}
+          >
             <option value="">Not picked</option>
             {TRACKS.map((t) => (
               <option key={t.id} value={t.id}>{t.code} · {t.title}</option>
             ))}
           </select>
         </label>
+        {draft.trackId && (
+          <>
+            <label className="field">
+              <span>Problem statement</span>
+              <select
+                className="input"
+                value={draft.problemStatement}
+                onChange={(e) => {
+                  const nextProb = e.target.value;
+                  setDraft((d) => ({
+                    ...d,
+                    problemStatement: nextProb,
+                    problemStatementFinalized: nextProb ? d.problemStatementFinalized : false,
+                  }));
+                }}
+              >
+                <option value="">Not selected</option>
+                {trackDepartments(draft.trackId).map((dept) => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
+              </select>
+            </label>
+            <div className="switch">
+              <div>
+                <h3>Problem statement finalized</h3>
+                <div className="muted" style={{ fontSize: 13 }}>
+                  Turn off to unlock so the team lead can switch tracks or problem statements.
+                </div>
+              </div>
+              <Toggle
+                tone="go"
+                label="Problem statement finalized"
+                checked={draft.problemStatementFinalized}
+                disabled={busy || !draft.problemStatement}
+                onChange={(v) => set('problemStatementFinalized', v)}
+              />
+            </div>
+          </>
+        )}
         <label className="field">
           <span>Notes (organisers only)</span>
           <textarea className="input" value={draft.notes} onChange={(e) => set('notes', e.target.value)} />
@@ -297,13 +381,19 @@ function TeamPanel({ team, isAdmin, onClose }: { team: TeamDoc; isAdmin: boolean
 }
 
 function toDraft(t: TeamDoc) {
+  const validTrack = trackTitle(t.trackId) ? (t.trackId as string) : '';
+  const validProblem = trackDepartments(validTrack).includes(t.problemStatement ?? '')
+    ? (t.problemStatement as string)
+    : '';
   return {
     teamName: t.teamName ?? '',
     leadName: t.leadName ?? '',
     leadEmail: t.leadEmail ?? '',
     room: t.room ?? '',
     desk: t.desk ?? '',
-    trackId: trackTitle(t.trackId) ? (t.trackId as string) : '',
+    trackId: validTrack,
+    problemStatement: validProblem,
+    problemStatementFinalized: Boolean(validTrack && validProblem && t.problemStatementFinalized),
     notes: t.notes ?? '',
     members: Object.fromEntries(t.members.filter((m) => !m.isLead).map((m) => [m.id, m.name])) as Record<string, string>,
   };

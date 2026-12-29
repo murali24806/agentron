@@ -5,14 +5,28 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
   const active = teams.filter((t) => !t.disabled);
   const inTrack = (id: string) => active.filter((t) => t.trackId === id);
   const unpicked = active.filter((t) => !trackTitle(t.trackId));
+  const finalizedCount = active.filter((t) => t.problemStatementFinalized && t.problemStatement).length;
   const locked = board?.locks.trackSelectionLocked === true;
+
+  const deptCount = (trackId: string, dept: string) =>
+    active.filter((t) => t.trackId === trackId && t.problemStatement === dept).length;
 
   const exportCsv = () =>
     download(
       `agentron-tracks-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`,
       toCsv([
-        ['Team code', 'Team', 'Lead', 'Lead email', 'Room', 'Desk', 'Track'],
-        ...active.map((t) => [t.teamCode, t.teamName, t.leadName, t.leadEmail, t.room, t.desk, trackTitle(t.trackId)]),
+        ['Team code', 'Team', 'Lead', 'Lead email', 'Room', 'Desk', 'Track', 'Problem statement', 'Finalized'],
+        ...active.map((t) => [
+          t.teamCode,
+          t.teamName,
+          t.leadName,
+          t.leadEmail,
+          t.room,
+          t.desk,
+          trackTitle(t.trackId),
+          t.problemStatement ?? '',
+          t.problemStatementFinalized ? 'Yes' : 'No',
+        ]),
       ]),
     );
 
@@ -22,8 +36,8 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
         <div>
           <h1>Tracks</h1>
           <p className="sub">
-            Each lead picks a track on their dashboard and can switch until you lock track selection on the Overview. You can
-            also set a team's track from Teams.
+            Each lead picks a track, selects a problem statement from that track, and finalizes it on their dashboard.{' '}
+            <strong>{finalizedCount} / {active.length}</strong> finalized so far.
           </p>
         </div>
         <div className="row">
@@ -41,7 +55,9 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
             <div className="n">
               {inTrack(t.id).length} <span className="of">/ {active.length}</span>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>{t.title} · {t.departments.length} depts</div>
+            <div className="muted" style={{ fontSize: 13 }}>
+              {t.title} · {inTrack(t.id).filter((x) => x.problemStatementFinalized).length} finalized
+            </div>
           </div>
         ))}
         <div className="stat">
@@ -61,12 +77,20 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
                 <div className="label">{t.code}</div>
                 <h2 style={{ margin: '4px 0 0' }}>{t.title}</h2>
               </div>
-              <span className="pill info">{t.departments.length} Departments</span>
+              <span className="pill info">{t.departments.length} Problem Statements</span>
             </div>
-            <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 5, fontSize: 13.5, color: 'var(--text)' }}>
-              {t.departments.map((dept) => (
-                <li key={dept}>{dept}</li>
-              ))}
+            <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6, fontSize: 13.5, color: 'var(--text)' }}>
+              {t.departments.map((dept) => {
+                const n = deptCount(t.id, dept);
+                return (
+                  <li key={dept}>
+                    <div className="spread" style={{ gap: 8 }}>
+                      <span>{dept}</span>
+                      {n > 0 && <span className="pill ok">{n}</span>}
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         ))}
@@ -84,6 +108,14 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
               ) : (
                 <div className="table-wrap">
                   <table>
+                    <thead>
+                      <tr>
+                        <th>Code</th>
+                        <th>Team</th>
+                        <th>Problem statement</th>
+                        <th>Room · Desk</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {group.list.map((t) => (
                         <tr key={t.teamCode}>
@@ -91,6 +123,18 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
                           <td>
                             <strong>{t.teamName}</strong>
                             <div className="muted" style={{ fontSize: 13 }}>{t.leadName}</div>
+                          </td>
+                          <td>
+                            {t.problemStatement ? (
+                              <div>
+                                <div>{t.problemStatement}</div>
+                                <span className={`pill ${t.problemStatementFinalized ? 'ok' : 'warn'}`} style={{ marginTop: 4 }}>
+                                  {t.problemStatementFinalized ? 'Finalized' : 'Draft'}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
                           </td>
                           <td className="muted">{[t.room, t.desk].filter(Boolean).join(' · ') || '—'}</td>
                         </tr>

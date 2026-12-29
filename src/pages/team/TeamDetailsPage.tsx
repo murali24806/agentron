@@ -36,11 +36,15 @@ export const TeamDetailsPage: React.FC<TeamDetailsPageProps> = ({
       tone: checkedIn ? 'positive' : 'neutral',
     },
     {
-      label: 'Pick a track',
-      detail: track ? `${track.code} · ${track.title}` : 'One per team.',
-      status: track ? 'Done' : 'To do',
-      tone: track ? 'positive' : 'accent',
-      action: track ? undefined : { label: 'Choose', onClick: onOpenTracks },
+      label: 'Pick track & finalize problem statement',
+      detail: track
+        ? team.problemStatement
+          ? `${track.code} · ${team.problemStatement}`
+          : `${track.code} · ${track.title} (select problem statement next)`
+        : 'Pick your track and finalize a problem statement.',
+      status: team.problemStatementFinalized ? 'Finalized' : track ? 'Draft' : 'To do',
+      tone: team.problemStatementFinalized ? 'positive' : 'accent',
+      action: team.problemStatementFinalized ? undefined : { label: track ? 'Finalize' : 'Choose', onClick: onOpenTracks },
     },
     {
       label: 'Round 1 · Idea deck',
@@ -59,7 +63,14 @@ export const TeamDetailsPage: React.FC<TeamDetailsPageProps> = ({
   ];
 
   const facts = [
-    { label: 'Track', value: track ? track.title : 'Not picked yet' },
+    {
+      label: 'Track & Problem Statement',
+      value: track
+        ? team.problemStatement
+          ? `${track.code} · ${team.problemStatement}${team.problemStatementFinalized ? ' (Finalized)' : ' (Draft)'}`
+          : track.title
+        : 'Not picked yet',
+    },
     { label: 'Room', value: team.room },
     { label: 'Desk', value: team.desk },
     { label: 'Members', value: `${team.members.length} of 4` },

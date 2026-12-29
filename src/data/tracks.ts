@@ -81,3 +81,6 @@ export const TRACKS: Track[] = [
 ];
 
 export const trackById = (id: string | null | undefined): Track | undefined => TRACKS.find((t) => t.id === id);
+
+export const trackHasDepartment = (trackId: string | null | undefined, dept: string | null | undefined): boolean =>
+  Boolean(trackId && dept && trackById(trackId)?.departments.includes(dept));

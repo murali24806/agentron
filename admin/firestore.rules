@@ -45,16 +45,28 @@ service cloud.firestore {
       return next.size() == prev.size();
     }
 
-    // Leads change only teammates' names and their track. Submissions go through Google Forms.
+    // Leads change teammates' names and their track / problem statement until finalized or locked. Submissions go through Google Forms.
     function leadUpdateAllowed() {
       let next = request.resource.data;
       let prev = resource.data;
       let keys = next.diff(prev).affectedKeys();
-      return keys.hasOnly(['members', 'trackId'])
+      let trackTouched = keys.hasAny(['trackId', 'problemStatement', 'problemStatementFinalized']);
+      return keys.hasOnly(['members', 'trackId', 'problemStatement', 'problemStatementFinalized'])
         && (!keys.hasAny(['members']) || sameMemberShape(next.members, prev.members))
-        && (!keys.hasAny(['trackId']) || (
+        && (!trackTouched || (
               board().locks.get('trackSelectionLocked', false) != true
-              && next.trackId in trackIds()));
+              && prev.get('problemStatementFinalized', false) != true
+              && (!keys.hasAny(['trackId']) || next.trackId in trackIds())
+              && (!keys.hasAny(['problemStatement']) || next.get('problemStatement', null) == null || (
+                    next.problemStatement is string
+                    && next.problemStatement.size() > 0
+                    && next.problemStatement.size() <= 140))
+              && (!keys.hasAny(['problemStatementFinalized']) || (
+                    next.problemStatementFinalized is bool
+                    && (!next.problemStatementFinalized || (
+                          next.trackId in trackIds()
+                          && next.get('problemStatement', null) is string
+                          && next.problemStatement.size() > 0))))));
     }
 
     match /teams/{teamCode} {
