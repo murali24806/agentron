@@ -36,13 +36,72 @@ export interface Track {
   code: string;
   title: string;
   accent: string;
+  departments: string[];
 }
 
 // Same ids as ../src/data/tracks.ts and TRACK_IDS in firestore.rules.
 export const TRACKS: Track[] = [
-  { id: 'citizen-governance', code: 'Track 01', title: 'Citizen Governance & Revenue', accent: '#38BDF8' },
-  { id: 'frontline-departments', code: 'Track 02', title: 'Frontline Public Departments', accent: '#22C55E' },
-  { id: 'open-wildcard', code: 'Wildcard', title: 'Open Wildcard', accent: '#FACC15' },
+  {
+    id: 'citizen-governance',
+    code: 'Track 01',
+    title: 'Citizen Governance & Revenue',
+    accent: '#38BDF8',
+    departments: [
+      "Chief Minister's Office",
+      'Economically Weaker Sections Welfare',
+      'Finance',
+      'General Administration',
+      'Housing',
+      'Industries & Commerce',
+      'Information Technology, Electronics & Communications',
+      'Infrastructure & Investment',
+      'Law',
+      'Legislature',
+      'Minorities Welfare',
+      'Planning',
+      'Public Enterprises',
+      'Real Time Governance',
+      'Revenue',
+      'Swarna Gramam & Swarna Wardu',
+    ],
+  },
+  {
+    id: 'frontline-departments',
+    code: 'Track 02',
+    title: 'Frontline Public Departments',
+    accent: '#22C55E',
+    departments: [
+      'Agriculture & Cooperation',
+      'Animal Husbandry, Dairy Development & Fisheries',
+      'Backward Classes Welfare',
+      'Consumer Affairs, Food & Civil Supplies',
+      'Energy',
+      'Health, Medical & Family Welfare',
+      'Home',
+      'Higher Education',
+      'School Education',
+      'Labour, Factories, Boilers & Insurance Medical Services',
+      'Municipal Administration & Urban Development',
+      'Panchayat Raj & Rural Development',
+      'Social Welfare',
+      'Transport, Roads & Buildings',
+      'Water Resources',
+    ],
+  },
+  {
+    id: 'open-wildcard',
+    code: 'Wildcard',
+    title: 'Open Wildcard',
+    accent: '#FACC15',
+    departments: [
+      'Environment & Forests',
+      'Science, Technology & Innovation',
+      'Skill Development & Training',
+      'Tribal Welfare',
+      'Women, Children, Differently Abled & Senior Citizens Welfare',
+      'Youth Advancement, Tourism & Culture',
+    ],
+  },
 ];
 
 export const trackTitle = (id: string | null | undefined) => TRACKS.find((t) => t.id === id)?.title ?? '';

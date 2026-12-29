@@ -7,6 +7,7 @@ export interface Track {
   title: string;
   description: string;
   accent: string;
+  departments: string[];
 }
 
 export const TRACKS: Track[] = [
@@ -17,6 +18,24 @@ export const TRACKS: Track[] = [
     description:
       'Natural Telugu and Tenglish voice AI that simplifies citizen services, grievances, revenue, welfare and municipal governance.',
     accent: '#38BDF8',
+    departments: [
+      "Chief Minister's Office",
+      'Economically Weaker Sections Welfare',
+      'Finance',
+      'General Administration',
+      'Housing',
+      'Industries & Commerce',
+      'Information Technology, Electronics & Communications',
+      'Infrastructure & Investment',
+      'Law',
+      'Legislature',
+      'Minorities Welfare',
+      'Planning',
+      'Public Enterprises',
+      'Real Time Governance',
+      'Revenue',
+      'Swarna Gramam & Swarna Wardu',
+    ],
   },
   {
     id: 'frontline-departments',
@@ -25,6 +44,23 @@ export const TRACKS: Track[] = [
     description:
       'Voice-first AI agents that help citizens across healthcare, agriculture, disaster response, energy, transport and public education.',
     accent: '#22C55E',
+    departments: [
+      'Agriculture & Cooperation',
+      'Animal Husbandry, Dairy Development & Fisheries',
+      'Backward Classes Welfare',
+      'Consumer Affairs, Food & Civil Supplies',
+      'Energy',
+      'Health, Medical & Family Welfare',
+      'Home',
+      'Higher Education',
+      'School Education',
+      'Labour, Factories, Boilers & Insurance Medical Services',
+      'Municipal Administration & Urban Development',
+      'Panchayat Raj & Rural Development',
+      'Social Welfare',
+      'Transport, Roads & Buildings',
+      'Water Resources',
+    ],
   },
   {
     id: 'open-wildcard',
@@ -33,6 +69,14 @@ export const TRACKS: Track[] = [
     description:
       'Have another high-impact Andhra Pradesh or Indian government workflow for Telugu or Tenglish voice? Build it.',
     accent: '#FACC15',
+    departments: [
+      'Environment & Forests',
+      'Science, Technology & Innovation',
+      'Skill Development & Training',
+      'Tribal Welfare',
+      'Women, Children, Differently Abled & Senior Citizens Welfare',
+      'Youth Advancement, Tourism & Culture',
+    ],
   },
 ];
 

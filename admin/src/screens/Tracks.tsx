@@ -41,7 +41,7 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
             <div className="n">
               {inTrack(t.id).length} <span className="of">/ {active.length}</span>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>{t.title}</div>
+            <div className="muted" style={{ fontSize: 13 }}>{t.title} · {t.departments.length} depts</div>
           </div>
         ))}
         <div className="stat">
@@ -51,6 +51,25 @@ export function Tracks({ teams, board }: { teams: TeamDoc[]; board: BoardDoc | n
           </div>
           <div className="muted" style={{ fontSize: 13 }}>Remind these leads before the lock</div>
         </div>
+      </div>
+
+      <div className="grid g3" style={{ marginTop: 18 }}>
+        {TRACKS.map((t) => (
+          <section className="card" key={`${t.id}-depts`} style={{ borderTop: `4px solid ${t.accent}` }}>
+            <div className="spread" style={{ marginBottom: 10 }}>
+              <div>
+                <div className="label">{t.code}</div>
+                <h2 style={{ margin: '4px 0 0' }}>{t.title}</h2>
+              </div>
+              <span className="pill info">{t.departments.length} Departments</span>
+            </div>
+            <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 5, fontSize: 13.5, color: 'var(--text)' }}>
+              {t.departments.map((dept) => (
+                <li key={dept}>{dept}</li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
 
       <div className="grid g2" style={{ marginTop: 18 }}>
