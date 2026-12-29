@@ -6,7 +6,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: { firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'] },
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          xlsx: ['xlsx'],
+        },
       },
     },
     chunkSizeWarningLimit: 900,

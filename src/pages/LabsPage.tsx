@@ -1,26 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, Shield, Users, X, Zap } from 'lucide-react';
-import { LAB_ASSIGNMENTS, type LabAssignment } from '../data/labs';
+import { LAB_ASSIGNMENTS, TEAM_LAB_ASSIGNMENTS, type LabAssignment } from '../data/labs';
 import { soundEngine } from '../utils/soundEngine';
 
 const TILE_ACCENTS = ['#E23636', '#1D4ED8', '#FFDD00', '#0B1733', '#E23636', '#1D4ED8'];
+const compact = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, '');
 
 export const LabsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [selectedLab, setSelectedLab] = useState<LabAssignment | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
+  const compactQuery = compact(query);
 
   const matches = useMemo(() => {
     if (!normalizedQuery) return LAB_ASSIGNMENTS;
-    return LAB_ASSIGNMENTS.filter((item) =>
-      [item.labName, item.teamLead, item.teamName, item.slotId, item.sectorCode]
-        .join(' ')
-        .toLowerCase()
-        .includes(normalizedQuery)
-    );
-  }, [normalizedQuery]);
+    return TEAM_LAB_ASSIGNMENTS.filter((item) => {
+      const hay = [item.labName, item.teamLead, item.teamName, item.slotId, item.sectorCode].join(' ').toLowerCase();
+      if (hay.includes(normalizedQuery)) return true;
+      return compactQuery.length > 0 && compact(hay).includes(compactQuery);
+    });
+  }, [normalizedQuery, compactQuery]);
 
   const activeResult =
     selectedLab ?? (normalizedQuery && matches.length > 0 ? matches[0] : null);
@@ -82,7 +83,7 @@ export const LabsPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.28 }}
           >
-            Enter your team ID (e.g. AS-001), team name, or lab name to check your assignment.
+            Enter your team ID (e.g. AG-001), team name, or lab name to check your assignment.
           </motion.p>
         </header>
 
@@ -103,7 +104,7 @@ export const LabsPage: React.FC = () => {
                 setQuery(e.target.value);
                 setSelectedLab(null);
               }}
-              placeholder="AS-001, etc."
+              placeholder="AG-001, team name, or lab..."
               aria-label="Search by team ID, team name, or lab name"
               className="lm-input"
             />
@@ -157,7 +158,9 @@ export const LabsPage: React.FC = () => {
                 <div className="lm-result-top">
                   <span className="lm-result-stamp">
                     <Shield size={13} strokeWidth={2.6} />
-                    <span>LAB ASSIGNED</span>
+                    <span>
+                      {activeResult.slotId.startsWith('AG-') ? `LAB ASSIGNED · ${activeResult.slotId}` : 'LAB ASSIGNED'}
+                    </span>
                   </span>
                   <motion.button
                     type="button"
@@ -276,7 +279,12 @@ export const LabsPage: React.FC = () => {
                       whileTap={{ scale: 0.97, x: 1, y: 1 }}
                       onClick={() => {
                         soundEngine.playUiClick();
-                        setSelectedLab(lab);
+                        if (!normalizedQuery) {
+                          setQuery(lab.labName);
+                          setSelectedLab(null);
+                        } else {
+                          setSelectedLab(lab);
+                        }
                       }}
                       onMouseEnter={() => soundEngine.playUiHover()}
                       className="lm-lab-btn"
@@ -287,8 +295,13 @@ export const LabsPage: React.FC = () => {
                     >
                       <span className="lm-tile-sheen" aria-hidden="true" />
                       <span className="lm-lab-name">
-                        {lab.labName.replace(/\s+Lab$/i, '')}
+                        {normalizedQuery ? `${lab.slotId} · ${lab.teamName}` : lab.labName.replace(/\s+Lab$/i, '')}
                       </span>
+                      {normalizedQuery && (
+                        <span className="lm-field-label" style={{ position: 'relative', zIndex: 1, flexShrink: 0 }}>
+                          {lab.labName.replace(/\s+Lab$/i, '')}
+                        </span>
+                      )}
                     </motion.button>
                   );
                 })}

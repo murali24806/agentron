@@ -28,6 +28,7 @@ export function getFirebase(): { auth: Auth; db: Firestore } {
     // Offline cache: the dashboard stays readable on venue Wi-Fi and repeat visits cost fewer reads.
     db = initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      experimentalAutoDetectLongPolling: true,
     });
     if (useEmulators) {
       connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });

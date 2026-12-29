@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { deleteTeam, setCheckIn, updateTeam } from '../lib/data';
 import { TRACKS, trackTitle, type TeamDoc } from '../lib/types';
 import { formatStamp, isEmail } from '../lib/util';
+import { downloadTeamsXlsx } from '../lib/sheetImport';
+import { ImportTeamsCard } from '../components/ImportTeamsCard';
 import { Loading, Toggle, useAction } from '../components/ui';
 
 type Filter = 'all' | 'pending' | 'checked' | 'paused' | 'no-track';
@@ -10,6 +12,7 @@ export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,7 +38,32 @@ export function Teams({ teams, isAdmin, loading }: { teams: TeamDoc[]; isAdmin: 
           <h1>Teams</h1>
           <p className="sub">Click a team to edit its room, desk, members and access.</p>
         </div>
+        <div className="row">
+          {teams.length > 0 && (
+            <button
+              className="btn"
+              type="button"
+              onClick={() => downloadTeamsXlsx(teams)}
+            >
+              Export Excel (.xlsx)
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              className={importing ? 'btn' : 'btn primary'}
+              type="button"
+              onClick={() => setImporting((v) => !v)}
+            >
+              {importing ? 'Hide importer' : 'Import Excel / CSV'}
+            </button>
+          )}
+        </div>
       </div>
+      {importing && isAdmin && (
+        <div style={{ marginBottom: 18 }}>
+          <ImportTeamsCard teams={teams} onImported={() => setImporting(false)} onClose={() => setImporting(false)} />
+        </div>
+      )}
       <div className="split">
         <section className="card">
           <div className="row" style={{ marginBottom: 12 }}>

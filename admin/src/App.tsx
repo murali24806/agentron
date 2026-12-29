@@ -48,7 +48,7 @@ function Gate() {
   if (user === undefined) return <div className="center-screen"><Loading what="Checking sign-in" /></div>;
   if (!user) return <SignIn />;
   if (staff.loading) return <div className="center-screen"><Loading what="Checking organiser access" /></div>;
-  if (!staff.data) return <NotStaff uid={user.uid} email={user.email ?? ''} />;
+  if (!staff.data) return <NotStaff uid={user.uid} email={user.email ?? ''} error={staff.error} meta={staff.meta} />;
   return <Console staff={staff.data} />;
 }
 
@@ -202,7 +202,8 @@ function EmulatorSignIn({ onError }: { onError: (msg: string) => void }) {
   );
 }
 
-function NotStaff({ uid, email }: { uid: string; email: string }) {
+function NotStaff({ uid, email, error, meta }: { uid: string; email: string; error: string | null; meta?: string }) {
+  const projectId = getFirebase().auth.app.options.projectId ?? '(unset)';
   return (
     <div className="center-screen">
       <div className="card">
@@ -212,13 +213,26 @@ function NotStaff({ uid, email }: { uid: string; email: string }) {
           first admin, create the document <span className="mono">admins/{uid}</span> in the Firebase console with{' '}
           <span className="mono">role: "admin"</span>.
         </p>
+        {error && (
+          <div className="notice bad" style={{ marginTop: 14 }}>
+            {error}
+          </div>
+        )}
         <div className="notice" style={{ marginTop: 14 }}>
           <div className="label">Your user ID</div>
           <div className="mono" style={{ userSelect: 'all', wordBreak: 'break-all' }}>{uid}</div>
+          <div className="mono" style={{ marginTop: 8, fontSize: 11, opacity: 0.8 }}>
+            project={projectId} · status={meta || 'pending'}
+          </div>
         </div>
-        <button className="btn" type="button" style={{ marginTop: 16 }} onClick={() => signOut(getFirebase().auth)}>
-          Sign out
-        </button>
+        <div className="row" style={{ marginTop: 16 }}>
+          <button className="btn primary" type="button" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+          <button className="btn" type="button" onClick={() => signOut(getFirebase().auth)}>
+            Sign out
+          </button>
+        </div>
       </div>
     </div>
   );

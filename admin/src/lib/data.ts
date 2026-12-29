@@ -5,6 +5,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   orderBy,
@@ -52,22 +53,60 @@ function useLive<T>(subscribe: (set: (v: T) => void, fail: (e: Error) => void) =
   return state;
 }
 
-export function useStaffRecord(uid: string | null): Loadable<StaffDoc | null> {
-  return useLive<StaffDoc | null>(
+export function useStaffRecord(uid: string | null): Loadable<StaffDoc | null> & { meta?: string } {
+  const [meta, setMeta] = useState<string>('');
+  const state = useLive<StaffDoc | null>(
     (set, fail) => {
       if (!uid) {
+        setMeta('no-uid');
         set(null);
         return () => {};
       }
-      return onSnapshot(
-        doc(getFirebase().db, 'admins', uid),
-        (snap) => set(snap.exists() ? ({ uid, ...(snap.data() as Omit<StaffDoc, 'uid'>) }) : null),
-        fail,
-      );
+      const { db } = getFirebase();
+      const ref = doc(db, 'admins', uid);
+      let active = true;
+      let unsub: (() => void) | null = null;
+
+      getDocFromServer(ref)
+        .then((fresh) => {
+          if (!active) return;
+          setMeta(`server:exists=${fresh.exists()}`);
+          if (fresh.exists()) {
+            set({ uid, ...(fresh.data() as Omit<StaffDoc, 'uid'>) });
+          } else {
+            set(null);
+          }
+          unsub = onSnapshot(
+            ref,
+            (snap) => {
+              if (!active) return;
+              if (snap.exists()) {
+                setMeta(`live:exists=true(cache=${snap.metadata.fromCache})`);
+                set({ uid, ...(snap.data() as Omit<StaffDoc, 'uid'>) });
+              } else if (!snap.metadata.fromCache) {
+                setMeta('live:exists=false(server)');
+                set(null);
+              }
+            },
+            fail,
+          );
+        })
+        .catch((err) => {
+          if (!active) return;
+          const msg = err instanceof Error ? err.message : String(err);
+          setMeta(`server-err:${msg}`);
+          fail(err instanceof Error ? err : new Error(msg));
+        });
+
+      return () => {
+        active = false;
+        unsub?.();
+      };
     },
     null,
     [uid],
   );
+  return { ...state, meta };
 }
 
 export function useTeams(): Loadable<TeamDoc[]> {
@@ -188,13 +227,24 @@ export function deleteTeam(teamCode: string) {
   return deleteDoc(doc(db(), 'teams', teamCode));
 }
 
-/** Writes teams in batches of 400 (Firestore allows 500 writes per batch). Existing codes are overwritten. */
-export async function writeTeams(teams: TeamDoc[]) {
-  for (let i = 0; i < teams.length; i += 400) {
+/** Writes new teams and patches existing teams in batches of 400 (Firestore limit is 500 per batch). */
+export async function saveImportedTeams(create: TeamDoc[], updates: { teamCode: string; patch: Partial<TeamDoc> }[]) {
+  const ops: Array<{ kind: 'set'; team: TeamDoc } | { kind: 'update'; teamCode: string; patch: Partial<TeamDoc> }> = [
+    ...create.map((team) => ({ kind: 'set' as const, team })),
+    ...updates.map((u) => ({ kind: 'update' as const, ...u })),
+  ];
+  for (let i = 0; i < ops.length; i += 400) {
     const batch = writeBatch(db());
-    for (const team of teams.slice(i, i + 400)) batch.set(doc(db(), 'teams', team.teamCode), team);
+    for (const op of ops.slice(i, i + 400)) {
+      if (op.kind === 'set') batch.set(doc(db(), 'teams', op.team.teamCode), op.team);
+      else batch.update(doc(db(), 'teams', op.teamCode), op.patch as DocumentData);
+    }
     await batch.commit();
   }
+}
+
+export function writeTeams(teams: TeamDoc[]) {
+  return saveImportedTeams(teams, []);
 }
 
 export function replyToQuery(id: string, adminReply: string | null, status: QueryStatus) {
