@@ -64,6 +64,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /board/public {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /queries/{queryId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([

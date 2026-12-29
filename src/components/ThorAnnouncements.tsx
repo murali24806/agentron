@@ -1,8 +1,40 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Bell, ChevronRight, Lock, RotateCcw, Sparkles, UserPlus, Zap } from 'lucide-react';
-import { EVENT_CONFIG } from '../data/eventConfig';
+import { EVENT_CONFIG, type AnnouncementItem } from '../data/eventConfig';
 import { soundEngine } from '../utils/soundEngine';
+
+type FirestoreStr = { stringValue?: string; booleanValue?: boolean; mapValue?: { fields?: Record<string, FirestoreStr> } };
+
+async function fetchPublicHomeAnnouncements(): Promise<AnnouncementItem[] | null> {
+  const env = import.meta.env;
+  const projectId = env.VITE_FIREBASE_PROJECT_ID;
+  const useEmulators = env.VITE_USE_EMULATORS === 'true';
+  if (!projectId && !useEmulators) return null;
+  const pid = projectId || 'demo-agentron';
+  const base = useEmulators ? 'http://127.0.0.1:8080/v1' : 'https://firestore.googleapis.com/v1';
+  const res = await fetch(`${base}/projects/${encodeURIComponent(pid)}/databases/(default)/documents/board/public`);
+  if (!res.ok) return null;
+  const data = (await res.json()) as { fields?: { announcements?: { arrayValue?: { values?: FirestoreStr[] } } } };
+  const items = (data.fields?.announcements?.arrayValue?.values ?? [])
+    .map((entry, i): AnnouncementItem | null => {
+      const f = entry.mapValue?.fields;
+      const title = f?.title?.stringValue?.trim();
+      const summary = f?.summary?.stringValue?.trim();
+      if (!title || !summary) return null;
+      return {
+        id: f?.id?.stringValue || `home-${i}`,
+        tag: f?.tag?.stringValue || 'LIVE DISPATCH',
+        title,
+        summary,
+        meta: f?.meta?.stringValue || '',
+        accent: f?.accent?.stringValue || '#38BDF8',
+        showRegister: Boolean(f?.showRegister?.booleanValue),
+      };
+    })
+    .filter((x): x is AnnouncementItem => x !== null);
+  return items.length > 0 ? items : null;
+}
 
 type SequencePhase = 'idle' | 'walking' | 'windup' | 'hit' | 'broken';
 
@@ -34,10 +66,28 @@ interface ThorAnnouncementsProps {
 }
 
 export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegister }) => {
-  const announcements = EVENT_CONFIG.announcements;
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(EVENT_CONFIG.announcements);
   const [activeIndex, setActiveIndex] = useState(0);
   const [phase, setPhase] = useState<SequencePhase>('idle');
   const [runId, setRunId] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      fetchPublicHomeAnnouncements()
+        .then((live) => {
+          if (!cancelled && live && live.length > 0) setAnnouncements(live);
+        })
+        .catch(() => {});
+    };
+    load();
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const enteredView = useInView(stageRef, { amount: 0.55 });
@@ -79,7 +129,8 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
-  const current = announcements[activeIndex] ?? announcements[0];
+  const safeIndex = announcements.length ? activeIndex % announcements.length : 0;
+  const current = announcements[safeIndex] ?? announcements[0];
   const doorClosed = phase !== 'broken';
 
   return (
@@ -174,7 +225,7 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
         {/* Dispatch Number Pills & Replay Button */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
           {announcements.map((item, idx) => {
-            const active = idx === activeIndex;
+            const active = idx === safeIndex;
             return (
               <button
                 key={item.id}
@@ -198,7 +249,7 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                   cursor: 'pointer',
                 }}
               >
-                0{idx + 1}
+                {String(idx + 1).padStart(2, '0')}
               </button>
             );
           })}
@@ -493,26 +544,28 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                     {current.tag}
                   </span>
 
-                  <span
-                    className="font-mono"
-                    style={{
-                      fontSize: '0.65rem',
-                      letterSpacing: '0.08em',
-                      color: '#05070B',
-                      padding: '0.24rem 0.68rem',
-                      borderRadius: '8px',
-                      background: '#FACC15',
-                      border: '2px solid #05070B',
-                      boxShadow: '2px 2px 0 #000000',
-                      fontWeight: 800,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.32rem',
-                    }}
-                  >
-                    <Sparkles size={11} color="#05070B" />
-                    {current.meta}
-                  </span>
+                  {current.meta && (
+                    <span
+                      className="font-mono"
+                      style={{
+                        fontSize: '0.65rem',
+                        letterSpacing: '0.08em',
+                        color: '#05070B',
+                        padding: '0.24rem 0.68rem',
+                        borderRadius: '8px',
+                        background: '#FACC15',
+                        border: '2px solid #05070B',
+                        boxShadow: '2px 2px 0 #000000',
+                        fontWeight: 800,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.32rem',
+                      }}
+                    >
+                      <Sparkles size={11} color="#05070B" />
+                      {current.meta}
+                    </span>
+                  )}
                 </div>
 
                 <h3
@@ -564,7 +617,7 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                       letterSpacing: '0.08em',
                     }}
                   >
-                    DISPATCH {String(activeIndex + 1).padStart(2, '0')} OF{' '}
+                    DISPATCH {String(safeIndex + 1).padStart(2, '0')} OF{' '}
                     {String(announcements.length).padStart(2, '0')}
                   </span>
 
@@ -576,7 +629,7 @@ export const ThorAnnouncements: React.FC<ThorAnnouncementsProps> = ({ onOpenRegi
                       gap: '0.5rem',
                     }}
                   >
-                    {current.id === 'reg-open' && onOpenRegister && (
+                    {(current.showRegister ?? current.id === 'reg-open') && onOpenRegister && (
                       <button
                         type="button"
                         onClick={() => {

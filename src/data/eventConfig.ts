@@ -34,6 +34,7 @@ export interface AnnouncementItem {
   summary: string;
   meta: string;
   accent: string;
+  showRegister?: boolean;
 }
 
 export const EVENT_CONFIG = {

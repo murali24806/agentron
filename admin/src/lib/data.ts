@@ -205,7 +205,21 @@ export function updateDeadlines(deadlines: BoardDoc['deadlines']) {
 }
 
 export function saveAnnouncements(announcements: Announcement[]) {
-  return updateDoc(boardRef(), { announcements, updatedAt: serverTimestamp() });
+  const publicItems = announcements
+    .filter((a) => a.published && a.showOnHome)
+    .map((a) => ({
+      id: a.id,
+      tag: a.tag,
+      title: a.title,
+      summary: a.summary,
+      meta: a.meta,
+      accent: a.accent,
+      showRegister: Boolean(a.showRegister),
+    }));
+  const batch = writeBatch(db());
+  batch.update(boardRef(), { announcements, updatedAt: serverTimestamp() });
+  batch.set(doc(db(), 'board', 'public'), { announcements: publicItems, updatedAt: serverTimestamp() });
+  return batch.commit();
 }
 
 export function updateForms(forms: BoardDoc['forms']) {

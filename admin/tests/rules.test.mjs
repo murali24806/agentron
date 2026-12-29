@@ -145,4 +145,13 @@ describe('organisers', () => {
     await assertFails(updateDoc(doc(other(), 'teams/AG-101'), { trackId: 'open-wildcard' }));
     await assertFails(updateDoc(doc(other(), 'board/live'), { forms: { ppt: 'https://evil.example/x', final: '' } }));
   });
+  test('public visitors can read home-page announcements but only admins can write them', async () => {
+    await seed((db) => setDoc(doc(db, 'board/public'), { announcements: [] }));
+    const guest = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(guest, 'board/public')));
+    await assertFails(getDoc(doc(guest, 'board/live')));
+    await assertFails(setDoc(doc(guest, 'board/public'), { announcements: [{ title: 'hacked' }] }));
+    await assertFails(setDoc(doc(desk(), 'board/public'), { announcements: [{ title: 'desk' }] }));
+    await assertSucceeds(setDoc(doc(admin(), 'board/public'), { announcements: [{ title: 'ok' }] }));
+  });
 });

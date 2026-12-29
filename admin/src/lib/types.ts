@@ -59,6 +59,8 @@ export interface Announcement {
   publishedAt: string;
   published: boolean;
   pinned?: boolean;
+  showOnHome?: boolean;
+  showRegister?: boolean;
   accent: string;
 }
 
@@ -142,4 +144,37 @@ export const DEFAULT_LOCKS: Locks = {
   finalSubmissionLocked: false,
   submissionsLocked: false,
 };
+
+export const DEFAULT_HOME_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: 'reg-open',
+    tag: 'LIVE DISPATCH // 01',
+    title: 'Team Registrations Are Now Open',
+    summary:
+      'Assemble 2–4 builders per squad for AGENTRON 2K26. Early team confirmations unlock full campus hospitality, mentorship & official swags.',
+    meta: '₹1,000 / TEAM • 2–4 MEMBERS',
+    category: 'Admin Dispatch',
+    publishedAt: 'Default',
+    published: true,
+    pinned: true,
+    showOnHome: true,
+    showRegister: true,
+    accent: '#38BDF8',
+  },
+  {
+    id: 'agentic-theme',
+    tag: 'MAIN THEME // 02',
+    title: 'Theme: Age of Agentic AI',
+    summary:
+      'Build autonomous multi-agent systems that reason, plan, invoke tools, collaborate across workflows, and ship real-world impact.',
+    meta: 'AUTONOMOUS AGENTS • TOOL USE • REAL DEMOS',
+    category: 'Theme',
+    publishedAt: 'Default',
+    published: true,
+    pinned: false,
+    showOnHome: true,
+    showRegister: false,
+    accent: '#FACC15',
+  },
+];
 
